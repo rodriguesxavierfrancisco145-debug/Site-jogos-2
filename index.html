@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PSP GAMER MOBILE</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: #070b12;
+      color: #f1f5f9;
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 11, 18, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #1e293b;
+      padding: 15px 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .logo h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+    }
+
+    .logo h1 span {
+      color: #00ff88;
+    }
+
+    .badge {
+      background: rgba(0, 170, 255, 0.15);
+      color: #00aaff;
+      border: 1px solid rgba(0, 170, 255, 0.4);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Barra de busca */
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: #00ff88;
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.15);
+    }
+
+    /* Categorias */
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 16px;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #1e293b;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-btn.active {
+      background: #00ff88;
+      color: #04100a;
+      border-color: #00ff88;
+    }
+
+    /* Grid de jogos */
+    .container {
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #00aaff;
+    }
+
+    .cover {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      background: #1e293b;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .game-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.3;
+      color: #f8fafc;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .tag-size {
+      color: #00aaff;
+      font-weight: 600;
+    }
+
+    .btn-download {
+      margin-top: auto;
+      display: block;
+      text-align: center;
+      background: linear-gradient(90deg, #00ff88, #00aaff);
+      color: #04100a;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 9px;
+      border-radius: 10px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-download:active {
+      opacity: 0.8;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: #64748b;
+      padding: 40px 10px;
+      font-size: 14px;
+    }
+
+    /* Botão flutuante */
+    .fab {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #25D366;
+      color: #04100a;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 12px 18px;
+      border-radius: 30px;
+      box-shadow: 0 4px 16px rgba(37, 211, 102, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <h1>PSP <span>GAMER</span></h1>
+      <span class="badge">ISO / CSO</span>
+    </div>
+    <input type="text" id="searchInput" class="search-box" placeholder="Buscar jogo (ex: God of War, Naruto, PES)...">
+  </header>
+
+  <div class="categories" id="categories">
+    <button class="cat-btn active" data-cat="Todos">Todos</button>
+    <button class="cat-btn" data-cat="Ação">Ação</button>
+    <button class="cat-btn" data-cat="Luta">Luta</button>
+    <button class="cat-btn" data-cat="Futebol">Futebol</button>
+    <button class="cat-btn" data-cat="Corrida">Corrida</button>
+    <button class="cat-btn" data-cat="Anime">Anime</button>
+  </div>
+
+  <main class="container" id="gameList"></main>
+
+  <!-- Troca pelo link do teu grupo ou canal -->
+  <a href="https://whatsapp.com/channel/SEU_LINK_AQUI" target="_blank" class="fab">
+    Canal WhatsApp
+  </a>
+
+  <script>
+    // LISTA DE JOGOS — Basta adicionar ou editar os links abaixo
+    const jogos = [
+      {
+        nome: "God of War: Chains of Olympus",
+        categoria: "Ação",
+        tamanho: "1.1 GB",
+        capa: "https://placehold.co/400x250/0f172a/00ff88?text=God+of+War",
+        link: "https://archive.org/download/EXEMPLO/gow-chains.iso"
+      },
+      {
+        nome: "Naruto Shippuden: Ultimate Ninja Impact",
+        categoria: "Anime",
+        tamanho: "980 MB",
+        capa: "https://placehold.co/400x250/0f172a/00aaff?text=Naruto+Impact",
+        link: "https://archive.org/download/EXEMPLO/naruto-impact.iso"
+      },
+      {
+        nome: "Dragon Ball Z: Tenkaichi Tag Team",
+        categoria: "Anime",
+        tamanho: "1.2 GB",
+        capa: "https://placehold.co/400x250/0f172a/00ff88?text=DBZ+Tag+Team",
+        link: "https://archive.org/download/EXEMPLO/dbz-ttt.iso"
+      },
+      {
+        nome: "Tekken 6",
+        categoria: "Luta",
+        tamanho: "820 MB",
+        capa: "https://placehold.co/400x250/0f172a/00aaff?text=Tekken+6",
+        link: "https://archive.org/download/EXEMPLO/tekken-6.iso"
+      },
+      {
+        nome: "PES 2013",
+        categoria: "Futebol",
+        tamanho: "1.0 GB",
+        capa: "https://placehold.co/400x250/0f172a/00ff88?text=PES+2013",
+        link: "https://archive.org/download/EXEMPLO/pes-2013.iso"
+      },
+      {
+        nome: "Need for Speed: Most Wanted 5-1-0",
+        categoria: "Corrida",
+        tamanho: "450 MB",
+        capa: "https://placehold.co/400x250/0f172a/00aaff?text=NFS+Most+Wanted",
+        link: "https://archive.org/download/EXEMPLO/nfs-mw.iso"
+      },
+      {
+        nome: "GTA: Vice City Stories",
+        categoria: "Ação",
+        tamanho: "1.5 GB",
+        capa: "https://placehold.co/400x250/0f172a/00ff88?text=GTA+VCS",
+        link: "https://archive.org/download/EXEMPLO/gta-vcs.iso"
+      },
+      {
+        nome: "Mortal Kombat: Unchained",
+        categoria: "Luta",
+        tamanho: "950 MB",
+        capa: "https://placehold.co/400x250/0f172a/00aaff?text=MK+Unchained",
+        link: "https://archive.org/download/EXEMPLO/mk-unchained.iso"
+      }
+    ];
+
+    const gameList = document.getElementById("gameList");
+    const searchInput = document.getElementById("searchInput");
+    const catButtons = document.querySelectorAll(".cat-btn");
+
+    let categoriaAtual = "Todos";
+
+    function renderGames() {
+      const busca = searchInput.value.toLowerCase();
+
+      const filtrados = jogos.filter(jogo => {
+        const bateCategoria = categoriaAtual === "Todos" || jogo.categoria === categoriaAtual;
+        const bateBusca = jogo.nome.toLowerCase().includes(busca);
+        return bateCategoria && bateBusca;
+      });
+
+      if (filtrados.length === 0) {
+        gameList.innerHTML = `<div class="empty">Nenhum jogo encontrado.</div>`;
+        return;
+      }
+
+      gameList.innerHTML = filtrados.map(jogo => `
+        <div class="card">
+          <img class="cover" src="${jogo.capa}" alt="${jogo.nome}">
+          <div class="card-body">
+            <div class="game-title">${jogo.nome}</div>
+            <div class="meta">
+              <span>${jogo.categoria}</span>
+              <span class="tag-size">${jogo.tamanho}</span>
+            </div>
+            <a class="btn-download" href="${jogo.link}" target="_blank">BAIXAR JOGO</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Evento de busca
+    searchInput.addEventListener("input", renderGames);
+
+    // Evento das categorias
+    catButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        catButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        categoriaAtual = btn.dataset.cat;
+        renderGames();
+      });
+    });
+
+    // Inicia mostrando todos os jogos
+    renderGames();
+  </script>
+
+</body>
+</html>
