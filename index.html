@@ -59,7 +59,7 @@
     .brand-avatar {
       width: 40px; height: 40px; border-radius: 12px;
       background: #1b1418; border: 1px solid rgba(255,255,255,0.12);
-      display: grid; place-items: center; font-size: 20px;
+      display: grid; place-items: center; color: var(--text);
     }
     .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; }
     .brand-title span { color: var(--danger); }
@@ -71,7 +71,9 @@
       background: var(--surface); border: 1px solid var(--border);
       color: var(--text); display: grid; place-items: center;
       cursor: pointer; font-size: 15px;
+      transition: transform 0.16s ease, background 0.16s ease;
     }
+    .icon-btn:active { transform: scale(0.92); }
     .avatar-pill {
       width: 36px; height: 36px; border-radius: 999px;
       background: #192b22; border: 2px solid #2e8b57;
@@ -117,23 +119,35 @@
     .hero-stage {
       display: flex; align-items: center; justify-content: center; gap: 10px;
       margin-bottom: 14px;
+      touch-action: pan-y;
+      user-select: none;
+      cursor: grab;
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
+    .hero-stage:active { cursor: grabbing; }
     .hero-card {
       border-radius: 18px; overflow: hidden; position: relative;
       border: 1px solid var(--border); background: var(--surface);
-      cursor: pointer; transition: transform 0.2s ease;
+      cursor: pointer; transition: transform 0.28s cubic-bezier(.22,.61,.36,1), opacity 0.28s ease, box-shadow 0.28s ease;
     }
+    .hero-card:active { transform: scale(0.95); }
     .hero-card.side { width: 78px; height: 175px; opacity: 0.55; flex-shrink: 0; }
     .hero-card.main {
       width: 215px; height: 270px; flex-shrink: 0;
       box-shadow: 0 18px 40px rgba(0,0,0,0.65);
       border-color: rgba(245, 185, 66, 0.35);
+      animation: heroPop 0.32s cubic-bezier(.22,.61,.36,1);
     }
-    .hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .hero-tag {
       position: absolute; bottom: 0; left: 0; right: 0;
       padding: 8px; font-size: 11px; font-weight: 700;
       background: linear-gradient(transparent, rgba(0,0,0,0.88));
+    }
+
+    @keyframes heroPop {
+      from { transform: scale(0.92); opacity: 0.7; }
+      to { transform: scale(1); opacity: 1; }
     }
 
     .status-pill {
@@ -154,12 +168,16 @@
       flex: 1; padding: 13px 16px; border-radius: 999px; border: none;
       background: linear-gradient(90deg, var(--accent-gold-2), var(--accent-gold));
       color: #14110b; font-weight: 800; font-size: 14px; cursor: pointer;
+      transition: transform 0.16s ease;
     }
+    .btn-gold:active { transform: scale(0.96); }
     .btn-dark {
       padding: 13px 16px; border-radius: 999px;
       background: var(--surface); border: 1px solid var(--border);
       color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: transform 0.16s ease;
     }
+    .btn-dark:active { transform: scale(0.96); }
 
     .ticker {
       margin-top: 12px; padding: 10px 14px; border-radius: 14px;
@@ -178,9 +196,19 @@
     .game-tile {
       width: 155px; flex-shrink: 0; border-radius: 16px; overflow: hidden;
       background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+      transition: transform 0.2s cubic-bezier(.22,.61,.36,1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .game-tile:hover {
+      transform: translateY(-3px);
+      border-color: rgba(245, 185, 66, 0.35);
+    }
+    .game-tile:active, .game-tile.is-pressed {
+      transform: scale(0.94);
+      box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.5);
     }
     .game-tile .thumb { position: relative; height: 190px; }
-    .game-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .game-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+    .game-tile:hover img { transform: scale(1.04); }
     .flag {
       position: absolute; top: 8px; left: 8px;
       padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
@@ -198,7 +226,9 @@
       padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); font-size: 13px;
       font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: transform 0.16s ease, background 0.16s ease;
     }
+    .chip:active { transform: scale(0.94); }
     .chip.active { background: var(--accent-green); color: #082015; border-color: transparent; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -208,7 +238,9 @@
     .continue-card {
       position: relative; border-radius: 18px; overflow: hidden;
       height: 170px; border: 1px solid var(--border); cursor: pointer;
+      transition: transform 0.2s ease;
     }
+    .continue-card:active { transform: scale(0.97); }
     .continue-card img { width: 100%; height: 100%; object-fit: cover; }
     .continue-overlay {
       position: absolute; inset: 0;
@@ -218,8 +250,11 @@
     .play-circle {
       width: 46px; height: 46px; border-radius: 50%; border: none;
       background: linear-gradient(135deg, var(--accent-gold-2), var(--accent-gold));
-      color: #16120a; font-size: 18px; font-weight: 900; cursor: pointer;
+      color: #16120a; font-size: 16px; font-weight: 900; cursor: pointer;
+      display: grid; place-items: center;
+      transition: transform 0.16s ease;
     }
+    .play-circle:active { transform: scale(0.9); }
 
     /* Donors podium */
     .podium-box {
@@ -248,6 +283,23 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 14px; border-radius: 14px; background: var(--surface);
       border: 1px solid var(--border); margin-top: 10px; font-size: 14px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    /* Search result animations */
+    .search-result-item {
+      cursor: pointer;
+      animation: fadeSlideUp 0.25s cubic-bezier(.22,.61,.36,1) both;
+    }
+    .search-result-item:hover {
+      border-color: rgba(245, 185, 66, 0.45);
+      transform: translateX(4px);
+    }
+    .search-result-item:active { transform: scale(0.97); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Library featured card */
@@ -274,19 +326,28 @@
       border-radius: 14px;
     }
     .nav-btn.active { background: var(--nav-active); color: var(--text); }
-    .nav-btn span { font-size: 17px; }
+    .nav-btn svg { width: 18px; height: 18px; }
 
     /* Modal / Search */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 60;
-      background: rgba(0,0,0,0.75); display: none;
+      background: rgba(0,0,0,0); display: none;
       align-items: flex-end; justify-content: center;
+      transition: background 0.25s ease;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+      background: rgba(0,0,0,0.75);
+      animation: fadeIn 0.2s ease;
+    }
     .modal {
       width: 100%; max-width: 460px; background: var(--surface);
       border-radius: 24px 24px 0 0; padding: 20px; border-top: 1px solid var(--border);
+      animation: sheetUp 0.26s cubic-bezier(.22,.61,.36,1);
     }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
     .search-input {
       width: 100%; padding: 12px 14px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--bg);
@@ -299,15 +360,21 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-avatar">🥷</div>
+        <div class="brand-avatar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 7v6c0 5 3.4 8.7 8 9 4.6-.3 8-4 8-9V7l-8-5z"/></svg>
+        </div>
         <div>
           <div class="brand-title">SHADOW <span>HUB</span></div>
           <div class="brand-sub">Boas festas, Rodri</div>
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="openSearch" title="Buscar">🔍</button>
-        <button class="icon-btn" id="openDevice" title="Dispositivo">🖥️</button>
+        <button class="icon-btn" id="openSearch" title="Buscar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button class="icon-btn" id="openDevice" title="Dispositivo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </button>
         <button class="avatar-pill" id="goProfile">RF</button>
       </div>
     </header>
@@ -331,9 +398,9 @@
         <p class="hero-meta" id="heroMeta"></p>
         <div class="btn-row">
           <button class="btn-gold" id="heroPrimaryBtn"></button>
-          <button class="btn-dark" id="heroSecondaryBtn">ⓘ Ver jogo</button>
+          <button class="btn-dark" id="heroSecondaryBtn">i Ver jogo</button>
         </div>
-        <div class="ticker">🔊 <span id="tickerText">ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!</span></div>
+        <div class="ticker"><span id="tickerText">ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!</span></div>
       </section>
 
       <section class="section">
@@ -353,7 +420,7 @@
         <div style="margin-top:12px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--border)">
           <div style="font-weight:800;font-size:16px">Faça parte dos apoiadores</div>
           <p style="color:var(--muted);font-size:13px;margin:6px 0 12px">Jogue as versões beta antes de todo mundo, entre no chat e apareça aqui.</p>
-          <button class="btn-gold" style="width:100%" data-nav="apoiadores">♥ QUERO APOIAR</button>
+          <button class="btn-gold" style="width:100%" data-nav="apoiadores">QUERO APOIAR</button>
         </div>
       </section>
 
@@ -387,12 +454,14 @@
     <!-- TAB: APOIADORES -->
     <main id="tab-apoiadores" class="hidden section">
       <div style="text-align:center;padding:8px 0 16px">
-        <div style="font-size:34px">🥷</div>
+        <div style="display:inline-grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--surface);border:1px solid var(--border);margin-bottom:6px">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2"><path d="M12 2L4 7v6c0 5 3.4 8.7 8 9 4.6-.3 8-4 8-9V7l-8-5z"/></svg>
+        </div>
         <h2 style="font-size:24px;font-weight:900;margin-top:4px">Quem mantém<br/>o Shadow vivo</h2>
         <p style="color:var(--muted);font-size:13px;margin-top:8px">
           Cada jogo daqui existe porque alguém apoiou. Entre para o grupo e jogue as betas antes de todo mundo.
         </p>
-        <button class="btn-gold" style="width:100%;margin-top:14px" onclick="alert('Link de apoio / grupo configurado aqui!')">🏅 VIRAR APOIADOR</button>
+        <button class="btn-gold" style="width:100%;margin-top:14px" onclick="alert('Link de apoio / grupo configurado aqui!')">VIRAR APOIADOR</button>
       </div>
 
       <div class="section-head">
@@ -424,11 +493,26 @@
 
     <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-nav="inicio"><span>🏠</span>Início</button>
-      <button class="nav-btn" data-nav="biblioteca"><span>🎮</span>Biblioteca</button>
-      <button class="nav-btn" data-nav="apoiadores"><span>👥</span>Apoiadores</button>
-      <button class="nav-btn" data-nav="amigos"><span>🧑‍🤝‍🧑</span>Amigos</button>
-      <button class="nav-btn" data-nav="perfil"><span>👤</span>Perfil</button>
+      <button class="nav-btn active" data-nav="inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        Início
+      </button>
+      <button class="nav-btn" data-nav="biblioteca">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h4M9 10v4M15.5 11h.01M17.5 13h.01"/></svg>
+        Biblioteca
+      </button>
+      <button class="nav-btn" data-nav="apoiadores">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Apoiadores
+      </button>
+      <button class="nav-btn" data-nav="amigos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1M15 20v-1a3.5 3.5 0 0 1 3.5-3.5H20"/></svg>
+        Amigos
+      </button>
+      <button class="nav-btn" data-nav="perfil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+        Perfil
+      </button>
     </nav>
   </div>
 
@@ -437,7 +521,7 @@
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <strong id="modalTitle">Buscar jogos</strong>
-        <button class="icon-btn" id="closeModal">✕</button>
+        <button class="icon-btn" id="closeModal">X</button>
       </div>
       <div id="modalContent"></div>
     </div>
@@ -535,19 +619,33 @@
     const GENRES = ["Todos", "Luta", "Ação", "Tiro", "Corrida"];
     let heroIndex = 0;
     let activeGenre = "Todos";
+    let dragStartX = 0;
+    let dragDeltaX = 0;
+    let isDragging = false;
+    let didSwipe = false;
+
+    function animateAndOpenGame(el, id) {
+      if (el) {
+        el.classList.add("is-pressed");
+        setTimeout(() => el.classList.remove("is-pressed"), 180);
+      }
+      setTimeout(() => openGameModal(id), 120);
+    }
 
     function renderHero() {
       const g = GAMES[heroIndex % GAMES.length];
       const prev = GAMES[(heroIndex - 1 + GAMES.length) % GAMES.length];
       const next = GAMES[(heroIndex + 1) % GAMES.length];
 
-      document.getElementById("heroStage").innerHTML = `
-        <div class="hero-card side" onclick="stepHero(-1)"><img src="${prev.cover}" alt="${prev.title}"></div>
-        <div class="hero-card main" onclick="openGameModal('${g.id}')">
+      const stage = document.getElementById("heroStage");
+      stage.style.transform = "translateX(0px)";
+      stage.innerHTML = `
+        <div class="hero-card side" onclick="if(!didSwipe) stepHero(-1)"><img src="${prev.cover}" alt="${prev.title}"></div>
+        <div class="hero-card main" onclick="if(!didSwipe) animateAndOpenGame(this, '${g.id}')">
           <img src="${g.cover}" alt="${g.title}">
           <div class="hero-tag">${g.note}</div>
         </div>
-        <div class="hero-card side" onclick="stepHero(1)"><img src="${next.cover}" alt="${next.title}"></div>
+        <div class="hero-card side" onclick="if(!didSwipe) stepHero(1)"><img src="${next.cover}" alt="${next.title}"></div>
       `;
 
       const isSoon = g.status === "soon";
@@ -556,7 +654,7 @@
       document.getElementById("heroTitle").textContent = g.title;
       document.getElementById("heroMeta").textContent = `★ ${g.rating} · ${g.genre} · ${g.badge}`;
       document.getElementById("heroPrimaryBtn").textContent =
-        isSoon ? "⏳ Em breve" : `⬇ BAIXAR · ${g.size}`;
+        isSoon ? "Em breve" : `BAIXAR · ${g.size}`;
       document.getElementById("heroPrimaryBtn").onclick = () => openGameModal(g.id);
       document.getElementById("heroSecondaryBtn").onclick = () => openGameModal(g.id);
     }
@@ -565,6 +663,35 @@
       heroIndex = (heroIndex + dir + GAMES.length) % GAMES.length;
       renderHero();
     }
+
+    // Arrastar / deslizar carrossel (touch e mouse)
+    const heroStage = document.getElementById("heroStage");
+    heroStage.addEventListener("pointerdown", e => {
+      isDragging = true;
+      didSwipe = false;
+      dragStartX = e.clientX;
+      dragDeltaX = 0;
+      heroStage.style.transition = "none";
+    });
+    window.addEventListener("pointermove", e => {
+      if (!isDragging) return;
+      dragDeltaX = e.clientX - dragStartX;
+      if (Math.abs(dragDeltaX) > 10) didSwipe = true;
+      heroStage.style.transform = `translateX(${dragDeltaX * 0.45}px)`;
+    });
+    window.addEventListener("pointerup", () => {
+      if (!isDragging) return;
+      isDragging = false;
+      heroStage.style.transition = "transform 0.25s ease";
+      if (dragDeltaX < -45) {
+        stepHero(1);
+      } else if (dragDeltaX > 45) {
+        stepHero(-1);
+      } else {
+        heroStage.style.transform = "translateX(0px)";
+      }
+      setTimeout(() => { didSwipe = false; }, 50);
+    });
 
     function renderHomeSections() {
       const dbfz = GAMES.find(x => x.id === "dbfz");
@@ -576,8 +703,12 @@
             <div style="color:#d4d8d5;font-size:13px">Pronto para jogar</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center">
-            <button class="icon-btn" onclick="event.stopPropagation();alert('Launcher aberto')">🎚️</button>
-            <button class="play-circle" onclick="event.stopPropagation();openGameModal('dbfz')">▶</button>
+            <button class="icon-btn" onclick="event.stopPropagation();alert('Launcher aberto')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+            </button>
+            <button class="play-circle" onclick="event.stopPropagation();openGameModal('dbfz')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
           </div>
         </div>
       `;
@@ -593,7 +724,7 @@
       const soon = GAMES.filter(g => g.status === "soon");
       document.getElementById("soonCount").textContent = soon.length;
       document.getElementById("soonList").innerHTML = soon.map(g => `
-        <div class="game-tile" onclick="openGameModal('${g.id}')">
+        <div class="game-tile" onclick="animateAndOpenGame(this, '${g.id}')">
           <div class="thumb">
             <img src="${g.cover}" alt="${g.title}">
             <span class="flag soon">EM BREVE</span>
@@ -620,7 +751,7 @@
     function renderAvailGrid() {
       const list = GAMES.filter(g => activeGenre === "Todos" || g.genre === activeGenre);
       document.getElementById("availGrid").innerHTML = list.map(g => `
-        <div class="game-tile" onclick="openGameModal('${g.id}')">
+        <div class="game-tile" onclick="animateAndOpenGame(this, '${g.id}')">
           <div class="thumb">
             <img src="${g.cover}" alt="${g.title}">
             <span class="flag ${g.status === "soon" ? "soon" : ""}">${g.badge.split(" ")[0]}</span>
@@ -642,16 +773,16 @@
         <div class="lib-body">
           <div style="font-size:12px;color:var(--accent-gold);font-weight:700">Pronto para jogar</div>
           <h2 style="font-size:24px;font-weight:900;margin:4px 0">${dbfz.title}</h2>
-          <div style="color:var(--muted);font-size:13px">🏆 ${dbfz.note}</div>
+          <div style="color:var(--muted);font-size:13px">${dbfz.note}</div>
           <div class="btn-row">
-            <button class="btn-gold" onclick="openGameModal('dbfz')">▶ JOGAR</button>
-            <button class="btn-dark" onclick="alert('Configurações do Launcher')">🎚️ Launcher</button>
+            <button class="btn-gold" onclick="openGameModal('dbfz')">JOGAR</button>
+            <button class="btn-dark" onclick="alert('Configurações do Launcher')">Launcher</button>
           </div>
         </div>
       `;
 
       document.getElementById("libList").innerHTML = GAMES.filter(g => g.status !== "soon").map(g => `
-        <div class="game-tile" onclick="openGameModal('${g.id}')">
+        <div class="game-tile" onclick="animateAndOpenGame(this, '${g.id}')">
           <div class="thumb">
             <img src="${g.cover}" alt="${g.title}">
             <span class="flag">${g.badge.split(" ")[0]}</span>
@@ -674,7 +805,7 @@
           <div class="rank-bar">2</div>
         </div>
         <div class="first">
-          <div style="font-size:20px;margin-bottom:4px">👑</div>
+          <div style="font-size:12px;font-weight:800;color:var(--accent-gold);margin-bottom:4px">TOP 1</div>
           <div class="donor-ring">${first.tag}</div>
           <div style="font-size:13px;font-weight:800">${first.name}</div>
           <div style="font-size:13px;color:var(--accent-gold);font-weight:700">${first.amount}</div>
@@ -714,7 +845,7 @@
     }
 
     function openSearchModal() {
-      document.getElementById("modalTitle").textContent = "Buscar no catálogo";
+      document.getElementById("modalTitle").textContent = "Buscar jogos";
       document.getElementById("modalContent").innerHTML = `
         <input class="search-input" id="searchInput" placeholder="Digite o nome do jogo..." oninput="filterSearch(this.value)">
         <div id="searchResults"></div>
@@ -726,8 +857,8 @@
     function filterSearch(q) {
       const term = q.trim().toLowerCase();
       const matches = GAMES.filter(g => g.title.toLowerCase().includes(term) || g.genre.toLowerCase().includes(term));
-      document.getElementById("searchResults").innerHTML = matches.map(g => `
-        <div class="donor-row" style="cursor:pointer" onclick="openGameModal('${g.id}')">
+      document.getElementById("searchResults").innerHTML = matches.map((g, i) => `
+        <div class="donor-row search-result-item" style="animation-delay:${i * 40}ms" onclick="openGameModal('${g.id}')">
           <span>${g.title}</span>
           <span class="badge-count">${g.genre}</span>
         </div>
