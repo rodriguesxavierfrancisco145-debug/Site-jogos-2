@@ -1,539 +1,762 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PSP GAMER MOBILE</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHADOW HUB</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    :root {
+      --bg: #0c0d0c;
+      --surface: #151816;
+      --surface-2: #1c211e;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f5f4;
+      --muted: #9aa39e;
+      --accent-green: #6ee7a8;
+      --accent-green-dark: #143626;
+      --accent-gold: #f5b942;
+      --accent-gold-2: #d98a1c;
+      --nav-active: #5a2328;
+      --danger: #e05252;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      background: #0b0e12;
-      color: #f1f5f9;
+      background: #060706;
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
       min-height: 100vh;
-      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #241b12 0%, var(--bg) 42%);
       position: relative;
       padding-bottom: 92px;
-    }
-
-    /* Wallpaper de fundo estilo dashboard (troca pela capa do jogo ativo) */
-    .bg-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background-size: cover;
-      background-position: center;
-      filter: blur(16px) brightness(0.42) saturate(1.15);
-      transform: scale(1.08);
-      transition: background-image 0.35s ease;
-    }
-
-    .bg-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(15, 20, 28, 0.25) 0%, rgba(7, 10, 14, 0.88) 78%),
-        linear-gradient(to bottom, rgba(7, 10, 14, 0.72), rgba(7, 10, 14, 0.4) 45%, rgba(7, 10, 14, 0.92));
-      pointer-events: none;
+      overflow-x: hidden;
     }
 
     /* Header */
-    header {
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: rgba(11, 14, 18, 0.72);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 12px 16px;
-    }
-
-    .logo {
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 12px 16px 10px;
+      background: rgba(12, 13, 12, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-avatar {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: #1b1418; border: 1px solid rgba(255,255,255,0.12);
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; }
+    .brand-title span { color: var(--danger); }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); display: grid; place-items: center;
+      cursor: pointer; font-size: 15px;
+    }
+    .avatar-pill {
+      width: 36px; height: 36px; border-radius: 999px;
+      background: #192b22; border: 2px solid #2e8b57;
+      color: var(--accent-green); font-weight: 700; font-size: 12px;
+      display: grid; place-items: center; cursor: pointer;
+    }
+
+    /* Festoon lights strip */
+    .lights {
+      display: flex; justify-content: space-around; padding: 4px 12px 8px;
+      opacity: 0.85;
+    }
+    .lights i {
+      width: 7px; height: 7px; border-radius: 50%; display: block;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* Sections */
+    .section { padding: 14px 16px 4px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 17px; font-weight: 800;
+    }
+    .section-title::before {
+      content: ""; width: 3px; height: 18px; border-radius: 2px;
+      background: var(--accent-gold);
+    }
+    .badge-count {
+      background: var(--surface-2); color: var(--muted);
+      font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    }
+    .link-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 13px; cursor: pointer;
+    }
+
+    /* Hero Carousel */
+    .hero-wrap { padding: 6px 16px 14px; text-align: center; }
+    .hero-stage {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hero-card {
+      border-radius: 18px; overflow: hidden; position: relative;
+      border: 1px solid var(--border); background: var(--surface);
+      cursor: pointer; transition: transform 0.2s ease;
+    }
+    .hero-card.side { width: 78px; height: 175px; opacity: 0.55; flex-shrink: 0; }
+    .hero-card.main {
+      width: 215px; height: 270px; flex-shrink: 0;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+      border-color: rgba(245, 185, 66, 0.35);
+    }
+    .hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-tag {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 8px; font-size: 11px; font-weight: 700;
+      background: linear-gradient(transparent, rgba(0,0,0,0.88));
+    }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
       margin-bottom: 10px;
-      gap: 10px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-green); }
+    .dot.soon { background: var(--accent-gold); }
+
+    .hero-title { font-size: 24px; font-weight: 800; line-height: 1.15; }
+    .hero-meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-gold {
+      flex: 1; padding: 13px 16px; border-radius: 999px; border: none;
+      background: linear-gradient(90deg, var(--accent-gold-2), var(--accent-gold));
+      color: #14110b; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .btn-dark {
+      padding: 13px 16px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
     }
 
-    .logo h1 {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: #ffffff;
-      text-transform: uppercase;
+    .ticker {
+      margin-top: 12px; padding: 10px 14px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--accent-green); font-weight: 700;
+      display: flex; align-items: center; gap: 8px; text-align: left;
     }
 
-    .logo h1 span {
-      color: #00ff88;
-    }
-
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      color: #cbd5e1;
-      font-weight: 600;
-    }
-
-    .badge {
-      background: rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-    }
-
-    /* Barra de busca */
-    .search-box {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 23, 42, 0.75);
-      color: #fff;
-      font-size: 13px;
-      outline: none;
-      transition: 0.2s;
-    }
-
-    .search-box:focus {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16);
-    }
-
-    /* Categorias no estilo barra superior de consola */
-    .categories {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      gap: 18px;
-      overflow-x: auto;
-      padding: 14px 18px 8px;
+    /* Horizontal & Grid Cards */
+    .h-scroll {
+      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px;
       scrollbar-width: none;
     }
+    .h-scroll::-webkit-scrollbar { display: none; }
 
-    .categories::-webkit-scrollbar {
-      display: none;
+    .game-tile {
+      width: 155px; flex-shrink: 0; border-radius: 16px; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+    }
+    .game-tile .thumb { position: relative; height: 190px; }
+    .game-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .flag {
+      position: absolute; top: 8px; left: 8px;
+      padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: var(--accent-green); color: #092116;
+    }
+    .flag.soon { background: var(--accent-gold); color: #1d1404; }
+    .game-tile .info { padding: 10px; }
+    .game-tile .name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .game-tile .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Chips */
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px;
+      font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--accent-green); color: #082015; border-color: transparent; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-2 .game-tile { width: 100%; }
+
+    /* Continue playing card */
+    .continue-card {
+      position: relative; border-radius: 18px; overflow: hidden;
+      height: 170px; border: 1px solid var(--border); cursor: pointer;
+    }
+    .continue-card img { width: 100%; height: 100%; object-fit: cover; }
+    .continue-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,0.85), rgba(0,0,0,0.25));
+      display: flex; align-items: flex-end; justify-content: space-between; padding: 16px;
+    }
+    .play-circle {
+      width: 46px; height: 46px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, var(--accent-gold-2), var(--accent-gold));
+      color: #16120a; font-size: 18px; font-weight: 900; cursor: pointer;
     }
 
-    .cat-btn {
-      position: relative;
-      background: transparent;
-      color: rgba(226, 232, 240, 0.65);
-      border: none;
-      padding: 6px 2px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: 0.2s;
+    /* Donors podium */
+    .podium-box {
+      background: linear-gradient(180deg, #17231e, #111513);
+      border: 1px solid var(--border); border-radius: 20px; padding: 18px 12px;
+    }
+    .podium {
+      display: grid; grid-template-columns: 1fr 1.15fr 1fr;
+      align-items: end; gap: 8px; text-align: center;
+    }
+    .donor-ring {
+      width: 66px; height: 66px; border-radius: 50%; margin: 0 auto 8px;
+      border: 3px dashed #2fa85b; display: grid; place-items: center;
+      background: var(--surface-2); font-weight: 800; font-size: 16px;
+    }
+    .podium .first .donor-ring { width: 82px; height: 82px; border-color: var(--accent-gold); }
+    .rank-bar {
+      margin-top: 8px; border-radius: 12px 12px 6px 6px;
+      background: var(--surface-2); padding: 10px 0; font-weight: 900; font-size: 18px;
+    }
+    .podium .first .rank-bar { height: 74px; background: linear-gradient(180deg, #8b691c, #2f2612); color: var(--accent-gold); }
+    .podium .second .rank-bar { height: 56px; }
+    .podium .third .rank-bar { height: 44px; color: var(--accent-gold); }
+
+    .donor-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 14px; background: var(--surface);
+      border: 1px solid var(--border); margin-top: 10px; font-size: 14px;
     }
 
-    .cat-btn.active {
-      color: #ffffff;
+    /* Library featured card */
+    .lib-hero {
+      border-radius: 22px; overflow: hidden; background: var(--surface);
+      border: 1px solid var(--border); margin-bottom: 16px;
     }
+    .lib-banner { position: relative; height: 220px; }
+    .lib-banner img { width: 100%; height: 100%; object-fit: cover; }
+    .lib-body { padding: 16px; }
 
-    .cat-btn.active::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2px;
-      background: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 460px; z-index: 40;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #141816; border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0; padding: 6px 4px 10px;
     }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 6px 2px;
+      border-radius: 14px;
+    }
+    .nav-btn.active { background: var(--nav-active); color: var(--text); }
+    .nav-btn span { font-size: 17px; }
 
-    /* Destaque do jogo selecionado */
-    .hero-bar {
-      position: relative;
-      z-index: 10;
-      padding: 8px 18px 12px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+    /* Modal / Search */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.75); display: none;
+      align-items: flex-end; justify-content: center;
     }
-
-    .hero-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; background: var(--surface);
+      border-radius: 24px 24px 0 0; padding: 20px; border-top: 1px solid var(--border);
     }
-
-    .hero-sub {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-top: 2px;
+    .search-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 14px; margin-bottom: 12px;
     }
-
-    /* Faixa horizontal de jogos estilo XMB / PS5 */
-    .container {
-      position: relative;
-      z-index: 10;
-      padding: 6px 18px 18px;
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      scroll-snap-type: x proximity;
-      align-items: flex-start;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
-    }
-
-    .card {
-      flex: 0 0 175px;
-      scroll-snap-align: start;
-      background: rgba(15, 20, 28, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 6px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-      cursor: pointer;
-    }
-
-    .card:hover,
-    .card.selected {
-      transform: translateY(-6px) scale(1.03);
-      border-color: #ffffff;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.45);
-    }
-
-    .cover {
-      width: 100%;
-      height: 118px;
-      object-fit: cover;
-      background: #1e293b;
-      display: block;
-    }
-
-    .card-body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-
-    .game-title {
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      line-height: 1.25;
-      color: #f8fafc;
-    }
-
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-    }
-
-    .tag-size {
-      color: #00ff88;
-      font-weight: 700;
-    }
-
-    .btn-download {
-      margin-top: auto;
-      display: block;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.92);
-      color: #090d12;
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 11px;
-      letter-spacing: 0.5px;
-      padding: 8px;
-      border-radius: 4px;
-      transition: background 0.2s, transform 0.15s;
-    }
-
-    .btn-download:hover {
-      background: #ffffff;
-    }
-
-    .btn-download:active {
-      transform: scale(0.97);
-    }
-
-    .empty {
-      width: 100%;
-      text-align: center;
-      color: #cbd5e1;
-      padding: 40px 10px;
-      font-size: 14px;
-    }
-
-    /* Barra de comandos inferior estilo consola */
-    .console-footer {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 90;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 10px 16px;
-      background: rgba(9, 12, 16, 0.85);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 11px;
-      color: #cbd5e1;
-    }
-
-    .key-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 10px;
-      margin-right: 4px;
-    }
-
-    /* Botão flutuante */
-    .fab {
-      position: fixed;
-      bottom: 52px;
-      right: 16px;
-      z-index: 110;
-      background: #25D366;
-      color: #04100a;
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 12px;
-      padding: 10px 16px;
-      border-radius: 30px;
-      box-shadow: 0 4px 16px rgba(37, 211, 102, 0.35);
-    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-
-  <div class="bg-layer" id="bgLayer"></div>
-  <div class="bg-vignette"></div>
-
-  <header>
-    <div class="logo">
-      <h1>PSP <span>GAMER</span></h1>
-      <div class="hud-right">
-        <span class="badge">ISO / CSO</span>
-        <span id="clock">--:--</span>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-avatar">🥷</div>
+        <div>
+          <div class="brand-title">SHADOW <span>HUB</span></div>
+          <div class="brand-sub">Boas festas, Rodri</div>
+        </div>
       </div>
-    </div>
-    <input type="text" id="searchInput" class="search-box" placeholder="Buscar jogo (ex: God of War, Naruto, PES)...">
-  </header>
+      <div class="top-actions">
+        <button class="icon-btn" id="openSearch" title="Buscar">🔍</button>
+        <button class="icon-btn" id="openDevice" title="Dispositivo">🖥️</button>
+        <button class="avatar-pill" id="goProfile">RF</button>
+      </div>
+    </header>
 
-  <div class="categories" id="categories">
-    <button class="cat-btn active" data-cat="Todos">Todos</button>
-    <button class="cat-btn" data-cat="Ação">Ação</button>
-    <button class="cat-btn" data-cat="Luta">Luta</button>
-    <button class="cat-btn" data-cat="Futebol">Futebol</button>
-    <button class="cat-btn" data-cat="Corrida">Corrida</button>
-    <button class="cat-btn" data-cat="Anime">Anime</button>
+    <div class="lights" aria-hidden="true">
+      <i style="color:#ff595e;background:#ff595e"></i>
+      <i style="color:#ffca3a;background:#ffca3a"></i>
+      <i style="color:#8ac926;background:#8ac926"></i>
+      <i style="color:#1982c4;background:#1982c4"></i>
+      <i style="color:#ff595e;background:#ff595e"></i>
+      <i style="color:#ffca3a;background:#ffca3a"></i>
+      <i style="color:#8ac926;background:#8ac926"></i>
+    </div>
+
+    <!-- TAB: INICIO -->
+    <main id="tab-inicio">
+      <section class="hero-wrap">
+        <div class="hero-stage" id="heroStage"></div>
+        <div class="status-pill" id="heroStatus"></div>
+        <h1 class="hero-title" id="heroTitle"></h1>
+        <p class="hero-meta" id="heroMeta"></p>
+        <div class="btn-row">
+          <button class="btn-gold" id="heroPrimaryBtn"></button>
+          <button class="btn-dark" id="heroSecondaryBtn">ⓘ Ver jogo</button>
+        </div>
+        <div class="ticker">🔊 <span id="tickerText">ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!</span></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">Continuar jogando</div>
+          <button class="link-btn" data-nav="biblioteca">Biblioteca →</button>
+        </div>
+        <div class="continue-card" id="continueCard"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">Apoiadores <span class="badge-count" style="font-weight:400;margin-left:6px">Quem mantém o Shadow vivo</span></div>
+          <button class="link-btn" data-nav="apoiadores">Ver todos →</button>
+        </div>
+        <div class="h-scroll" id="homeDonors"></div>
+        <div style="margin-top:12px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--border)">
+          <div style="font-weight:800;font-size:16px">Faça parte dos apoiadores</div>
+          <p style="color:var(--muted);font-size:13px;margin:6px 0 12px">Jogue as versões beta antes de todo mundo, entre no chat e apareça aqui.</p>
+          <button class="btn-gold" style="width:100%" data-nav="apoiadores">♥ QUERO APOIAR</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">Em breve <span class="badge-count" id="soonCount">3</span></div>
+        </div>
+        <div class="h-scroll" id="soonList"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title">Disponíveis agora <span class="badge-count" id="availCount">25</span></div>
+          <button class="link-btn" id="inlineSearchBtn">Buscar →</button>
+        </div>
+        <div class="chips" id="genreChips"></div>
+        <div class="grid-2" id="availGrid"></div>
+      </section>
+    </main>
+
+    <!-- TAB: BIBLIOTECA -->
+    <main id="tab-biblioteca" class="hidden section">
+      <div class="lib-hero" id="libHero"></div>
+      <div class="section-head">
+        <div class="section-title">Prontos para baixar <span class="badge-count">24</span></div>
+        <button class="link-btn" id="showAllLib">Ver todos →</button>
+      </div>
+      <div class="h-scroll" id="libList"></div>
+    </main>
+
+    <!-- TAB: APOIADORES -->
+    <main id="tab-apoiadores" class="hidden section">
+      <div style="text-align:center;padding:8px 0 16px">
+        <div style="font-size:34px">🥷</div>
+        <h2 style="font-size:24px;font-weight:900;margin-top:4px">Quem mantém<br/>o Shadow vivo</h2>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">
+          Cada jogo daqui existe porque alguém apoiou. Entre para o grupo e jogue as betas antes de todo mundo.
+        </p>
+        <button class="btn-gold" style="width:100%;margin-top:14px" onclick="alert('Link de apoio / grupo configurado aqui!')">🏅 VIRAR APOIADOR</button>
+      </div>
+
+      <div class="section-head">
+        <div class="section-title">Maiores doadores</div>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin:-8px 0 12px">Últimos 30 dias</p>
+
+      <div class="podium-box">
+        <div class="podium" id="podium"></div>
+      </div>
+      <div id="donorRows"></div>
+    </main>
+
+    <!-- TAB: AMIGOS -->
+    <main id="tab-amigos" class="hidden section">
+      <div class="section-head"><div class="section-title">Amigos</div></div>
+      <div class="donor-row"><div><strong>Cousin (Infinix Note 30)</strong><div class="brand-sub">Jogando coop / betas</div></div><span style="color:var(--accent-green)">Online</span></div>
+      <div class="donor-row"><div><strong>NEXY Lovely</strong><div class="brand-sub">Apoiadora Top 1</div></div><span style="color:var(--accent-gold)">VIP</span></div>
+    </main>
+
+    <!-- TAB: PERFIL -->
+    <main id="tab-perfil" class="hidden section">
+      <div class="section-head"><div class="section-title">Perfil</div></div>
+      <div class="donor-row">
+        <div><strong>Rodri (RF)</strong><div class="brand-sub">Shadow Hub • Edição Festiva</div></div>
+        <span class="badge-count">Membro</span>
+      </div>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-nav="inicio"><span>🏠</span>Início</button>
+      <button class="nav-btn" data-nav="biblioteca"><span>🎮</span>Biblioteca</button>
+      <button class="nav-btn" data-nav="apoiadores"><span>👥</span>Apoiadores</button>
+      <button class="nav-btn" data-nav="amigos"><span>🧑‍🤝‍🧑</span>Amigos</button>
+      <button class="nav-btn" data-nav="perfil"><span>👤</span>Perfil</button>
+    </nav>
   </div>
 
-  <section class="hero-bar">
-    <div>
-      <div class="hero-title" id="heroTitle">PSP GAMER MOBILE</div>
-      <div class="hero-sub" id="heroMeta">Seleciona um jogo na faixa abaixo</div>
+  <!-- MODAL BUSCA / DETALHE -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <strong id="modalTitle">Buscar jogos</strong>
+        <button class="icon-btn" id="closeModal">✕</button>
+      </div>
+      <div id="modalContent"></div>
     </div>
-  </section>
-
-  <main class="container" id="gameList"></main>
-
-  <!-- Troca pelo link do teu grupo ou canal -->
-  <a href="https://whatsapp.com/channel/SEU_LINK_AQUI" target="_blank" class="fab">
-    Canal WhatsApp
-  </a>
-
-  <div class="console-footer">
-    <span><span class="key-pill">◀▶</span>Navegar</span>
-    <span><span class="key-pill">✕</span>Baixar ISO</span>
-    <span><span class="key-pill">PSP</span>PPSSPP</span>
   </div>
 
   <script>
-    // LISTA DE JOGOS — Basta adicionar ou editar os links abaixo
-    const jogos = [
+    const GAMES = [
       {
-        nome: "God of War: Chains of Olympus",
-        categoria: "Ação",
-        tamanho: "1.1 GB",
-        capa: "https://placehold.co/400x250/0f172a/00ff88?text=God+of+War",
-        link: "https://archive.org/download/EXEMPLO/gow-chains.iso"
+        id: "naruto-storm",
+        title: "Naruto: Ultimate Ninja Storm",
+        genre: "Luta",
+        rating: "4,7",
+        status: "beta",
+        badge: "ATUALIZAÇÃO • BETA 1.1.3",
+        size: "118 MB",
+        note: "PORT NATIVO DA VERSÃO DE PC",
+        cover: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=600&q=80"
       },
       {
-        nome: "Naruto Shippuden: Ultimate Ninja Impact",
-        categoria: "Anime",
-        tamanho: "980 MB",
-        capa: "https://placehold.co/400x250/0f172a/00aaff?text=Naruto+Impact",
-        link: "https://archive.org/download/EXEMPLO/naruto-impact.iso"
+        id: "alice-madness",
+        title: "Alice: Madness Returns",
+        genre: "Ação",
+        rating: "4,9",
+        status: "soon",
+        badge: "EM BREVE",
+        size: "—",
+        note: "Ação e aventura",
+        cover: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&q=80"
       },
       {
-        nome: "Dragon Ball Z: Tenkaichi Tag Team",
-        categoria: "Anime",
-        tamanho: "1.2 GB",
-        capa: "https://placehold.co/400x250/0f172a/00ff88?text=DBZ+Tag+Team",
-        link: "https://archive.org/download/EXEMPLO/dbz-ttt.iso"
+        id: "re-hd",
+        title: "Resident Evil HD Remaster",
+        genre: "Ação",
+        rating: "4,9",
+        status: "soon",
+        badge: "EM BREVE",
+        size: "—",
+        note: "Survival horror",
+        cover: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&q=80"
       },
       {
-        nome: "Tekken 6",
-        categoria: "Luta",
-        tamanho: "820 MB",
-        capa: "https://placehold.co/400x250/0f172a/00aaff?text=Tekken+6",
-        link: "https://archive.org/download/EXEMPLO/tekken-6.iso"
+        id: "dbfz",
+        title: "DRAGON BALL FighterZ",
+        genre: "Luta",
+        rating: "4,8",
+        status: "ready",
+        badge: "PRONTO",
+        size: "2.1 GB",
+        note: "Ainda não jogado • 0/35",
+        cover: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80"
       },
       {
-        nome: "PES 2013",
-        categoria: "Futebol",
-        tamanho: "1.0 GB",
-        capa: "https://placehold.co/400x250/0f172a/00ff88?text=PES+2013",
-        link: "https://archive.org/download/EXEMPLO/pes-2013.iso"
+        id: "one-piece-bb",
+        title: "One Piece Burning Blood",
+        genre: "Luta",
+        rating: "4,8",
+        status: "ready",
+        badge: "ATUALIZADO",
+        size: "1.6 GB",
+        note: "Liberado para todos",
+        cover: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=600&q=80"
       },
       {
-        nome: "Need for Speed: Most Wanted 5-1-0",
-        categoria: "Corrida",
-        tamanho: "450 MB",
-        capa: "https://placehold.co/400x250/0f172a/00aaff?text=NFS+Most+Wanted",
-        link: "https://archive.org/download/EXEMPLO/nfs-mw.iso"
+        id: "cod4",
+        title: "Call of Duty 4",
+        genre: "Tiro",
+        rating: "4,7",
+        status: "ready",
+        badge: "NOVO",
+        size: "1.9 GB",
+        note: "Campanha e multiplayer",
+        cover: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=600&q=80"
       },
       {
-        nome: "GTA: Vice City Stories",
-        categoria: "Ação",
-        tamanho: "1.5 GB",
-        capa: "https://placehold.co/400x250/0f172a/00ff88?text=GTA+VCS",
-        link: "https://archive.org/download/EXEMPLO/gta-vcs.iso"
-      },
-      {
-        nome: "Mortal Kombat: Unchained",
-        categoria: "Luta",
-        tamanho: "950 MB",
-        capa: "https://placehold.co/400x250/0f172a/00aaff?text=MK+Unchained",
-        link: "https://archive.org/download/EXEMPLO/mk-unchained.iso"
+        id: "saint-seiya",
+        title: "Saint Seiya Soldiers' Soul",
+        genre: "Luta",
+        rating: "4,6",
+        status: "ready",
+        badge: "NOVO",
+        size: "1.4 GB",
+        note: "Pronto para baixar",
+        cover: "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=600&q=80"
       }
     ];
 
-    const gameList = document.getElementById("gameList");
-    const searchInput = document.getElementById("searchInput");
-    const catButtons = document.querySelectorAll(".cat-btn");
-    const bgLayer = document.getElementById("bgLayer");
-    const heroTitle = document.getElementById("heroTitle");
-    const heroMeta = document.getElementById("heroMeta");
-    const clockEl = document.getElementById("clock");
+    const DONORS = [
+      { name: "NEXY Lovely", amount: "R$ 120", tag: "NL", rank: 1 },
+      { name: "Matheus D sa...", amount: "R$ 100", tag: "MD", rank: 2 },
+      { name: "Leno Melo", amount: "R$ 50", tag: "LM", rank: 3 },
+      { name: "Didakhe Saytoshi", amount: "R$ 50", tag: "DS", rank: 4 },
+      { name: "ASHBORN LVL-170", amount: "R$ 30", tag: "AL", rank: 6 }
+    ];
 
-    let categoriaAtual = "Todos";
-    let indiceSelecionado = 0;
-    let listaAtual = jogos;
+    const GENRES = ["Todos", "Luta", "Ação", "Tiro", "Corrida"];
+    let heroIndex = 0;
+    let activeGenre = "Todos";
 
-    function updateClock() {
-      const now = new Date();
-      clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    function renderHero() {
+      const g = GAMES[heroIndex % GAMES.length];
+      const prev = GAMES[(heroIndex - 1 + GAMES.length) % GAMES.length];
+      const next = GAMES[(heroIndex + 1) % GAMES.length];
+
+      document.getElementById("heroStage").innerHTML = `
+        <div class="hero-card side" onclick="stepHero(-1)"><img src="${prev.cover}" alt="${prev.title}"></div>
+        <div class="hero-card main" onclick="openGameModal('${g.id}')">
+          <img src="${g.cover}" alt="${g.title}">
+          <div class="hero-tag">${g.note}</div>
+        </div>
+        <div class="hero-card side" onclick="stepHero(1)"><img src="${next.cover}" alt="${next.title}"></div>
+      `;
+
+      const isSoon = g.status === "soon";
+      document.getElementById("heroStatus").innerHTML =
+        `<span class="dot ${isSoon ? "soon" : ""}"></span>${g.badge}`;
+      document.getElementById("heroTitle").textContent = g.title;
+      document.getElementById("heroMeta").textContent = `★ ${g.rating} · ${g.genre} · ${g.badge}`;
+      document.getElementById("heroPrimaryBtn").textContent =
+        isSoon ? "⏳ Em breve" : `⬇ BAIXAR · ${g.size}`;
+      document.getElementById("heroPrimaryBtn").onclick = () => openGameModal(g.id);
+      document.getElementById("heroSecondaryBtn").onclick = () => openGameModal(g.id);
     }
-    updateClock();
-    setInterval(updateClock, 30000);
 
-    function aplicarDestaque(index) {
-      if (!listaAtual.length) {
-        heroTitle.textContent = "Nenhum jogo";
-        heroMeta.textContent = "Tenta outra busca ou categoria";
-        bgLayer.style.backgroundImage = "none";
-        return;
-      }
-
-      indiceSelecionado = Math.max(0, Math.min(index, listaAtual.length - 1));
-      const jogo = listaAtual[indiceSelecionado];
-
-      heroTitle.textContent = jogo.nome;
-      heroMeta.textContent = `${jogo.categoria} • ${jogo.tamanho}`;
-      bgLayer.style.backgroundImage = `url("${jogo.capa}")`;
-
-      const cards = gameList.querySelectorAll(".card");
-      cards.forEach((c, i) => c.classList.toggle("selected", i === indiceSelecionado));
+    function stepHero(dir) {
+      heroIndex = (heroIndex + dir + GAMES.length) % GAMES.length;
+      renderHero();
     }
 
-    function renderGames() {
-      const busca = searchInput.value.toLowerCase();
+    function renderHomeSections() {
+      const dbfz = GAMES.find(x => x.id === "dbfz");
+      document.getElementById("continueCard").innerHTML = `
+        <img src="${dbfz.cover}" alt="${dbfz.title}">
+        <div class="continue-overlay">
+          <div>
+            <div style="font-size:20px;font-weight:900">DRAGON BALL Fig...</div>
+            <div style="color:#d4d8d5;font-size:13px">Pronto para jogar</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="icon-btn" onclick="event.stopPropagation();alert('Launcher aberto')">🎚️</button>
+            <button class="play-circle" onclick="event.stopPropagation();openGameModal('dbfz')">▶</button>
+          </div>
+        </div>
+      `;
 
-      listaAtual = jogos.filter(jogo => {
-        const bateCategoria = categoriaAtual === "Todos" || jogo.categoria === categoriaAtual;
-        const bateBusca = jogo.nome.toLowerCase().includes(busca);
-        return bateCategoria && bateBusca;
-      });
+      document.getElementById("homeDonors").innerHTML = DONORS.slice(0, 4).map(d => `
+        <div style="min-width:96px;text-align:center">
+          <div class="donor-ring">${d.tag}</div>
+          <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.name}</div>
+          <div style="font-size:11px;color:var(--accent-gold)">${d.amount}</div>
+        </div>
+      `).join("");
 
-      if (listaAtual.length === 0) {
-        gameList.innerHTML = `<div class="empty">Nenhum jogo encontrado.</div>`;
-        aplicarDestaque(0);
-        return;
-      }
-
-      gameList.innerHTML = listaAtual.map((jogo, i) => `
-        <div class="card ${i === 0 ? "selected" : ""}" data-index="${i}">
-          <img class="cover" src="${jogo.capa}" alt="${jogo.nome}">
-          <div class="card-body">
-            <div class="game-title">${jogo.nome}</div>
-            <div class="meta">
-              <span>${jogo.categoria}</span>
-              <span class="tag-size">${jogo.tamanho}</span>
-            </div>
-            <a class="btn-download" href="${jogo.link}" target="_blank">BAIXAR JOGO</a>
+      const soon = GAMES.filter(g => g.status === "soon");
+      document.getElementById("soonCount").textContent = soon.length;
+      document.getElementById("soonList").innerHTML = soon.map(g => `
+        <div class="game-tile" onclick="openGameModal('${g.id}')">
+          <div class="thumb">
+            <img src="${g.cover}" alt="${g.title}">
+            <span class="flag soon">EM BREVE</span>
+          </div>
+          <div class="info">
+            <div class="name">${g.title}</div>
+            <div class="sub">★ ${g.rating} · ${g.note}</div>
           </div>
         </div>
       `).join("");
 
-      gameList.querySelectorAll(".card").forEach(card => {
-        card.addEventListener("click", () => {
-          const idx = Number(card.dataset.index);
-          aplicarDestaque(idx);
-          card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        });
-      });
+      document.getElementById("genreChips").innerHTML = GENRES.map(c => `
+        <button class="chip ${c === activeGenre ? "active" : ""}" onclick="setGenre('${c}')">${c}</button>
+      `).join("");
 
-      aplicarDestaque(0);
+      renderAvailGrid();
     }
 
-    // Evento de busca
-    searchInput.addEventListener("input", renderGames);
+    function setGenre(genre) {
+      activeGenre = genre;
+      renderHomeSections();
+    }
 
-    // Evento das categorias
-    catButtons.forEach(btn => {
+    function renderAvailGrid() {
+      const list = GAMES.filter(g => activeGenre === "Todos" || g.genre === activeGenre);
+      document.getElementById("availGrid").innerHTML = list.map(g => `
+        <div class="game-tile" onclick="openGameModal('${g.id}')">
+          <div class="thumb">
+            <img src="${g.cover}" alt="${g.title}">
+            <span class="flag ${g.status === "soon" ? "soon" : ""}">${g.badge.split(" ")[0]}</span>
+          </div>
+          <div class="info">
+            <div class="name">${g.title}</div>
+            <div class="sub">★ ${g.rating} · ${g.genre}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderLibrary() {
+      const dbfz = GAMES.find(x => x.id === "dbfz");
+      document.getElementById("libHero").innerHTML = `
+        <div class="lib-banner">
+          <img src="${dbfz.cover}" alt="${dbfz.title}">
+        </div>
+        <div class="lib-body">
+          <div style="font-size:12px;color:var(--accent-gold);font-weight:700">Pronto para jogar</div>
+          <h2 style="font-size:24px;font-weight:900;margin:4px 0">${dbfz.title}</h2>
+          <div style="color:var(--muted);font-size:13px">🏆 ${dbfz.note}</div>
+          <div class="btn-row">
+            <button class="btn-gold" onclick="openGameModal('dbfz')">▶ JOGAR</button>
+            <button class="btn-dark" onclick="alert('Configurações do Launcher')">🎚️ Launcher</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("libList").innerHTML = GAMES.filter(g => g.status !== "soon").map(g => `
+        <div class="game-tile" onclick="openGameModal('${g.id}')">
+          <div class="thumb">
+            <img src="${g.cover}" alt="${g.title}">
+            <span class="flag">${g.badge.split(" ")[0]}</span>
+          </div>
+          <div class="info">
+            <div class="name">${g.title}</div>
+            <div class="sub">${g.size}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDonors() {
+      const [first, second, third] = DONORS;
+      document.getElementById("podium").innerHTML = `
+        <div class="second">
+          <div class="donor-ring">${second.tag}</div>
+          <div style="font-size:12px;font-weight:700">${second.name}</div>
+          <div style="font-size:12px;color:var(--muted)">${second.amount}</div>
+          <div class="rank-bar">2</div>
+        </div>
+        <div class="first">
+          <div style="font-size:20px;margin-bottom:4px">👑</div>
+          <div class="donor-ring">${first.tag}</div>
+          <div style="font-size:13px;font-weight:800">${first.name}</div>
+          <div style="font-size:13px;color:var(--accent-gold);font-weight:700">${first.amount}</div>
+          <div class="rank-bar">1</div>
+        </div>
+        <div class="third">
+          <div class="donor-ring">${third.tag}</div>
+          <div style="font-size:12px;font-weight:700">${third.name}</div>
+          <div style="font-size:12px;color:var(--accent-gold)">${third.amount}</div>
+          <div class="rank-bar">3</div>
+        </div>
+      `;
+
+      document.getElementById("donorRows").innerHTML = DONORS.slice(3).map(d => `
+        <div class="donor-row">
+          <div style="display:flex;align-items:center;gap:12px">
+            <strong style="color:var(--muted)">${d.rank}</strong>
+            <span>${d.name}</span>
+          </div>
+          <strong style="color:var(--accent-gold)">${d.amount}</strong>
+        </div>
+      `).join("");
+    }
+
+    function openGameModal(id) {
+      const g = GAMES.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById("modalTitle").textContent = g.title;
+      document.getElementById("modalContent").innerHTML = `
+        <img src="${g.cover}" style="width:100%;height:190px;object-fit:cover;border-radius:14px;margin-bottom:12px">
+        <p style="color:var(--muted);font-size:13px;margin-bottom:14px">${g.note} · ★ ${g.rating} · ${g.size}</p>
+        <button class="btn-gold" style="width:100%" onclick="alert('Iniciando ${g.title}...')">
+          ${g.status === "soon" ? "Entrar na fila de aviso" : "Baixar / Abrir"}
+        </button>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function openSearchModal() {
+      document.getElementById("modalTitle").textContent = "Buscar no catálogo";
+      document.getElementById("modalContent").innerHTML = `
+        <input class="search-input" id="searchInput" placeholder="Digite o nome do jogo..." oninput="filterSearch(this.value)">
+        <div id="searchResults"></div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+      filterSearch("");
+    }
+
+    function filterSearch(q) {
+      const term = q.trim().toLowerCase();
+      const matches = GAMES.filter(g => g.title.toLowerCase().includes(term) || g.genre.toLowerCase().includes(term));
+      document.getElementById("searchResults").innerHTML = matches.map(g => `
+        <div class="donor-row" style="cursor:pointer" onclick="openGameModal('${g.id}')">
+          <span>${g.title}</span>
+          <span class="badge-count">${g.genre}</span>
+        </div>
+      `).join("") || `<p class="brand-sub">Nenhum jogo encontrado.</p>`;
+    }
+
+    document.querySelectorAll("[data-nav]").forEach(btn => {
       btn.addEventListener("click", () => {
-        catButtons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        categoriaAtual = btn.dataset.cat;
-        renderGames();
+        const target = btn.dataset.nav;
+        document.querySelectorAll("main").forEach(m => m.classList.add("hidden"));
+        document.getElementById("tab-" + target).classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach(n => n.classList.toggle("active", n.dataset.nav === target));
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
-    // Inicia mostrando todos os jogos
-    renderGames();
-  </script>
+    document.getElementById("openSearch").onclick = openSearchModal;
+    document.getElementById("inlineSearchBtn").onclick = openSearchModal;
+    document.getElementById("openDevice").onclick = () => alert("Modo TV / Dispositivo conectado");
+    document.getElementById("goProfile").onclick = () => document.querySelector('.nav-btn[data-nav="perfil"]').click();
+    document.getElementById("closeModal").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
+    document.getElementById("modalBackdrop").onclick = e => {
+      if (e.target.id === "modalBackdrop") e.currentTarget.classList.remove("open");
+    };
 
+    renderHero();
+    renderHomeSections();
+    renderLibrary();
+    renderDonors();
+  </script>
 </body>
 </html>
