@@ -436,21 +436,38 @@
       animation: sheetUp 0.26s cubic-bezier(.22,.61,.36,1);
       max-height: 85vh; overflow-y: auto;
     }
-    .modal-backdrop.game-page-open {
+    .modal-backdrop.game-page-open,
+    .modal-backdrop.fullpage-open {
       align-items: stretch;
       background: #0d0f0e;
       animation: none;
     }
-    .modal-backdrop.game-page-open .modal {
+    .modal-backdrop.game-page-open .modal,
+    .modal-backdrop.fullpage-open .modal {
       max-width: 460px;
       height: 100vh;
       max-height: 100vh;
       border-radius: 0;
       border-top: none;
-      padding: 0 0 96px;
+      padding: 16px 16px 96px;
       background: radial-gradient(circle at 50% 0%, #2a1d14 0%, #101311 45%, #0c0e0d 100%);
       animation: gamePageIn 0.24s cubic-bezier(.22,.61,.36,1);
       overflow-y: auto;
+    }
+    .modal-backdrop.game-page-open .modal {
+      padding: 0 0 96px;
+    }
+    .plan-card {
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(22, 26, 24, 0.92);
+      border: 1px solid rgba(245, 185, 66, 0.24);
+      margin-bottom: 12px;
+    }
+    .plan-price {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--accent-gold);
     }
     @keyframes gamePageIn {
       from { transform: translateX(28px); opacity: 0.6; }
@@ -819,7 +836,7 @@
         <div style="margin-top:12px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--border)">
           <div style="font-weight:800;font-size:16px">Faça parte dos apoiadores</div>
           <p style="color:var(--muted);font-size:13px;margin:6px 0 12px">Jogue as versões beta antes de todo mundo, entre no chat e apareça aqui.</p>
-          <button class="btn-gold" style="width:100%" data-nav="apoiadores">QUERO APOIAR</button>
+          <button class="btn-gold" style="width:100%" onclick="openSupporterPlansPage()">QUERO APOIAR</button>
         </div>
       </section>
 
@@ -860,7 +877,7 @@
         <p style="color:var(--muted);font-size:13px;margin-top:8px">
           Cada jogo daqui existe porque alguém apoiou. Entre para o grupo e jogue as betas antes de todo mundo.
         </p>
-        <button class="btn-gold" style="width:100%;margin-top:14px" onclick="alert('Link de apoio / grupo configurado aqui!')">VIRAR APOIADOR</button>
+        <button class="btn-gold" style="width:100%;margin-top:14px" onclick="openSupporterPlansPage()">VIRAR APOIADOR</button>
       </div>
 
       <div class="section-head">
@@ -1110,8 +1127,16 @@
       }
     ];
 
+    const DEFAULT_PLANS = [
+      { id: "p-20", name: "Apoiador Básico", price: "20 MT", period: "mês", perks: "Nome na lista de apoiadores e acesso ao chat." },
+      { id: "p-150", name: "Apoiador VIP", price: "150 MT", period: "mês", perks: "Acesso antecipado às betas, selo VIP e prioridade em pedidos." }
+    ];
+
     const STORAGE_KEY = "moz_ports_games_v1";
     const TICKER_KEY = "moz_ports_ticker_v1";
+    const PLANS_KEY = "moz_ports_plans_v1";
+    const ADMIN_PASS = "Rodri2012";
+    const ADMIN_AUTH_KEY = "moz_ports_admin_auth_v1";
 
     function loadGames() {
       try {
@@ -1128,7 +1153,23 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(GAMES)); } catch (e) {}
     }
 
+    function loadPlans() {
+      try {
+        const raw = localStorage.getItem(PLANS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_PLANS));
+    }
+
+    function savePlans() {
+      try { localStorage.setItem(PLANS_KEY, JSON.stringify(PLANS)); } catch (e) {}
+    }
+
     let GAMES = loadGames();
+    let PLANS = loadPlans();
 
     const savedTicker = localStorage.getItem(TICKER_KEY);
     if (savedTicker) {
@@ -1371,8 +1412,35 @@
 
     function closeGameModal() {
       const backdrop = document.getElementById("modalBackdrop");
-      backdrop.classList.remove("open", "game-page-open");
+      backdrop.classList.remove("open", "game-page-open", "fullpage-open");
       document.getElementById("modalHeaderBar").style.display = "flex";
+    }
+
+    function openSupporterPlansPage() {
+      closeGameModal();
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("fullpage-open", "open");
+      document.getElementById("modalContent").innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
+          <div>
+            <div style="font-size:20px;font-weight:900">Planos de Apoiador</div>
+            <div class="brand-sub">Escolha um plano em MT para apoiar o Moz ports</div>
+          </div>
+        </div>
+        ${PLANS.map(p => `
+          <div class="plan-card">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+              <strong style="font-size:17px">${p.name}</strong>
+              <span class="plan-price">${p.price}</span>
+            </div>
+            <div class="brand-sub" style="margin:4px 0 10px">por ${p.period}</div>
+            <p style="font-size:13px;line-height:1.5;color:#dce2de;margin-bottom:12px">${p.perks}</p>
+            <button class="btn-gold" style="width:100%" onclick="alert('Plano ${p.name} (${p.price}) selecionado!')">Escolher ${p.price}</button>
+          </div>
+        `).join("")}
+      `;
     }
 
     function toggleGpAccordion(id) {
@@ -1635,18 +1703,61 @@
     function openAdminPanel(tab = activeAdminTab) {
       activeAdminTab = tab;
       closeGameModal();
-      document.getElementById("modalTitle").textContent = "Painel de ADM · Moz ports";
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("fullpage-open", "open");
+
+      const authed = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+      if (!authed) {
+        document.getElementById("modalContent").innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+            <strong>Painel de ADM · Moz ports</strong>
+            <button class="icon-btn" onclick="closeGameModal()">X</button>
+          </div>
+          <div class="plan-card" style="margin-top:32px">
+            <div style="font-size:20px;font-weight:900;margin-bottom:6px">Acesso restrito</div>
+            <div class="brand-sub" style="margin-bottom:14px">Digite a senha de administrador para abrir o painel.</div>
+            <input class="adm-field" type="password" id="admPassInput" placeholder="Senha do ADM" onkeydown="if(event.key==='Enter')submitAdminPass()">
+            <div id="admPassErr" style="color:var(--danger);font-size:12px;margin-bottom:8px"></div>
+            <button class="btn-gold" style="width:100%" onclick="submitAdminPass()">Entrar</button>
+          </div>
+        `;
+        return;
+      }
+
       document.getElementById("modalContent").innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <strong>Painel de ADM · Moz ports</strong>
+          <div style="display:flex;gap:8px">
+            <button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="logoutAdmin()">Sair</button>
+            <button class="icon-btn" onclick="closeGameModal()">X</button>
+          </div>
+        </div>
         <div class="adm-tabs">
           <button class="chip ${tab === "add" ? "active" : ""}" onclick="openAdminPanel('add')">+ Novo jogo</button>
+          <button class="chip ${tab === "plans" ? "active" : ""}" onclick="openAdminPanel('plans')">Planos (${PLANS.length})</button>
           <button class="chip ${tab === "reviews" ? "active" : ""}" onclick="openAdminPanel('reviews')">Avaliações</button>
           <button class="chip ${tab === "games" ? "active" : ""}" onclick="openAdminPanel('games')">Jogos (${GAMES.length})</button>
           <button class="chip ${tab === "extra" ? "active" : ""}" onclick="openAdminPanel('extra')">Mais</button>
         </div>
         <div id="adminTabBody"></div>
       `;
-      document.getElementById("modalBackdrop").classList.add("open");
       renderAdminTabBody();
+    }
+
+    function submitAdminPass() {
+      const val = document.getElementById("admPassInput").value;
+      if (val === ADMIN_PASS) {
+        sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+        openAdminPanel(activeAdminTab);
+      } else {
+        document.getElementById("admPassErr").textContent = "Senha incorreta.";
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(ADMIN_AUTH_KEY);
+      openAdminPanel(activeAdminTab);
     }
 
     function renderAdminTabBody() {
@@ -1672,6 +1783,33 @@
           <input class="adm-field" id="admNote" placeholder="Subtítulo curto">
           <textarea class="adm-field" id="admAbout" rows="2" placeholder="Descrição do jogo..."></textarea>
           <button class="btn-gold" style="width:100%" onclick="admAddGame()">Adicionar jogo</button>
+        `;
+      } else if (activeAdminTab === "plans") {
+        box.innerHTML = `
+          <div class="plan-card">
+            <strong style="display:block;margin-bottom:8px">Adicionar plano de apoiador</strong>
+            <input class="adm-field" id="planName" placeholder="Nome do plano (ex: Apoiador Plus)">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <input class="adm-field" id="planPrice" placeholder="Valor (ex: 20 MT / 150 MT)">
+              <input class="adm-field" id="planPeriod" placeholder="Período (ex: mês)">
+            </div>
+            <input class="adm-field" id="planPerks" placeholder="Benefícios do plano">
+            <button class="btn-gold" style="width:100%" onclick="admAddPlan()">Salvar plano</button>
+          </div>
+          ${PLANS.map((p, idx) => `
+            <div class="adm-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <strong>${p.name}</strong>
+                <button class="btn-dark" style="padding:5px 10px;font-size:12px;color:var(--danger)" onclick="admDeletePlan(${idx})">Remover</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <input class="adm-field" id="plan_price_${idx}" value="${p.price.replace(/"/g, "&quot;")}">
+                <input class="adm-field" id="plan_period_${idx}" value="${p.period.replace(/"/g, "&quot;")}">
+              </div>
+              <input class="adm-field" id="plan_perks_${idx}" value="${p.perks.replace(/"/g, "&quot;")}">
+              <button class="btn-dark" style="width:100%" onclick="admUpdatePlan(${idx})">Atualizar plano</button>
+            </div>
+          `).join("")}
         `;
       } else if (activeAdminTab === "reviews") {
         const rows = [];
@@ -1720,6 +1858,33 @@
           </div>
         `;
       }
+    }
+
+    function admAddPlan() {
+      const name = document.getElementById("planName").value.trim();
+      const price = document.getElementById("planPrice").value.trim();
+      if (!name || !price) return alert("Preencha nome e valor do plano.");
+      const period = (document.getElementById("planPeriod").value || "mês").trim();
+      const perks = (document.getElementById("planPerks").value || "Apoio ao Moz ports.").trim();
+      PLANS.push({ id: "p-" + Date.now(), name, price, period, perks });
+      savePlans();
+      renderAdminTabBody();
+    }
+
+    function admUpdatePlan(idx) {
+      if (!PLANS[idx]) return;
+      PLANS[idx].price = (document.getElementById(`plan_price_${idx}`).value || PLANS[idx].price).trim();
+      PLANS[idx].period = (document.getElementById(`plan_period_${idx}`).value || PLANS[idx].period).trim();
+      PLANS[idx].perks = (document.getElementById(`plan_perks_${idx}`).value || PLANS[idx].perks).trim();
+      savePlans();
+      alert("Plano atualizado!");
+    }
+
+    function admDeletePlan(idx) {
+      if (PLANS.length <= 1) return alert("Mantenha ao menos 1 plano.");
+      PLANS.splice(idx, 1);
+      savePlans();
+      openAdminPanel("plans");
     }
 
     function admAddGame() {
@@ -1816,7 +1981,9 @@
       if (!confirm("Resetar jogos e respostas para o padrão?")) return;
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(TICKER_KEY);
+      localStorage.removeItem(PLANS_KEY);
       GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
+      PLANS = JSON.parse(JSON.stringify(DEFAULT_PLANS));
       heroIndex = 0;
       document.getElementById("tickerText").textContent = "ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!";
       refreshAllViews();
