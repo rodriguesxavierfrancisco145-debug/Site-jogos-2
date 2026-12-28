@@ -482,7 +482,7 @@
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
     }
 
-    /* Estilos da aba Apoiadores (inspiração das prints, sem bots) */
+    /* Estilos da aba Apoiadores */
     .sup-sec-title {
       display: flex; align-items: center; gap: 8px;
       font-size: 18px; font-weight: 850; margin: 20px 0 10px;
@@ -565,7 +565,7 @@
     }
     .sup-action-btn:hover { border-color: rgba(245, 185, 66, 0.35); transform: translateY(-1px); }
 
-    /* Profile additions (visual inspiração das prints) */
+    /* Profile additions */
     .prof-hero-card {
       position: relative; overflow: hidden;
       border-radius: 26px; padding: 22px 16px 18px; text-align: center;
@@ -688,7 +688,7 @@
     .prof-menu-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .prof-menu-arr { margin-left: auto; color: var(--muted); font-size: 18px; }
 
-    /* Onboarding modal (obrigatório criar conta) */
+    /* Onboarding modal */
     .welcome-backdrop {
       position: fixed; inset: 0; z-index: 95000;
       display: none; align-items: center; justify-content: center; padding: 20px;
@@ -1154,6 +1154,7 @@
           Cada jogo daqui existe porque alguém apoiou. Entre para o grupo e jogue as betas antes de todo mundo.
         </p>
         <button class="btn-gold" style="width:100%;margin-top:14px" onclick="openSupporterPlansPage()">VIRAR APOIADOR</button>
+        <button class="sup-action-btn" style="margin-top:10px" onclick="openSupportersChat()">💬 Chat de apoiadores</button>
       </div>
 
       <div class="section-head">
@@ -1264,6 +1265,7 @@
         status: "beta",
         badge: "ATUALIZAÇÃO • BETA 1.1.3",
         size: "118 MB",
+        downloadUrl: "",
         note: "PORT NATIVO DA VERSÃO DE PC",
         about: "Port nativo baseado na build de PC com controles adaptados para toque e suporte a gamepad.",
         aboutFull: "Port nativo baseado na build de PC recompilado para ARM64, sem emulador e sem streaming, com controles adaptados para toque e suporte a gamepad.",
@@ -1284,6 +1286,7 @@
         status: "soon",
         badge: "EM BREVE",
         size: "—",
+        downloadUrl: "",
         note: "Ação e aventura",
         about: "Aventura sombria em preparação para testes internos.",
         versions: [
@@ -1302,6 +1305,7 @@
         status: "soon",
         badge: "EM BREVE",
         size: "—",
+        downloadUrl: "",
         note: "Survival horror",
         about: "Clássico de terror em fila de empacotamento.",
         versions: [
@@ -1319,6 +1323,7 @@
         status: "ready",
         badge: "PRONTO",
         size: "2.1 GB",
+        downloadUrl: "",
         note: "Ainda não jogado • 0/35",
         about: "Combates 3v3 rápidos com foco em combos e efeitos visuais.",
         versions: [
@@ -1338,6 +1343,7 @@
         status: "ready",
         badge: "ATUALIZADO",
         size: "44 MB",
+        downloadUrl: "",
         note: "BETA 1.0 · Online funcionando",
         about: "ONE PIECE BURNING BLOOD, a versão de PC, rodando direto no Android: é o jogo de PC recompilado para ARM64, sem emulador e sem streaming. Lutas 3 contra 3 com o elenco da Guerra de Marineford, o modo história do arco de Paramount War e o Free Battle....",
         aboutFull: "ONE PIECE BURNING BLOOD, a versão de PC, rodando direto no Android: é o jogo de PC recompilado para ARM64, sem emulador e sem streaming. Lutas 3 contra 3 com o elenco da Guerra de Marineford, o modo história do arco de Paramount War e o Free Battle, com suporte a toque e gamepad.",
@@ -1381,6 +1387,7 @@
         status: "ready",
         badge: "NOVO",
         size: "1.9 GB",
+        downloadUrl: "",
         note: "Campanha e multiplayer",
         about: "FPS clássico com missões de campanha e suporte local.",
         versions: [
@@ -1399,6 +1406,7 @@
         status: "ready",
         badge: "NOVO",
         size: "1.4 GB",
+        downloadUrl: "",
         note: "Pronto para baixar",
         about: "Lutas em arena com golpes especiais e elenco da saga.",
         versions: [
@@ -1478,6 +1486,7 @@
     const FRIENDS_KEY = "moz_ports_friends_v1";
     const FRIEND_REQS_KEY = "moz_ports_friend_requests_v1";
     const FRIEND_CHATS_KEY = "moz_ports_friend_chats_v1";
+    const SUPPORTERS_CHAT_KEY = "moz_ports_supporters_chat_v1";
     const DONOR_NOTES_KEY = "moz_ports_donor_notes_v1";
     const POLL_VOTES_KEY = "moz_ports_poll_votes_v1";
     const POLL_GAMES_KEY = "moz_ports_poll_games_v1";
@@ -1581,6 +1590,12 @@
     }
     function saveFriendChats() { try { localStorage.setItem(FRIEND_CHATS_KEY, JSON.stringify(FRIEND_CHATS)); } catch (e) {} }
 
+    function loadSupportersChat() {
+      const sc = readJson(SUPPORTERS_CHAT_KEY, []);
+      return Array.isArray(sc) ? sc : [];
+    }
+    function saveSupportersChat() { try { localStorage.setItem(SUPPORTERS_CHAT_KEY, JSON.stringify(SUPPORTERS_CHAT)); } catch (e) {} }
+
     function loadDonorNotes() {
       const n = readJson(DONOR_NOTES_KEY, []);
       return Array.isArray(n) ? n : [];
@@ -1619,6 +1634,7 @@
     let FRIENDS = loadFriends();
     let FRIEND_REQUESTS = loadFriendRequests();
     let FRIEND_CHATS = loadFriendChats();
+    let SUPPORTERS_CHAT = loadSupportersChat();
     let DONOR_NOTES = loadDonorNotes();
     let POLL_VOTES = loadPollVotes();
     let POLL_GAMES = loadPollGames();
@@ -1681,7 +1697,90 @@
       return acc.permissions?.canChat !== false;
     }
 
-    function guardDownload(gameTitle, sizeLabel) {
+    function canAccessSupportersChat() {
+      const acc = getActiveAccount();
+      if (!acc || acc.permissions?.suspended) return false;
+      return isPlanActive(acc);
+    }
+
+    function openSupportersChat() {
+      const me = getActiveAccount();
+      if (!canAccessSupportersChat()) {
+        closeGameModal();
+        document.getElementById("modalTitle").textContent = "Chat de apoiadores";
+        document.getElementById("modalContent").innerHTML = `
+          <div class="plan-card" style="text-align:center">
+            <div style="font-size:28px;margin-bottom:8px">🔒</div>
+            <div style="font-size:19px;font-weight:900;margin-bottom:6px">Apenas para apoiadores</div>
+            <p class="brand-sub" style="margin-bottom:14px">Só quem paga um plano ativo pode acessar o chat de apoiadores.</p>
+            <button class="btn-gold" style="width:100%" onclick="openSupporterPlansPage()">VIRAR APOIADOR</button>
+          </div>
+        `;
+        document.getElementById("modalBackdrop").classList.add("open");
+        return;
+      }
+
+      closeGameModal();
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("fullpage-open", "open");
+
+      const chatAllowed = canUserChat();
+      document.getElementById("modalContent").innerHTML = `
+        <div class="xmas-chat-wrap">
+          <div class="xmas-chat-header">
+            <button class="gp-back" style="width:36px;height:36px;font-size:17px" onclick="closeGameModal()" aria-label="Voltar">←</button>
+            <div class="friend-avatar" style="width:38px;height:38px;font-size:13px;border-color:var(--accent-gold);color:var(--accent-gold)">VIP</div>
+            <div style="min-width:0">
+              <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💬 Chat de apoiadores</div>
+              <div class="brand-sub">${chatAllowed ? "Exclusivo para quem apoia" : "Chat bloqueado pelo ADM"}</div>
+            </div>
+          </div>
+          <div class="xmas-chat-msgs" id="supChatMsgs">
+            ${SUPPORTERS_CHAT.length ? SUPPORTERS_CHAT.map(m => {
+              const isMine = m.senderId === me.id;
+              return `
+                <div class="xmas-msg ${isMine ? "me" : "them"}">
+                  ${!isMine ? `<div style="font-size:11px;font-weight:800;color:var(--accent-gold);margin-bottom:2px">${(m.senderName || "Apoiador").replace(/</g, "&lt;")}</div>` : ""}
+                  <div>${(m.text || "").replace(/</g, "&lt;")}</div>
+                  <div class="xmas-msg-time">${m.time || ""}</div>
+                </div>
+              `;
+            }).join("") : `<div class="brand-sub" style="text-align:center;margin:auto">💬 Nenhuma mensagem ainda no chat de apoiadores.</div>`}
+          </div>
+          <form class="xmas-chat-bar" onsubmit="event.preventDefault();sendSupporterMessage()">
+            <input class="xmas-chat-input" id="supChatInput" placeholder="${chatAllowed ? "Escreva para os apoiadores..." : "Chat bloqueado para sua conta"}" ${chatAllowed ? "" : "disabled"} autocomplete="off">
+            <button type="submit" class="btn-gold" style="padding:10px 16px;font-size:13px" ${chatAllowed ? "" : "disabled"}>Enviar</button>
+          </form>
+        </div>
+      `;
+      const listEl = document.getElementById("supChatMsgs");
+      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function sendSupporterMessage() {
+      if (!canAccessSupportersChat()) {
+        return alert("Só quem paga um plano ativo pode enviar mensagens no chat de apoiadores.");
+      }
+      if (!canUserChat()) {
+        return alert("O uso do chat foi bloqueado para esta conta pelo painel de ADM.");
+      }
+      const input = document.getElementById("supChatInput");
+      const text = (input ? input.value : "").trim();
+      if (!text) return;
+      const me = getActiveAccount();
+      SUPPORTERS_CHAT.push({
+        senderId: me.id,
+        senderName: me.name || "Apoiador",
+        text,
+        time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      });
+      input.value = "";
+      syncToJsonBin();
+      openSupportersChat();
+    }
+
+    function guardDownload(gameTitle, sizeLabel, downloadUrl = "") {
       const acc = getActiveAccount();
       if (acc?.permissions?.suspended) {
         return alert("Sua conta está suspensa pelo ADM.");
@@ -1694,6 +1793,10 @@
         acc.xp = Number(acc.xp || 0) + 10;
         syncToJsonBin();
         renderProfile();
+      }
+      if (downloadUrl && /^https?:\/\//i.test(downloadUrl.trim())) {
+        window.open(downloadUrl.trim(), "_blank", "noopener,noreferrer");
+        return;
       }
       alert(`Baixando ${gameTitle} (${sizeLabel})...`);
     }
@@ -1795,6 +1898,10 @@
           FRIEND_CHATS = record.friendChats;
           saveFriendChats();
         }
+        if (Array.isArray(record.supportersChat)) {
+          SUPPORTERS_CHAT = record.supportersChat;
+          saveSupportersChat();
+        }
         if (Array.isArray(record.donorNotes)) {
           DONOR_NOTES = record.donorNotes;
           saveDonorNotes();
@@ -1831,6 +1938,7 @@
       saveFriends();
       saveFriendRequests();
       saveFriendChats();
+      saveSupportersChat();
       saveDonorNotes();
       savePollVotes();
       savePollGames();
@@ -1854,6 +1962,7 @@
             friends: FRIENDS,
             friendRequests: FRIEND_REQUESTS,
             friendChats: FRIEND_CHATS,
+            supportersChat: SUPPORTERS_CHAT,
             donorNotes: DONOR_NOTES,
             pollVotes: POLL_VOTES,
             pollGames: POLL_GAMES,
@@ -1919,7 +2028,7 @@
       document.getElementById("heroPrimaryBtn").textContent =
         isSoon ? "Em breve" : dlBlocked ? "Download bloqueado" : `BAIXAR · ${g.size}`;
       document.getElementById("heroPrimaryBtn").onclick = () =>
-        isSoon ? openGameModal(g.id) : guardDownload(g.title, g.size);
+        isSoon ? openGameModal(g.id) : guardDownload(g.title, g.size, g.downloadUrl);
       document.getElementById("heroSecondaryBtn").onclick = () => openGameModal(g.id);
     }
 
@@ -2614,6 +2723,14 @@
         </button>
 
         <div class="prof-menu-group">
+          <button class="prof-menu-row" onclick="openSupportersChat()">
+            <div class="prof-menu-ic" style="color:var(--accent-green)">💬</div>
+            <div>
+              <div class="prof-menu-title">Chat de apoiadores</div>
+              <div class="prof-menu-sub">${active ? "Acesso liberado" : "Só para quem paga"}</div>
+            </div>
+            <span class="prof-menu-arr">›</span>
+          </button>
           <button class="prof-menu-row" onclick="openCustomizeProfileModal()">
             <div class="prof-menu-ic" style="color:#a855f7">💎</div>
             <div>
@@ -3168,7 +3285,7 @@
             <strong>${v.ver}</strong>
             <div class="brand-sub">${v.note}</div>
           </div>
-          <button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="guardDownload('${g.title.replace(/'/g, "\\'")}', '${v.ver} · ${v.size}')">${dlAllowed ? v.size : "Bloqueado"}</button>
+          <button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="guardDownload('${g.title.replace(/'/g, "\\'")}', '${v.ver} · ${v.size}', '${(g.downloadUrl || "").replace(/'/g, "\\'")}')">${dlAllowed ? v.size : "Bloqueado"}</button>
         </div>
       `).join("");
 
@@ -3196,7 +3313,7 @@
                 <div class="gp-hero-stars">★ ${g.rating}</div>
               </div>
             </div>
-            <button class="gp-hero-cta" onclick="${g.status === "soon" ? "" : `guardDownload('${g.title.replace(/'/g, "\\'")}', '${g.size}')`}">${ctaText}</button>
+            <button class="gp-hero-cta" onclick="${g.status === "soon" ? "" : `guardDownload('${g.title.replace(/'/g, "\\'")}', '${g.size}', '${(g.downloadUrl || "").replace(/'/g, "\\'")}')`}">${ctaText}</button>
             <button class="gp-choose-btn" onclick="toggleGpAccordion('gpVersionsPanel');document.getElementById('gpVersionsPanel').scrollIntoView({behavior:'smooth'})">
               ↺ Escolher a versão · ${(g.versions || []).length} versões
             </button>
@@ -3316,7 +3433,7 @@
 
         <div class="gp-bottom-bar">
           <img class="gp-bottom-cover" src="${g.cover}" alt="${g.title}">
-          <button class="gp-dl-btn" onclick="${g.status === "soon" ? "" : `guardDownload('${g.title.replace(/'/g, "\\'")}', '${g.size}')`}">${ctaText}</button>
+          <button class="gp-dl-btn" onclick="${g.status === "soon" ? "" : `guardDownload('${g.title.replace(/'/g, "\\'")}', '${g.size}', '${(g.downloadUrl || "").replace(/'/g, "\\'")}')`}">${ctaText}</button>
         </div>
       `;
     }
@@ -3620,6 +3737,63 @@
       renderAdminTabBody();
     }
 
+    function admOpenEditGame(gameId) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g) return;
+      const box = document.getElementById("adminTabBody");
+      if (!box) return;
+      box.innerHTML = `
+        <div class="plan-card">
+          <strong style="display:block;margin-bottom:10px">Editar jogo · ${g.title}</strong>
+          <input class="adm-field" id="editGameTitle" placeholder="Nome do jogo" value="${(g.title || "").replace(/"/g, "&quot;")}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <select class="adm-field" id="editGameGenre">
+              ${["Luta", "Ação", "Tiro", "Corrida"].map(gn => `<option ${g.genre === gn ? "selected" : ""}>${gn}</option>`).join("")}
+            </select>
+            <select class="adm-field" id="editGameStatus">
+              <option value="ready" ${g.status === "ready" ? "selected" : ""}>Pronto</option>
+              <option value="beta" ${g.status === "beta" ? "selected" : ""}>Beta</option>
+              <option value="soon" ${g.status === "soon" ? "selected" : ""}>Em breve</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input class="adm-field" id="editGameSize" placeholder="Tamanho" value="${(g.size || "").replace(/"/g, "&quot;")}">
+            <input class="adm-field" id="editGameVersion" placeholder="Versão" value="${(g.versionTag || g.versions?.[0]?.ver || "").replace(/"/g, "&quot;")}">
+          </div>
+          <input class="adm-field" id="editGameDownloadUrl" placeholder="Link de download" value="${(g.downloadUrl || "").replace(/"/g, "&quot;")}">
+          <input class="adm-field" id="editGameCover" placeholder="URL da capa" value="${(g.cover || "").replace(/"/g, "&quot;")}">
+          <input class="adm-field" id="editGameNote" placeholder="Subtítulo curto" value="${(g.note || "").replace(/"/g, "&quot;")}">
+          <textarea class="adm-field" id="editGameAbout" rows="2" placeholder="Descrição do jogo...">${(g.about || "").replace(/</g, "&lt;")}</textarea>
+          <div style="display:flex;gap:8px">
+            <button class="btn-gold" style="flex:1" onclick="admSaveEditGame('${g.id}')">Salvar alterações</button>
+            <button class="btn-dark" onclick="renderAdminTabBody()">Voltar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function admSaveEditGame(gameId) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g) return;
+      const title = (document.getElementById("editGameTitle")?.value || "").trim();
+      if (!title) return alert("Digite o nome do jogo.");
+      g.title = title;
+      g.genre = document.getElementById("editGameGenre")?.value || g.genre;
+      g.status = document.getElementById("editGameStatus")?.value || g.status;
+      g.size = (document.getElementById("editGameSize")?.value || g.size || "1.2 GB").trim();
+      g.versionTag = (document.getElementById("editGameVersion")?.value || g.versionTag || "v1.0").trim();
+      g.downloadUrl = (document.getElementById("editGameDownloadUrl")?.value || "").trim();
+      g.cover = (document.getElementById("editGameCover")?.value || g.cover).trim();
+      g.note = (document.getElementById("editGameNote")?.value || g.note).trim();
+      g.about = (document.getElementById("editGameAbout")?.value || g.about).trim();
+      g.badge = g.status === "soon" ? "EM BREVE" : g.status === "beta" ? `BETA · ${g.versionTag}` : "PRONTO";
+
+      syncToJsonBin();
+      refreshAllViews();
+      alert("Jogo editado!");
+      openAdminPanel("games");
+    }
+
     function renderAdminTabBody() {
       const box = document.getElementById("adminTabBody");
       if (!box) return;
@@ -3819,6 +3993,7 @@
             <input class="adm-field" id="admSize" placeholder="Tamanho (ex: 1.8 GB)">
             <input class="adm-field" id="admVersion" placeholder="Versão (ex: v1.0-beta)">
           </div>
+          <input class="adm-field" id="admDownloadUrl" placeholder="Link de download">
           <input type="file" id="admGameFile" class="hidden" onchange="handleAdmFilePicked(this)">
           <button type="button" class="btn-dark" style="width:100%;margin-bottom:6px;border-radius:12px" onclick="document.getElementById('admGameFile').click()">Colocar arquivo</button>
           <div id="admFileName" class="brand-sub" style="margin-bottom:9px">${selectedAdmFile ? `${selectedAdmFile.name} (${(selectedAdmFile.size / (1024 * 1024)).toFixed(1)} MB)` : "Nenhum arquivo escolhido"}</div>
@@ -3886,84 +4061,86 @@
               <span class="brand-sub">${g.genre} · ${g.size} · ${g.status}</span>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0">
-              <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admToggleStatus('${g.id}')">Status</button>
-              <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteGame('${g.id}')">Remover</button>
+              <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admOpenEditGame('${g.id}')">Editar</button>
+              <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteGame('${g.id}')">Excluir</button>
             </div>
           </div>
         `).join("");
       } else {
         const currentTicker = document.getElementById("tickerText").textContent;
         box.innerHTML = `
-          <div class="brand-sub" style="margin-bottom:6px">Seu número para receber pagamentos</div>
+          <label class="brand-sub" style="display:block;margin-bottom:4px">Número de pagamento (M-Pesa / e-Mola)</label>
           <input class="adm-field" id="admPayNumber" value="${getPayNumber().replace(/"/g, "&quot;")}">
-          <button class="btn-gold" style="width:100%;margin-bottom:14px" onclick="admSavePayNumber()">Salvar número</button>
-
-          <div class="brand-sub" style="margin-bottom:6px">Aviso do topo (ticker)</div>
+          <button class="btn-dark" style="width:100%;margin-bottom:14px" onclick="admSavePayNumber()">Salvar número de pagamento</button>
+          <label class="brand-sub" style="display:block;margin-bottom:4px">Aviso do topo (ticker)</label>
           <input class="adm-field" id="admTicker" value="${currentTicker.replace(/"/g, "&quot;")}">
           <button class="btn-gold" style="width:100%;margin-bottom:10px" onclick="admSaveTicker()">Salvar aviso</button>
-          <div style="display:flex;gap:8px">
-            <button class="btn-dark" style="flex:1" onclick="admExportJson()">Exportar JSON</button>
-            <button class="btn-dark" style="flex:1;color:var(--danger)" onclick="admResetData()">Resetar tudo</button>
-          </div>
+          <button class="btn-dark" style="width:100%;color:var(--danger)" onclick="admResetGames()">Restaurar jogos padrão</button>
         `;
       }
     }
 
     function admSavePayNumber() {
       const val = (document.getElementById("admPayNumber").value || "").trim();
-      if (!val) return alert("Digite o número.");
+      if (!val) return alert("Digite o número de pagamento.");
       setPayNumber(val);
       syncToJsonBin();
-      alert("Número de pagamento salvo!");
+      alert("Número de pagamento atualizado!");
     }
 
     function admAddPlan() {
-      const name = document.getElementById("planName").value.trim();
-      const price = document.getElementById("planPrice").value.trim();
-      if (!name || !price) return alert("Preencha nome e valor do plano.");
+      const name = (document.getElementById("planName").value || "").trim();
+      const price = (document.getElementById("planPrice").value || "").trim();
       const period = (document.getElementById("planPeriod").value || "mês").trim();
-      const durationDays = Math.max(1, Number(document.getElementById("planDays").value || (period === "semana" ? 7 : 30)));
-      const perks = (document.getElementById("planPerks").value || "Apoio ao Moz ports.").trim();
+      const durationDays = Number(document.getElementById("planDays").value || (period.toLowerCase().includes("sem") ? 7 : 30));
+      const perks = (document.getElementById("planPerks").value || "Acesso antecipado e selo de apoiador.").trim();
+      if (!name || !price) return alert("Preencha o nome e o valor do plano.");
       PLANS.push({ id: "p-" + Date.now(), name, price, period, durationDays, perks });
       syncToJsonBin();
-      renderAdminTabBody();
+      openAdminPanel("plans");
     }
 
     function admUpdatePlan(idx) {
-      if (!PLANS[idx]) return;
-      PLANS[idx].price = (document.getElementById(`plan_price_${idx}`).value || PLANS[idx].price).trim();
-      PLANS[idx].period = (document.getElementById(`plan_period_${idx}`).value || PLANS[idx].period).trim();
-      PLANS[idx].durationDays = Math.max(1, Number(document.getElementById(`plan_days_${idx}`).value || 30));
-      PLANS[idx].perks = (document.getElementById(`plan_perks_${idx}`).value || PLANS[idx].perks).trim();
+      const p = PLANS[idx];
+      if (!p) return;
+      p.price = (document.getElementById(`plan_price_${idx}`).value || p.price).trim();
+      p.period = (document.getElementById(`plan_period_${idx}`).value || p.period).trim();
+      p.durationDays = Number(document.getElementById(`plan_days_${idx}`).value || p.durationDays || 30);
+      p.perks = (document.getElementById(`plan_perks_${idx}`).value || p.perks).trim();
       syncToJsonBin();
       alert("Plano atualizado!");
     }
 
     function admDeletePlan(idx) {
-      if (PLANS.length <= 1) return alert("Mantenha ao menos 1 plano.");
+      if (PLANS.length <= 1) return alert("Deixe pelo menos 1 plano ativo.");
       PLANS.splice(idx, 1);
       syncToJsonBin();
       openAdminPanel("plans");
     }
 
     function admAddGame() {
-      const title = document.getElementById("admTitle").value.trim();
+      const title = (document.getElementById("admTitle").value || "").trim();
       if (!title) return alert("Digite o nome do jogo.");
       const genre = document.getElementById("admGenre").value;
       const status = document.getElementById("admStatus").value;
-      const size = (document.getElementById("admSize").value || "1.2 GB").trim();
-      const versionTag = (document.getElementById("admVersion").value || "v1.0").trim();
+      const fileSize = selectedAdmFile ? `${(selectedAdmFile.size / (1024 * 1024)).toFixed(1)} MB` : "";
+      const size = (document.getElementById("admSize").value || fileSize || "1.2 GB").trim();
+      const ver = (document.getElementById("admVersion").value || "v1.0").trim();
+      const downloadUrl = (document.getElementById("admDownloadUrl").value || "").trim();
       const cover = (document.getElementById("admCover").value || "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80").trim();
-      const note = (document.getElementById("admNote").value || "Novo port").trim();
-      const about = (document.getElementById("admAbout").value || "Port adicionado pelo painel de ADM.").trim();
+      const note = (document.getElementById("admNote").value || (selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Adicionado pelo ADM")).trim();
+      const about = (document.getElementById("admAbout").value || note).trim();
       const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
-      const fileNote = selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Adicionado pelo ADM";
 
       GAMES.unshift({
-        id, title, genre, rating: "—", ratingCount: "0 avaliações", status,
-        badge: status === "soon" ? "EM BREVE" : status === "beta" ? `BETA · ${versionTag}` : "NOVO",
-        size, note, about, versionTag, versionDate: new Date().toLocaleDateString("pt-BR"),
-        versions: [{ ver: versionTag, size, note: fileNote }], reviews: [], cover
+        id, title, genre,
+        rating: "—", ratingCount: "0 avaliações",
+        status,
+        badge: status === "soon" ? "EM BREVE" : status === "beta" ? `BETA · ${ver}` : "PRONTO",
+        size, downloadUrl, note, about,
+        versions: [{ ver, size, note: selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Build adicionada pelo ADM" }],
+        reviews: [],
+        cover
       });
       selectedAdmFile = null;
       syncToJsonBin();
@@ -3975,8 +4152,7 @@
     function admReplyReview(gameId, idx) {
       const g = GAMES.find(x => x.id === gameId);
       if (!g || !g.reviews?.[idx]) return;
-      const input = document.getElementById(`reply_${gameId}_${idx}`);
-      g.reviews[idx].reply = (input ? input.value : "").trim();
+      g.reviews[idx].reply = document.getElementById(`reply_${gameId}_${idx}`).value.trim();
       syncToJsonBin();
       alert("Resposta salva!");
     }
@@ -3986,27 +4162,16 @@
       if (!g || !g.reviews?.[idx]) return;
       g.reviews.splice(idx, 1);
       syncToJsonBin();
-      renderAdminTabBody();
-    }
-
-    function admToggleStatus(gameId) {
-      const g = GAMES.find(x => x.id === gameId);
-      if (!g) return;
-      const order = ["ready", "beta", "soon"];
-      g.status = order[(order.indexOf(g.status) + 1) % order.length];
-      g.badge = g.status === "soon" ? "EM BREVE" : g.status === "beta" ? "BETA" : "PRONTO";
-      syncToJsonBin();
-      refreshAllViews();
-      renderAdminTabBody();
+      openAdminPanel("reviews");
     }
 
     function admDeleteGame(gameId) {
-      if (GAMES.length <= 1) return alert("Mantenha ao menos 1 jogo.");
+      if (!confirm("Excluir este jogo?")) return;
       GAMES = GAMES.filter(x => x.id !== gameId);
       heroIndex = 0;
       syncToJsonBin();
       refreshAllViews();
-      renderAdminTabBody();
+      openAdminPanel("games");
     }
 
     function admSaveTicker() {
@@ -4017,38 +4182,10 @@
       alert("Aviso atualizado!");
     }
 
-    function admExportJson() {
-      const blob = new Blob([JSON.stringify(GAMES, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "moz-ports-games.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function admResetData() {
-      if (!confirm("Resetar jogos e respostas para o padrão?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(TICKER_KEY);
-      localStorage.removeItem(PLANS_KEY);
-      localStorage.removeItem(MEDALS_KEY);
-      localStorage.removeItem(ACCOUNTS_KEY);
-      localStorage.removeItem(PROOFS_KEY);
-      localStorage.removeItem(PAY_NUM_KEY);
-      localStorage.removeItem(DONOR_NOTES_KEY);
-      localStorage.removeItem(POLL_VOTES_KEY);
-      localStorage.removeItem(POLL_GAMES_KEY);
+    function admResetGames() {
+      if (!confirm("Restaurar jogos padrão?")) return;
       GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
-      PLANS = JSON.parse(JSON.stringify(DEFAULT_PLANS));
-      MEDALS = JSON.parse(JSON.stringify(DEFAULT_MEDALS));
-      ACCOUNTS = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-      PROOFS = [];
-      DONOR_NOTES = [];
-      POLL_VOTES = {};
-      POLL_GAMES = JSON.parse(JSON.stringify(DEFAULT_POLL_GAMES));
       heroIndex = 0;
-      document.getElementById("tickerText").textContent = "ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!";
       syncToJsonBin();
       refreshAllViews();
       openAdminPanel("games");
@@ -4063,127 +4200,135 @@
       renderProfile();
     }
 
-    function openSearchModal() {
+    document.getElementById("openAdminBrand").onclick = () => openAdminPanel(activeAdminTab);
+    document.getElementById("goProfile").onclick = () => {
+      document.querySelector('.nav-btn[data-nav="perfil"]').click();
+    };
+
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const mains = {
+      inicio: document.getElementById("tab-inicio"),
+      biblioteca: document.getElementById("tab-biblioteca"),
+      apoiadores: document.getElementById("tab-apoiadores"),
+      amigos: document.getElementById("tab-amigos"),
+      perfil: document.getElementById("tab-perfil")
+    };
+
+    let currentNav = "inicio";
+    let tabAnimTimer = null;
+
+    navBtns.forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.dataset.nav;
+        navBtns.forEach(b => b.classList.toggle("active", b === btn));
+        Object.entries(mains).forEach(([k, el]) => {
+          const isTarget = k === target;
+          el.classList.toggle("hidden", !isTarget);
+          if (isTarget && k !== currentNav) {
+            el.classList.remove("tab-entering");
+            void el.offsetWidth;
+            el.classList.add("tab-entering");
+            clearTimeout(tabAnimTimer);
+            tabAnimTimer = setTimeout(() => el.classList.remove("tab-entering"), 320);
+          }
+        });
+        currentNav = target;
+        if (target === "inicio") {
+          const g = GAMES[heroIndex % GAMES.length];
+          if (g) applyCarouselBg(g.cover);
+        } else {
+          document.getElementById("carouselBgAnim")?.classList.remove("active");
+        }
+        if (target === "amigos") renderFriendsTab();
+        if (target === "perfil") renderProfile();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    });
+
+    document.querySelectorAll("[data-nav]").forEach(el => {
+      if (el.classList.contains("nav-btn")) return;
+      el.onclick = () => document.querySelector(`.nav-btn[data-nav="${el.dataset.nav}"]`).click();
+    });
+
+    const backdrop = document.getElementById("modalBackdrop");
+    function openSearch() {
       closeGameModal();
       document.getElementById("modalTitle").textContent = "Buscar jogos";
+      backdrop.classList.add("open");
       document.getElementById("modalContent").innerHTML = `
-        <input class="search-input" id="searchInput" placeholder="Digite o nome do jogo..." oninput="filterSearch(this.value)">
+        <input class="search-input" id="searchInput" placeholder="Digite o nome do jogo..." autofocus>
         <div id="searchResults"></div>
       `;
-      document.getElementById("modalBackdrop").classList.add("open");
-      filterSearch("");
+      const input = document.getElementById("searchInput");
+      const paint = () => {
+        const q = input.value.trim().toLowerCase();
+        const hits = GAMES.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q));
+        document.getElementById("searchResults").innerHTML = hits.map((g, i) => `
+          <div class="donor-row search-result-item" style="animation-delay:${i * 35}ms" onclick="openGameModal('${g.id}')">
+            <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.size}</div></div>
+            <span class="badge-count">${g.badge.split(" ")[0]}</span>
+          </div>
+        `).join("") || `<p class="brand-sub">Nenhum jogo encontrado.</p>`;
+      };
+      input.oninput = paint;
+      paint();
     }
 
-    function filterSearch(q) {
-      const term = q.trim().toLowerCase();
-      const matches = GAMES.filter(g => g.title.toLowerCase().includes(term) || g.genre.toLowerCase().includes(term));
-      document.getElementById("searchResults").innerHTML = matches.map((g, i) => `
-        <div class="donor-row search-result-item" style="animation-delay:${i * 40}ms" onclick="openGameModal('${g.id}')">
-          <span>${g.title}</span>
-          <span class="badge-count">${g.genre}</span>
-        </div>
-      `).join("") || `<p class="brand-sub">Nenhum jogo encontrado.</p>`;
-    }
+    document.getElementById("openSearch").onclick = openSearch;
+    document.getElementById("inlineSearchBtn").onclick = openSearch;
+    document.getElementById("closeModal").onclick = closeGameModal;
+    backdrop.onclick = e => { if (e.target === backdrop) closeGameModal(); };
 
+    document.getElementById("openDevice").onclick = () => {
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Dispositivo e compatibilidade";
+      backdrop.classList.add("open");
+      document.getElementById("modalContent").innerHTML = `
+        <div class="donor-row"><span>Navegador</span><strong>${navigator.platform || "Mobile"}</strong></div>
+        <div class="donor-row"><span>Memória estimada</span><strong>${navigator.deviceMemory ? navigator.deviceMemory + " GB" : "4+ GB"}</strong></div>
+        <div class="donor-row"><span>Suporte a gamepad</span><strong>Ativo</strong></div>
+      `;
+    };
+
+    document.getElementById("showAllLib").onclick = openSearch;
+
+    const offlineOverlay = document.getElementById("offlineOverlay");
     function checkConnection() {
-      const overlay = document.getElementById("offlineOverlay");
-      if (!overlay) return;
-      overlay.classList.toggle("show", navigator.onLine === false);
+      const isOnline = navigator.onLine;
+      offlineOverlay.classList.toggle("show", !isOnline);
     }
-
     window.addEventListener("online", checkConnection);
     window.addEventListener("offline", checkConnection);
     checkConnection();
 
-    (function initSnow() {
-      const canvas = document.getElementById("snowCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      let w = 0, h = 0;
-      const flakes = [];
-
-      function resize() {
-        const rect = canvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = rect.width || 460;
-        h = rect.height || window.innerHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      resize();
-      window.addEventListener("resize", resize);
-
-      for (let i = 0; i < 42; i++) {
-        flakes.push({
-          x: Math.random() * 460,
-          y: Math.random() * window.innerHeight,
-          r: 1.2 + Math.random() * 2.4,
-          vy: 0.45 + Math.random() * 1.15,
-          vx: -0.35 + Math.random() * 0.7,
-          a: 0.25 + Math.random() * 0.55
-        });
-      }
-
-      function tick() {
-        ctx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
-          if (f.y > h) { f.y = -6; f.x = Math.random() * w; }
-          if (f.x < -6) f.x = w + 6;
-          if (f.x > w + 6) f.x = -6;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
-          ctx.fill();
-        }
-        requestAnimationFrame(tick);
-      }
-      tick();
-    })();
-
-    document.querySelectorAll("[data-nav]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.nav;
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === target));
-        const activeMain = document.querySelector("main:not(.hidden)");
-        const nextMain = document.getElementById("tab-" + target);
-        document.querySelectorAll("main").forEach(m => {
-          if (m !== nextMain) m.classList.add("hidden");
-        });
-        if (nextMain) {
-          nextMain.classList.remove("hidden");
-          if (activeMain !== nextMain) {
-            nextMain.classList.add("tab-entering");
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                nextMain.classList.remove("tab-entering");
-              });
-            });
-          }
-        }
-        if (target === "amigos") renderFriendsTab();
-        if (target === "perfil") renderProfile();
-        if (target === "apoiadores") renderDonors();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+    function resizeSnow() {
+      canvas.width = canvas.offsetWidth || 460;
+      canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 34 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1 + Math.random() * 2.2,
+        s: 0.4 + Math.random() * 0.9
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      flakes.forEach(f => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.s;
+        if (f.y > canvas.height) { f.y = -4; f.x = Math.random() * canvas.width; }
       });
-    });
-
-    document.getElementById("openSearch").onclick = openSearchModal;
-    document.getElementById("inlineSearchBtn").onclick = openSearchModal;
-    document.getElementById("goProfile").onclick = () => document.querySelector('.nav-btn[data-nav="perfil"]').click();
-    document.getElementById("openAdminBrand").onclick = () => openAdminPanel(activeAdminTab);
-    document.getElementById("openDevice").onclick = () => {
-      const acc = getActiveAccount();
-      alert(`Dispositivo: ${acc.device || "Android ARM64 (não informado)"}\nNavegador: ${navigator.platform}`);
-    };
-    document.getElementById("showAllLib").onclick = openSearchModal;
-    document.getElementById("closeModal").onclick = closeGameModal;
-    document.getElementById("modalBackdrop").onclick = e => {
-      if (e.target.id === "modalBackdrop") closeGameModal();
-    };
+      requestAnimationFrame(drawSnow);
+    }
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+    drawSnow();
 
     refreshAllViews();
     checkFirstDayWelcome();
