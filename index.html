@@ -436,6 +436,175 @@
       animation: sheetUp 0.26s cubic-bezier(.22,.61,.36,1);
       max-height: 85vh; overflow-y: auto;
     }
+    .modal-backdrop.game-page-open {
+      align-items: stretch;
+      background: #0d0f0e;
+      animation: none;
+    }
+    .modal-backdrop.game-page-open .modal {
+      max-width: 460px;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      border-top: none;
+      padding: 0 0 96px;
+      background: radial-gradient(circle at 50% 0%, #2a1d14 0%, #101311 45%, #0c0e0d 100%);
+      animation: gamePageIn 0.24s cubic-bezier(.22,.61,.36,1);
+      overflow-y: auto;
+    }
+    @keyframes gamePageIn {
+      from { transform: translateX(28px); opacity: 0.6; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .gp-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: rgba(14, 16, 15, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .gp-back {
+      width: 42px; height: 42px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: var(--text); font-size: 20px;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .gp-title {
+      font-size: 16px; font-weight: 800; letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .gp-body { padding: 16px; }
+    .gp-sec-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 17px; font-weight: 800; margin: 18px 0 10px;
+    }
+    .gp-sec-title::before {
+      content: ""; width: 3px; height: 18px; border-radius: 2px;
+      background: var(--accent-gold);
+    }
+    .gp-shots {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .gp-shots::-webkit-scrollbar { display: none; }
+    .gp-shots img {
+      width: 280px; height: 162px; object-fit: cover; border-radius: 16px;
+      flex-shrink: 0; border: 1px solid var(--border);
+    }
+    .gp-card {
+      background: rgba(22, 26, 24, 0.88);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .gp-pill-row { display: flex; gap: 8px; align-items: center; margin: 6px 0 12px; flex-wrap: wrap; }
+    .gp-tag-green {
+      background: rgba(46, 158, 108, 0.22); color: #6ee7a8;
+      border: 1px solid rgba(110, 231, 168, 0.35);
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .gp-tag-gold {
+      background: rgba(145, 92, 28, 0.35); color: #f5b942;
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .gp-link {
+      background: none; border: none; color: #6ee7a8;
+      font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px;
+    }
+    .gp-feature-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-size: 14px;
+    }
+    .gp-feature-row:last-child { border-bottom: none; }
+    .gp-feature-ic {
+      width: 34px; height: 34px; border-radius: 999px;
+      background: rgba(255,255,255,0.07); display: grid; place-items: center;
+      flex-shrink: 0; color: var(--accent-green); font-size: 14px;
+    }
+    .gp-notes-box {
+      background: rgba(20, 48, 36, 0.55);
+      border: 1px solid rgba(110, 231, 168, 0.25);
+      border-radius: 20px; padding: 16px; margin-bottom: 12px;
+    }
+    .gp-notes-box p { display: flex; gap: 10px; font-size: 13px; line-height: 1.5; margin-bottom: 10px; color: #d7e2dc; }
+    .gp-notes-box p:last-child { margin-bottom: 0; }
+    .gp-accordion {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 16px; border-radius: 18px;
+      background: rgba(22, 26, 24, 0.9); border: 1px solid rgba(255,255,255,0.09);
+      color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .gp-accordion-panel {
+      display: none; padding: 0 4px 10px;
+    }
+    .gp-accordion-panel.open { display: block; }
+    .gp-rating-box {
+      background: rgba(22, 26, 24, 0.92);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 22px; padding: 18px;
+    }
+    .gp-rating-top { display: flex; gap: 18px; align-items: center; }
+    .gp-rating-big { font-size: 46px; font-weight: 900; line-height: 1; }
+    .gp-bars { flex: 1; display: grid; gap: 6px; }
+    .gp-bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .gp-bar-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .gp-bar-fill { height: 100%; border-radius: 999px; background: var(--accent-gold); }
+    .gp-rate-btn {
+      width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 16px;
+      background: linear-gradient(90deg, #e05252, #f58242);
+      color: #fff; font-weight: 900; font-size: 14px; letter-spacing: 0.6px; cursor: pointer;
+    }
+    .gp-review-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .gp-rev-avatar {
+      width: 44px; height: 44px; border-radius: 999px;
+      background: #27332c; border: 2px solid #c94a4a;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0;
+    }
+    .gp-supporter-badge {
+      background: rgba(245, 185, 66, 0.16); border: 1px solid rgba(245, 185, 66, 0.5);
+      color: var(--accent-gold); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .gp-dev-reply {
+      margin-top: 12px; padding: 14px; border-radius: 16px;
+      background: rgba(92, 48, 45, 0.35); border: 1px solid rgba(224, 110, 100, 0.35);
+    }
+    .gp-dev-title { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: #f0958e; margin-bottom: 6px; }
+    .gp-dev-sig { margin-top: 10px; color: var(--muted); font-size: 13px; }
+    .gp-ghost-btn {
+      width: 100%; padding: 14px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 12px;
+    }
+    .gp-bug-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px; border-radius: 20px;
+      background: rgba(22, 26, 24, 0.92); border: 1px solid rgba(255,255,255,0.09);
+      cursor: pointer;
+    }
+    .gp-bottom-bar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 460px; z-index: 30;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px;
+      background: rgba(16, 19, 18, 0.95); backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .gp-bottom-cover { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+    .gp-dl-btn {
+      flex: 1; padding: 15px 18px; border: none; border-radius: 999px;
+      background: linear-gradient(90deg, #e07b28, #f5a63b);
+      color: #fff; font-weight: 900; font-size: 14px; letter-spacing: 0.4px; cursor: pointer;
+    }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
@@ -612,7 +781,7 @@
   <!-- MODAL BUSCA / DETALHE -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div id="modalHeaderBar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <strong id="modalTitle">Buscar jogos</strong>
         <button class="icon-btn" id="closeModal">X</button>
       </div>
@@ -627,11 +796,13 @@
         title: "Naruto: Ultimate Ninja Storm",
         genre: "Luta",
         rating: "4,7",
+        ratingCount: "734 avaliações",
         status: "beta",
         badge: "ATUALIZAÇÃO • BETA 1.1.3",
         size: "118 MB",
         note: "PORT NATIVO DA VERSÃO DE PC",
         about: "Port nativo baseado na build de PC com controles adaptados para toque e suporte a gamepad.",
+        aboutFull: "Port nativo baseado na build de PC recompilado para ARM64, sem emulador e sem streaming, com controles adaptados para toque e suporte a gamepad.",
         versions: [
           { ver: "Beta 1.1.3", size: "118 MB", note: "Correção de HUD e estabilidade" },
           { ver: "Beta 1.1.0", size: "115 MB", note: "Ajuste de som e mapeamento" },
@@ -644,6 +815,7 @@
         title: "Alice: Madness Returns",
         genre: "Ação",
         rating: "4,9",
+        ratingCount: "210 avaliações",
         status: "soon",
         badge: "EM BREVE",
         size: "—",
@@ -660,6 +832,7 @@
         title: "Resident Evil HD Remaster",
         genre: "Ação",
         rating: "4,9",
+        ratingCount: "312 avaliações",
         status: "soon",
         badge: "EM BREVE",
         size: "—",
@@ -675,6 +848,7 @@
         title: "DRAGON BALL FighterZ",
         genre: "Luta",
         rating: "4,8",
+        ratingCount: "540 avaliações",
         status: "ready",
         badge: "PRONTO",
         size: "2.1 GB",
@@ -691,14 +865,75 @@
         id: "one-piece-bb",
         title: "One Piece Burning Blood",
         genre: "Luta",
-        rating: "4,8",
+        rating: "4,7",
+        ratingCount: "734 avaliações",
         status: "ready",
         badge: "ATUALIZADO",
-        size: "1.6 GB",
+        size: "44 MB",
         note: "Liberado para todos",
-        about: "Arena fighter com mecânicas de Akuma no Mi e trocas em tempo real.",
+        about: "ONE PIECE BURNING BLOOD, a versão de PC, rodando direto no Android: é o jogo de PC recompilado para ARM64, sem emulador e sem streaming. Lutas 3 contra 3 com o elenco da Guerra de Marineford, o modo história do arco de Paramount War e o Free Battle....",
+        aboutFull: "ONE PIECE BURNING BLOOD, a versão de PC, rodando direto no Android: é o jogo de PC recompilado para ARM64, sem emulador e sem streaming. Lutas 3 contra 3 com o elenco da Guerra de Marineford, o modo história do arco de Paramount War e o Free Battle, com suporte a toque e gamepad.",
+        versionTag: "v1.0-beta",
+        versionDate: "28/12/2026",
+        changelog: [
+          "Lute com os amigos: Online > Player Match, um cria a sala e o outro procura. Os dois precisam da BETA 1.0.",
+          "O nome que você põe no launcher (Online > Nome no online) é o que aparece no jogo para os outros.",
+          "Quick Match encontra quem também está no Quick Match. Sala criada só aparece no Search Rooms.",
+          "Ranked Match também funciona: acha o adversário na hora e soma os pontos no fim.",
+          "Menos uso de processador e de memória: esquenta menos e segura melhor em aparelho de 4 GB.",
+          "\"Quit Game\" na tela de título agora fecha o jogo de verdade. O Pirate Flag Battle e o ranking (Leaderboards) não funcionam, dependiam dos servidores oficiais."
+        ],
+        highlights: [
+          { icon: "✦", text: "Versão de PC" },
+          { icon: "👥", text: "Online: crie uma sala e lute com os amigos" },
+          { icon: "⬇", text: "Jogo baixa dentro do app (cerca de 3,1 GB)" },
+          { icon: "🎮", text: "Controle no toque e no gamepad" },
+          { icon: "✦", text: "BETA: mande seu log pelo launcher" }
+        ],
+        notices: [
+          "Na primeira vez o jogo prepara os shaders antes de abrir, com uma barra na tela. Pode levar até 10 minutos: deixe o jogo aberto.",
+          "O modo Online é novo. Se algo falhar, mande o log pelo launcher.",
+          "BETA: mande o log pelo launcher (SISTEMA > ENVIAR LOG) quando algo der errado. É assim que o jogo melhora.",
+          "O download do jogo é liberado dentro do app depois do link do encurtador. Apoiador com selo VIP baixa direto, sem encurtador.",
+          "Se a internet cair, o download continua de onde parou."
+        ],
+        ratingBars: [82, 12, 8, 5, 6],
+        reviews: [
+          {
+            avatar: "RJ",
+            name: "Rizuki Jr",
+            stars: 5,
+            meta: "editada há 9 min",
+            device: "Xiaomi POCO F6 · Snapdragon 8s Gen 3 · 12 GB",
+            text: "It's very compatible and stable on my Poco F6, but can you add the DLC, I want to play gear 4, thanks,,,\n\nTry One Piece Pirate Warriors 4 in next project",
+            ver: "Versão 1.0-beta",
+            reply: "Thank you, Rizuki! We're glad the game runs well and feels stable on your POCO F6. We've noted your request for the Gear 4 DLC and your suggestion for One Piece Pirate Warriors 4 for a future project. We can't promise anything, but your feedback is appreciated."
+          },
+          {
+            avatar: "SE",
+            name: "Sein Enome",
+            stars: 1,
+            meta: "há 20 min",
+            device: "Xiaomi Redmi Note 11 · Snapdragon 680/685 · ...",
+            text: "Game ini sangat berat",
+            ver: "Versão 1.0-beta",
+            reply: "Terima kasih sudah memberi tahu, Sein! Kamu sudah memakai versi 1.0-beta, yang mengurangi pemakaian prosesor dan memori. Kalau tetap terasa berat, kirim log lewat launcher di SISTEMA > ENVIAR LOG supaya tim bisa melihat penyebabnya. Ingat juga bahwa saat pertama kali dibuka, game menyiapkan shader dan itu bisa memakan waktu hingga 10 menit."
+          },
+          {
+            avatar: "OB",
+            isImg: true,
+            name: "ŒƏŊŁ_👽ᶻᶻᶻ Br_77",
+            supporter: true,
+            stars: 2,
+            meta: "há 1 h",
+            device: "Samsung Galaxy A04e · Helio P35/G35/G37 · ...",
+            text: "Eu sei que meu aparelho é fraco e talls mais vcs deveriam otimizar mais em gpu power vr pq já vi ums 4 jogos com msm bug o jogo nunca abre já mandei monte de relato de bug eu sei que meu celular tem pouca ram mais pelo menos era bom otimizar pra gpu power vr",
+            ver: "Versão 1.0-beta",
+            reply: "Obrigado por contar com tanta sinceridade, e sentimos muito que o jogo não esteja abrindo para você. A equipe sabe que há problemas conhecidos com GPUs PowerVR e está investigando, mas não temos prazo para dar. Enquanto isso, apague os dados do jogo e baixe de novo pelo app, em Sistema > Baixar dados do jogo. Se ainda assim não abrir, envie o log pelo launcher em SISTEMA > ENVIAR LOG para a equipe conseguir achar a causa. 🙏"
+          }
+        ],
         versions: [
-          { ver: "v2.0", size: "1.6 GB", note: "Liberado para todos" },
+          { ver: "v1.0-beta", size: "44 MB", note: "Pública • Nova • 28/12/2026" },
           { ver: "v1.5", size: "1.5 GB", note: "Correção de quedas de FPS" }
         ],
         cover: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=600&q=80"
@@ -708,6 +943,7 @@
         title: "Call of Duty 4",
         genre: "Tiro",
         rating: "4,7",
+        ratingCount: "418 avaliações",
         status: "ready",
         badge: "NOVO",
         size: "1.9 GB",
@@ -724,6 +960,7 @@
         title: "Saint Seiya Soldiers' Soul",
         genre: "Luta",
         rating: "4,6",
+        ratingCount: "289 avaliações",
         status: "ready",
         badge: "NOVO",
         size: "1.4 GB",
@@ -970,9 +1207,52 @@
       `).join("");
     }
 
+    function closeGameModal() {
+      const backdrop = document.getElementById("modalBackdrop");
+      backdrop.classList.remove("open", "game-page-open");
+      document.getElementById("modalHeaderBar").style.display = "flex";
+    }
+
+    function toggleGpAccordion(id) {
+      const panel = document.getElementById(id);
+      if (panel) panel.classList.toggle("open");
+    }
+
     function openGameModal(id) {
       const g = GAMES.find(x => x.id === id);
       if (!g) return;
+
+      const shots = [
+        g.cover,
+        "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80",
+        "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=600&q=80"
+      ];
+      const changelog = g.changelog || [
+        `Build ${g.versions?.[0]?.ver || "atual"} otimizada para desempenho estável.`,
+        "Suporte a controles na tela e gamepad externo."
+      ];
+      const highlights = g.highlights || [
+        { icon: "✦", text: "Versão de PC" },
+        { icon: "🎮", text: "Controle no toque e no gamepad" },
+        { icon: "⬇", text: `Tamanho do pacote: ${g.size}` }
+      ];
+      const notices = g.notices || [
+        "Na primeira vez o jogo prepara os shaders antes de abrir.",
+        "Se a internet cair, o download continua de onde parou."
+      ];
+      const bars = g.ratingBars || [78, 14, 5, 2, 1];
+      const reviews = g.reviews || [
+        {
+          avatar: "RF",
+          name: "Jogador Moz",
+          stars: 5,
+          meta: "há 2 d",
+          device: "Android · ARM64",
+          text: "Rodando bem no aparelho, port muito sólido.",
+          ver: g.versions?.[0]?.ver || "v1.0",
+          reply: "Obrigado pelo feedback! Seguimos ajustando o desempenho."
+        }
+      ];
       const versionsHtml = (g.versions || []).map(v => `
         <div class="donor-row" style="margin-top:8px">
           <div>
@@ -982,25 +1262,148 @@
           <button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="alert('Baixando ${g.title} (${v.ver})...')">${v.size}</button>
         </div>
       `).join("");
-      document.getElementById("modalTitle").textContent = g.title;
+
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("game-page-open", "open");
+
       document.getElementById("modalContent").innerHTML = `
-        <img src="${g.cover}" style="width:100%;height:190px;object-fit:cover;border-radius:14px;margin-bottom:12px">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <span style="color:var(--accent-gold);font-weight:800;font-size:14px">★ ${g.rating} · Avaliação</span>
-          <span class="badge-count">${g.genre} · ${g.size}</span>
+        <div class="gp-topbar">
+          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
+          <div class="gp-title">${g.title}</div>
         </div>
-        <div style="font-weight:800;font-size:14px;margin-bottom:4px">Sobre o jogo</div>
-        <p style="color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.45">${g.about || g.note}</p>
-        <div style="font-weight:800;font-size:14px;margin-bottom:4px">Versões anteriores</div>
-        <div style="margin-bottom:14px">${versionsHtml || `<p class="brand-sub">Sem versões anteriores.</p>`}</div>
-        <button class="btn-gold" style="width:100%" onclick="alert('Iniciando ${g.title}...')">
-          ${g.status === "soon" ? "Entrar na fila de aviso" : "Baixar / Abrir"}
-        </button>
+
+        <div class="gp-body">
+          <div class="gp-sec-title">Capturas</div>
+          <div class="gp-shots">
+            ${shots.map(src => `<img src="${src}" alt="${g.title}">`).join("")}
+          </div>
+
+          <div class="gp-sec-title">Novidades da versão</div>
+          <div class="gp-card">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong style="font-size:17px">${g.versionTag || g.versions?.[0]?.ver || "v1.0"}</strong>
+              <span class="gp-tag-green">PÚBLICA</span>
+              <span class="gp-tag-gold">NOVA</span>
+            </div>
+            <div class="brand-sub" style="margin:6px 0 12px">${g.versionDate || "28/12/2026"} · ${g.size}</div>
+            ${changelog.map(item => `<div style="font-size:13px;line-height:1.5;margin-bottom:8px;color:#e4e9e6">• ${item}</div>`).join("")}
+          </div>
+
+          <div class="gp-sec-title">Sobre o jogo</div>
+          <div class="gp-card">
+            <p id="gpAboutText" style="font-size:14px;line-height:1.55;color:#e4e9e6">${g.about || g.note}</p>
+            <button class="gp-link" id="gpReadMoreBtn" onclick="
+              const el = document.getElementById('gpAboutText');
+              el.textContent = ${JSON.stringify(g.aboutFull || g.about || g.note)};
+              this.remove();
+            ">Ler mais</button>
+          </div>
+
+          <div class="gp-sec-title">Destaques</div>
+          <div class="gp-card" style="padding:0;overflow:hidden">
+            ${highlights.map(h => `
+              <div class="gp-feature-row">
+                <span class="gp-feature-ic">${h.icon}</span>
+                <span>${h.text}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="gp-notes-box">
+            ${notices.map(n => `<p><span style="color:#6ee7a8;font-weight:900">ⓘ</span><span>${n}</span></p>`).join("")}
+          </div>
+
+          <button class="gp-accordion" onclick="toggleGpAccordion('gpVersionsPanel')">
+            <span>↺ Todas as versões (${(g.versions || []).length})</span>
+            <span>⌄</span>
+          </button>
+          <div class="gp-accordion-panel" id="gpVersionsPanel">${versionsHtml}</div>
+
+          <button class="gp-accordion" onclick="toggleGpAccordion('gpInfoPanel')">
+            <span>ⓘ Informações</span>
+            <span>⌄</span>
+          </button>
+          <div class="gp-accordion-panel" id="gpInfoPanel">
+            <div class="gp-card">
+              <div class="brand-sub">Gênero: ${g.genre}</div>
+              <div class="brand-sub" style="margin-top:4px">Status: ${g.badge}</div>
+              <div class="brand-sub" style="margin-top:4px">Tamanho: ${g.size}</div>
+            </div>
+          </div>
+
+          <div class="gp-sec-title">Avaliações</div>
+          <div class="gp-rating-box">
+            <div class="gp-rating-top">
+              <div>
+                <div class="gp-rating-big">${g.rating}</div>
+                <div style="color:var(--accent-gold);margin:6px 0">★★★★☆</div>
+                <div class="brand-sub">${g.ratingCount || "734 avaliações"}</div>
+              </div>
+              <div class="gp-bars">
+                ${[5,4,3,2,1].map((n, idx) => `
+                  <div class="gp-bar-row">
+                    <span>${n}</span>
+                    <div class="gp-bar-track"><div class="gp-bar-fill" style="width:${bars[idx] || 10}%"></div></div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <button class="gp-rate-btn" onclick="alert('Enviar avaliação para ${g.title}')">✎ AVALIAR</button>
+          </div>
+
+          <div style="margin-top:12px">
+            ${reviews.map(r => `
+              <div class="gp-card">
+                <div class="gp-review-head">
+                  <div class="gp-rev-avatar">${r.isImg ? `<img src="${g.cover}" style="width:100%;height:100%;object-fit:cover;border-radius:999px">` : r.avatar}</div>
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <strong>${r.name}</strong>
+                      ${r.supporter ? `<span class="gp-supporter-badge">★ Apoiador</span>` : ""}
+                    </div>
+                    <div style="font-size:12px;color:var(--accent-gold)">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)} <span class="brand-sub">${r.meta}</span></div>
+                    <div class="brand-sub">📱 ${r.device}</div>
+                  </div>
+                </div>
+                <p style="font-size:14px;line-height:1.5;white-space:pre-line;color:#e6ebe8">${r.text}</p>
+                <div class="brand-sub" style="margin-top:8px">${r.ver}</div>
+                ${r.reply ? `
+                  <div class="gp-dev-reply">
+                    <div class="gp-dev-title">↩ RESPOSTA DO DESENVOLVEDOR</div>
+                    <div style="font-size:13px;line-height:1.5;color:#f1dfde">${r.reply}</div>
+                    <div class="gp-dev-sig">— Shadow Agente (IA)</div>
+                  </div>
+                ` : ""}
+              </div>
+            `).join("")}
+          </div>
+
+          <button class="gp-ghost-btn" onclick="alert('Carregando todas as avaliações...')">Ver todas as avaliações</button>
+
+          <div class="gp-bug-row" onclick="alert('Abrir formulário de relato de bug com log e foto')">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="color:var(--accent-gold);font-size:20px">🐞</span>
+              <div>
+                <strong>Encontrou um problema?</strong>
+                <div class="brand-sub">Relatar bug, com log e foto</div>
+              </div>
+            </div>
+            <span style="color:var(--muted);font-size:20px">›</span>
+          </div>
+        </div>
+
+        <div class="gp-bottom-bar">
+          <img class="gp-bottom-cover" src="${g.cover}" alt="${g.title}">
+          <button class="gp-dl-btn" onclick="alert('Baixando ${g.title} (${g.size})...')">
+            ${g.status === "soon" ? "EM BREVE" : `⬇ BAIXAR · ${g.size}`}
+          </button>
+        </div>
       `;
-      document.getElementById("modalBackdrop").classList.add("open");
     }
 
     function openSearchModal() {
+      closeGameModal();
       document.getElementById("modalTitle").textContent = "Buscar jogos";
       document.getElementById("modalContent").innerHTML = `
         <input class="search-input" id="searchInput" placeholder="Digite o nome do jogo..." oninput="filterSearch(this.value)">
@@ -1083,9 +1486,9 @@
     document.getElementById("inlineSearchBtn").onclick = openSearchModal;
     document.getElementById("openDevice").onclick = () => alert("Modo TV / Dispositivo conectado");
     document.getElementById("goProfile").onclick = () => document.querySelector('.nav-btn[data-nav="perfil"]').click();
-    document.getElementById("closeModal").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
+    document.getElementById("closeModal").onclick = closeGameModal;
     document.getElementById("modalBackdrop").onclick = e => {
-      if (e.target.id === "modalBackdrop") e.currentTarget.classList.remove("open");
+      if (e.target.id === "modalBackdrop") closeGameModal();
     };
 
     renderHero();
