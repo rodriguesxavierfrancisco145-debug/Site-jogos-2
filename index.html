@@ -1386,6 +1386,12 @@
       "Top Doador"
     ];
 
+    const DEFAULT_POLL_GAMES = [
+      { id: "alice-madness", title: "Alice: Madness Returns", cover: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&q=80" },
+      { id: "re-hd", title: "Resident Evil 1 HD", cover: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&q=80" },
+      { id: "re-rev2", title: "Resident Evil Revelations 2", cover: "" }
+    ];
+
     const PROFILE_COLORS = [
       { label: "Verde", hex: "#6ee7a8" },
       { label: "Ouro", hex: "#f5b942" },
@@ -1437,6 +1443,7 @@
     const FRIEND_CHATS_KEY = "moz_ports_friend_chats_v1";
     const DONOR_NOTES_KEY = "moz_ports_donor_notes_v1";
     const POLL_VOTES_KEY = "moz_ports_poll_votes_v1";
+    const POLL_GAMES_KEY = "moz_ports_poll_games_v1";
     const ADMIN_PASS = "Rodri2012";
     const ADMIN_AUTH_KEY = "moz_ports_admin_auth_v1";
 
@@ -1548,6 +1555,17 @@
     }
     function savePollVotes() { try { localStorage.setItem(POLL_VOTES_KEY, JSON.stringify(POLL_VOTES)); } catch (e) {} }
 
+    function loadPollGames() {
+      const pg = readJson(POLL_GAMES_KEY, DEFAULT_POLL_GAMES);
+      if (!Array.isArray(pg) || pg.length !== 3) return JSON.parse(JSON.stringify(DEFAULT_POLL_GAMES));
+      return pg.map((item, idx) => ({
+        id: item.id || DEFAULT_POLL_GAMES[idx].id,
+        title: item.title || DEFAULT_POLL_GAMES[idx].title,
+        cover: item.cover || ""
+      }));
+    }
+    function savePollGames() { try { localStorage.setItem(POLL_GAMES_KEY, JSON.stringify(POLL_GAMES)); } catch (e) {} }
+
     function getPayNumber() {
       return localStorage.getItem(PAY_NUM_KEY) || DEFAULT_PAY_NUMBER;
     }
@@ -1565,6 +1583,7 @@
     let FRIEND_CHATS = loadFriendChats();
     let DONOR_NOTES = loadDonorNotes();
     let POLL_VOTES = loadPollVotes();
+    let POLL_GAMES = loadPollGames();
     let activeAccountId = localStorage.getItem(ACTIVE_ACC_KEY) || ACCOUNTS[0].id;
     let selectedAdmFile = null;
     let selectedProofDataUrl = "";
@@ -1749,6 +1768,14 @@
           POLL_VOTES = record.pollVotes;
           savePollVotes();
         }
+        if (Array.isArray(record.pollGames) && record.pollGames.length === 3) {
+          POLL_GAMES = record.pollGames.map((item, idx) => ({
+            id: item.id || DEFAULT_POLL_GAMES[idx].id,
+            title: item.title || DEFAULT_POLL_GAMES[idx].title,
+            cover: item.cover || ""
+          }));
+          savePollGames();
+        }
         if (record.payNumber) {
           setPayNumber(record.payNumber);
         }
@@ -1771,6 +1798,7 @@
       saveFriendChats();
       saveDonorNotes();
       savePollVotes();
+      savePollGames();
       const ticker = document.getElementById("tickerText").textContent;
       try { localStorage.setItem(TICKER_KEY, ticker); } catch (e) {}
 
@@ -1793,6 +1821,7 @@
             friendChats: FRIEND_CHATS,
             donorNotes: DONOR_NOTES,
             pollVotes: POLL_VOTES,
+            pollGames: POLL_GAMES,
             payNumber: getPayNumber()
           })
         });
@@ -1993,12 +2022,49 @@
       `).join("");
     }
 
-    function voteEarlyAccessPoll(optionId) {
+    function getPollVoterKey() {
       const acc = getActiveAccount();
-      const voterKey = acc?.id && acc.id !== "acc-convidado" ? acc.id : "local-user";
-      POLL_VOTES[voterKey] = optionId;
+      return acc?.id && acc.id !== "acc-convidado" ? acc.id : "local-user";
+    }
+
+    function getPollVoterName() {
+      const acc = getActiveAccount();
+      return acc?.name && acc.id !== "acc-convidado" ? acc.name : "Convidado";
+    }
+
+    function normalizePollVotes() {
+      const validIds = new Set(POLL_GAMES.map(p => p.id));
+      const normalized = {};
+      Object.entries(POLL_VOTES || {}).forEach(([voterKey, entry]) => {
+        if (typeof entry === "string") {
+          if (validIds.has(entry)) {
+            const acc = ACCOUNTS.find(a => a.id === voterKey);
+            normalized[voterKey] = {
+              optionId: entry,
+              voterName: acc?.name || (voterKey === "local-user" ? "Convidado" : voterKey)
+            };
+          }
+        } else if (entry && typeof entry === "object" && validIds.has(entry.optionId)) {
+          normalized[voterKey] = {
+            optionId: entry.optionId,
+            voterName: entry.voterName || "Jogador"
+          };
+        }
+      });
+      return normalized;
+    }
+
+    function voteEarlyAccessPoll(optionId) {
+      const voterKey = getPollVoterKey();
+      const voterName = getPollVoterName();
+      const current = normalizePollVotes();
+      current[voterKey] = { optionId, voterName };
+      POLL_VOTES = current;
       syncToJsonBin();
       renderDonors();
+      if (document.getElementById("modalBackdrop")?.classList.contains("open") && activeAdminTab === "poll") {
+        renderAdminTabBody();
+      }
     }
 
     function openDonorNoteModal() {
@@ -2108,19 +2174,14 @@
 
       const pollBox = document.getElementById("supporterPollBox");
       if (pollBox) {
-        const alice = GAMES.find(g => g.id === "alice-madness");
-        const re1 = GAMES.find(g => g.id === "re-hd");
-        const options = [
-          { id: "alice-madness", title: "Alice: Madness Returns", cover: alice?.cover || "" },
-          { id: "re-hd", title: "Resident Evil 1 HD", cover: re1?.cover || "" },
-          { id: "re-rev2", title: "Resident Evil Revelations 2", cover: "" }
-        ];
-        const acc = getActiveAccount();
-        const voterKey = acc?.id && acc.id !== "acc-convidado" ? acc.id : "local-user";
-        const myVote = POLL_VOTES[voterKey] || "";
-        const counts = { "alice-madness": 0, "re-hd": 0, "re-rev2": 0 };
-        Object.values(POLL_VOTES).forEach(opt => {
-          if (counts[opt] !== undefined) counts[opt]++;
+        const options = POLL_GAMES;
+        const voterKey = getPollVoterKey();
+        const normalizedVotes = normalizePollVotes();
+        const myVote = normalizedVotes[voterKey]?.optionId || "";
+        const counts = {};
+        options.forEach(opt => { counts[opt.id] = 0; });
+        Object.values(normalizedVotes).forEach(entry => {
+          if (counts[entry.optionId] !== undefined) counts[entry.optionId]++;
         });
         const totalVotes = Object.values(counts).reduce((a, b) => a + b, 0);
 
@@ -3310,6 +3371,7 @@
         <div class="adm-tabs">
           <button class="chip ${tab === "accounts" ? "active" : ""}" onclick="openAdminPanel('accounts')">Contas & Pag. (${pendingCount})</button>
           <button class="chip ${tab === "medals" ? "active" : ""}" onclick="openAdminPanel('medals')">Medalhas (${MEDALS.length})</button>
+          <button class="chip ${tab === "poll" ? "active" : ""}" onclick="openAdminPanel('poll')">Sondagem</button>
           <button class="chip ${tab === "add" ? "active" : ""}" onclick="openAdminPanel('add')">+ Novo jogo</button>
           <button class="chip ${tab === "plans" ? "active" : ""}" onclick="openAdminPanel('plans')">Planos (${PLANS.length})</button>
           <button class="chip ${tab === "reviews" ? "active" : ""}" onclick="openAdminPanel('reviews')">Avaliações</button>
@@ -3487,11 +3549,105 @@
       openAdminPanel("medals");
     }
 
+    function handlePollGameImageFile(idx, input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const coverInput = document.getElementById(`poll_cover_${idx}`);
+        if (coverInput) coverInput.value = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function admSavePollGames() {
+      const updated = POLL_GAMES.map((item, idx) => {
+        const title = (document.getElementById(`poll_title_${idx}`)?.value || "").trim() || item.title;
+        const cover = (document.getElementById(`poll_cover_${idx}`)?.value || "").trim();
+        return { ...item, title, cover };
+      });
+      POLL_GAMES = updated;
+      syncToJsonBin();
+      renderDonors();
+      renderAdminTabBody();
+      alert("Sondagem salva!");
+    }
+
+    function admClearPollVotes() {
+      if (!confirm("Zerar todos os votos da sondagem?")) return;
+      POLL_VOTES = {};
+      syncToJsonBin();
+      renderDonors();
+      renderAdminTabBody();
+    }
+
     function renderAdminTabBody() {
       const box = document.getElementById("adminTabBody");
       if (!box) return;
 
-      if (activeAdminTab === "medals") {
+      if (activeAdminTab === "poll") {
+        const normalizedVotes = normalizePollVotes();
+        const totalVotes = Object.keys(normalizedVotes).length;
+        const votersByOpt = {};
+        POLL_GAMES.forEach(opt => { votersByOpt[opt.id] = []; });
+        Object.values(normalizedVotes).forEach(entry => {
+          if (votersByOpt[entry.optionId]) votersByOpt[entry.optionId].push(entry.voterName || "Jogador");
+        });
+
+        box.innerHTML = `
+          <div class="plan-card">
+            <strong style="display:block;margin-bottom:4px">Configurar os 3 jogos da sondagem</strong>
+            <div class="brand-sub" style="margin-bottom:12px">Altere o nome e a imagem (URL ou foto) de cada opção.</div>
+            ${POLL_GAMES.map((opt, idx) => `
+              <div class="adm-item" style="margin-bottom:10px">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                  ${opt.cover
+                    ? `<img src="${opt.cover}" alt="${opt.title}" style="width:44px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0">`
+                    : `<div style="width:44px;height:56px;border-radius:10px;background:rgba(255,255,255,0.06);display:grid;place-items:center;flex-shrink:0">🎮</div>`
+                  }
+                  <strong style="font-size:13px">Opção ${idx + 1}</strong>
+                </div>
+                <input class="adm-field" id="poll_title_${idx}" placeholder="Nome do jogo ${idx + 1}" value="${(opt.title || "").replace(/"/g, "&quot;")}">
+                <input class="adm-field" id="poll_cover_${idx}" placeholder="URL da imagem do jogo ${idx + 1}" value="${(opt.cover || "").replace(/"/g, "&quot;")}">
+                <input type="file" id="poll_file_${idx}" accept="image/*" class="hidden" onchange="handlePollGameImageFile(${idx}, this)">
+                <button type="button" class="btn-dark" style="width:100%;padding:8px 12px;font-size:12px" onclick="document.getElementById('poll_file_${idx}').click()">Escolher imagem do aparelho</button>
+              </div>
+            `).join("")}
+            <button class="btn-gold" style="width:100%" onclick="admSavePollGames()">Salvar sondagem</button>
+          </div>
+
+          <div class="sup-poll-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div class="sup-poll-kicker" style="margin-bottom:0">SONDAGEM EM TEMPO REAL · ${totalVotes} ${totalVotes === 1 ? "VOTO" : "VOTOS"}</div>
+              <button type="button" class="btn-dark" style="padding:5px 10px;font-size:11px;color:var(--danger)" onclick="admClearPollVotes()">Zerar votos</button>
+            </div>
+            ${POLL_GAMES.map(opt => {
+              const voters = votersByOpt[opt.id] || [];
+              const count = voters.length;
+              const pct = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
+              return `
+                <div class="sup-poll-option" style="cursor:default">
+                  <div class="sup-poll-top">
+                    ${opt.cover
+                      ? `<img class="sup-poll-thumb" src="${opt.cover}" alt="${opt.title}">`
+                      : `<div class="sup-poll-thumb">🎮</div>`
+                    }
+                    <div style="flex:1;min-width:0">
+                      <div style="font-weight:800;font-size:15px">${opt.title}</div>
+                      <div class="brand-sub" style="margin-top:4px">${count} ${count === 1 ? "pessoa votou" : "pessoas votaram"}</div>
+                    </div>
+                    <strong style="font-size:20px;color:var(--accent-green)">${pct}%</strong>
+                  </div>
+                  <div class="sup-poll-bar"><div class="sup-poll-fill" style="width:${pct}%"></div></div>
+                  <div class="brand-sub" style="margin-top:8px">
+                    ${voters.length ? `Votaram: <strong style="color:var(--text)">${voters.join(", ")}</strong>` : "Ninguém votou ainda."}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (activeAdminTab === "medals") {
         const selectableAccounts = ACCOUNTS.filter(a => a.id !== "acc-convidado");
         box.innerHTML = `
           <div class="plan-card">
@@ -3843,6 +3999,7 @@
       localStorage.removeItem(PAY_NUM_KEY);
       localStorage.removeItem(DONOR_NOTES_KEY);
       localStorage.removeItem(POLL_VOTES_KEY);
+      localStorage.removeItem(POLL_GAMES_KEY);
       GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
       PLANS = JSON.parse(JSON.stringify(DEFAULT_PLANS));
       MEDALS = JSON.parse(JSON.stringify(DEFAULT_MEDALS));
@@ -3850,6 +4007,7 @@
       PROOFS = [];
       DONOR_NOTES = [];
       POLL_VOTES = {};
+      POLL_GAMES = JSON.parse(JSON.stringify(DEFAULT_POLL_GAMES));
       heroIndex = 0;
       document.getElementById("tickerText").textContent = "ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!";
       syncToJsonBin();
