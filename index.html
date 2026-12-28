@@ -1174,6 +1174,7 @@
 
     let GAMES = loadGames();
     let PLANS = loadPlans();
+    let selectedAdmFile = null;
 
     const savedTicker = localStorage.getItem(TICKER_KEY);
     if (savedTicker) {
@@ -1811,6 +1812,23 @@
       openAdminPanel(activeAdminTab);
     }
 
+    function handleAdmFilePicked(input) {
+      const file = input && input.files && input.files[0];
+      selectedAdmFile = file || null;
+      const label = document.getElementById("admFileName");
+      if (label) {
+        label.textContent = file
+          ? `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`
+          : "Nenhum arquivo escolhido";
+      }
+      const sizeInput = document.getElementById("admSize");
+      if (file && sizeInput && !sizeInput.value.trim()) {
+        sizeInput.value = file.size >= 1024 * 1024 * 1024
+          ? `${(file.size / (1024 * 1024 * 1024)).toFixed(2)} GB`
+          : `${(file.size / (1024 * 1024)).toFixed(0)} MB`;
+      }
+    }
+
     function renderAdminTabBody() {
       const box = document.getElementById("adminTabBody");
       if (!box) return;
@@ -1830,6 +1848,9 @@
             <input class="adm-field" id="admSize" placeholder="Tamanho (ex: 1.8 GB)">
             <input class="adm-field" id="admVersion" placeholder="Versão (ex: v1.0-beta)">
           </div>
+          <input type="file" id="admGameFile" class="hidden" onchange="handleAdmFilePicked(this)">
+          <button type="button" class="btn-dark" style="width:100%;margin-bottom:6px;border-radius:12px" onclick="document.getElementById('admGameFile').click()">Colocar arquivo</button>
+          <div id="admFileName" class="brand-sub" style="margin-bottom:9px">${selectedAdmFile ? `${selectedAdmFile.name} (${(selectedAdmFile.size / (1024 * 1024)).toFixed(1)} MB)` : "Nenhum arquivo escolhido"}</div>
           <input class="adm-field" id="admCover" placeholder="URL da capa (imagem)">
           <input class="adm-field" id="admNote" placeholder="Subtítulo curto">
           <textarea class="adm-field" id="admAbout" rows="2" placeholder="Descrição do jogo..."></textarea>
@@ -1949,6 +1970,7 @@
       const note = (document.getElementById("admNote").value || "Novo port").trim();
       const about = (document.getElementById("admAbout").value || "Port adicionado pelo painel de ADM.").trim();
       const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
+      const fileNote = selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Adicionado pelo ADM";
 
       GAMES.unshift({
         id,
@@ -1963,10 +1985,11 @@
         about,
         versionTag,
         versionDate: new Date().toLocaleDateString("pt-BR"),
-        versions: [{ ver: versionTag, size, note: "Adicionado pelo ADM" }],
+        versions: [{ ver: versionTag, size, note: fileNote }],
         reviews: [],
         cover
       });
+      selectedAdmFile = null;
       syncToJsonBin();
       refreshAllViews();
       alert("Jogo adicionado!");
