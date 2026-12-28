@@ -1138,6 +1138,10 @@
     const ADMIN_PASS = "Rodri2012";
     const ADMIN_AUTH_KEY = "moz_ports_admin_auth_v1";
 
+    const JSONBIN_BIN_ID = "6ac14773ac6210605a105749";
+    const JSONBIN_KEY = "$2a$10$IiEJXJC7SzKZwe0fHMpSbu.vrgTI2VdWiSU3ZJXdotVepr1FMekoC";
+    const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
     function loadGames() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1174,6 +1178,53 @@
     const savedTicker = localStorage.getItem(TICKER_KEY);
     if (savedTicker) {
       document.getElementById("tickerText").textContent = savedTicker;
+    }
+
+    async function loadFromJsonBin() {
+      try {
+        const res = await fetch(`${JSONBIN_URL}/latest`, {
+          headers: { "X-Master-Key": JSONBIN_KEY }
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const record = json.record || {};
+
+        if (Array.isArray(record.games) && record.games.length) {
+          GAMES = record.games;
+          saveGames();
+        }
+        if (Array.isArray(record.plans) && record.plans.length) {
+          PLANS = record.plans;
+          savePlans();
+        }
+        if (record.ticker) {
+          document.getElementById("tickerText").textContent = record.ticker;
+          try { localStorage.setItem(TICKER_KEY, record.ticker); } catch (e) {}
+        }
+        refreshAllViews();
+      } catch (e) {}
+    }
+
+    async function syncToJsonBin() {
+      saveGames();
+      savePlans();
+      const ticker = document.getElementById("tickerText").textContent;
+      try { localStorage.setItem(TICKER_KEY, ticker); } catch (e) {}
+
+      try {
+        await fetch(JSONBIN_URL, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": JSONBIN_KEY
+          },
+          body: JSON.stringify({
+            ticker,
+            plans: PLANS,
+            games: GAMES
+          })
+        });
+      } catch (e) {}
     }
 
     const DONORS = [
@@ -1696,7 +1747,7 @@
         reply: ""
       });
       g.ratingCount = `${Number(String(g.ratingCount || "0").replace(/\D/g, "")) + 1} avaliações`;
-      saveGames();
+      syncToJsonBin();
       openGameModal(gameId);
     }
 
@@ -1867,7 +1918,7 @@
       const period = (document.getElementById("planPeriod").value || "mês").trim();
       const perks = (document.getElementById("planPerks").value || "Apoio ao Moz ports.").trim();
       PLANS.push({ id: "p-" + Date.now(), name, price, period, perks });
-      savePlans();
+      syncToJsonBin();
       renderAdminTabBody();
     }
 
@@ -1876,14 +1927,14 @@
       PLANS[idx].price = (document.getElementById(`plan_price_${idx}`).value || PLANS[idx].price).trim();
       PLANS[idx].period = (document.getElementById(`plan_period_${idx}`).value || PLANS[idx].period).trim();
       PLANS[idx].perks = (document.getElementById(`plan_perks_${idx}`).value || PLANS[idx].perks).trim();
-      savePlans();
+      syncToJsonBin();
       alert("Plano atualizado!");
     }
 
     function admDeletePlan(idx) {
       if (PLANS.length <= 1) return alert("Mantenha ao menos 1 plano.");
       PLANS.splice(idx, 1);
-      savePlans();
+      syncToJsonBin();
       openAdminPanel("plans");
     }
 
@@ -1916,7 +1967,7 @@
         reviews: [],
         cover
       });
-      saveGames();
+      syncToJsonBin();
       refreshAllViews();
       alert("Jogo adicionado!");
       openAdminPanel("games");
@@ -1927,7 +1978,7 @@
       if (!g || !g.reviews?.[idx]) return;
       const input = document.getElementById(`reply_${gameId}_${idx}`);
       g.reviews[idx].reply = (input ? input.value : "").trim();
-      saveGames();
+      syncToJsonBin();
       alert("Resposta salva!");
     }
 
@@ -1935,7 +1986,7 @@
       const g = GAMES.find(x => x.id === gameId);
       if (!g || !g.reviews?.[idx]) return;
       g.reviews.splice(idx, 1);
-      saveGames();
+      syncToJsonBin();
       renderAdminTabBody();
     }
 
@@ -1945,7 +1996,7 @@
       const order = ["ready", "beta", "soon"];
       g.status = order[(order.indexOf(g.status) + 1) % order.length];
       g.badge = g.status === "soon" ? "EM BREVE" : g.status === "beta" ? "BETA" : "PRONTO";
-      saveGames();
+      syncToJsonBin();
       refreshAllViews();
       renderAdminTabBody();
     }
@@ -1954,7 +2005,7 @@
       if (GAMES.length <= 1) return alert("Mantenha ao menos 1 jogo.");
       GAMES = GAMES.filter(x => x.id !== gameId);
       heroIndex = 0;
-      saveGames();
+      syncToJsonBin();
       refreshAllViews();
       renderAdminTabBody();
     }
@@ -1963,7 +2014,7 @@
       const val = document.getElementById("admTicker").value.trim();
       if (!val) return;
       document.getElementById("tickerText").textContent = val;
-      try { localStorage.setItem(TICKER_KEY, val); } catch (e) {}
+      syncToJsonBin();
       alert("Aviso atualizado!");
     }
 
@@ -1986,6 +2037,7 @@
       PLANS = JSON.parse(JSON.stringify(DEFAULT_PLANS));
       heroIndex = 0;
       document.getElementById("tickerText").textContent = "ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!";
+      syncToJsonBin();
       refreshAllViews();
       openAdminPanel("games");
     }
@@ -2098,6 +2150,7 @@
     };
 
     refreshAllViews();
+    loadFromJsonBin();
   </script>
 </body>
 </html>
