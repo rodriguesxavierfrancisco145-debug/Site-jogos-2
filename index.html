@@ -453,6 +453,86 @@
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
+    /* Estilos da aba Apoiadores (inspiração das prints, sem bots) */
+    .sup-sec-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 18px; font-weight: 850; margin: 20px 0 10px;
+    }
+    .sup-sec-title::before {
+      content: ""; width: 3.5px; height: 19px; border-radius: 999px;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent-gold-2));
+    }
+    .sup-notes-scroll {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none;
+    }
+    .sup-notes-scroll::-webkit-scrollbar { display: none; }
+    .sup-note-card {
+      min-width: 245px; max-width: 265px; flex-shrink: 0;
+      padding: 14px; border-radius: 20px;
+      background: linear-gradient(180deg, rgba(25, 31, 28, 0.95), rgba(16, 20, 18, 0.95));
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+    .sup-note-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .sup-wreath-av {
+      width: 40px; height: 40px; border-radius: 999px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 900; font-size: 13px;
+      background: radial-gradient(circle at 30% 25%, #244636, #111815);
+      border: 2px solid #2fa85b;
+      box-shadow: 0 0 0 2px rgba(224, 82, 82, 0.45);
+    }
+    .sup-perks-card {
+      border-radius: 22px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(24, 30, 27, 0.94), rgba(16, 20, 18, 0.94));
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+    .sup-perk-row {
+      display: flex; align-items: center; gap: 12px; padding: 15px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .sup-perk-row:last-child { border-bottom: none; }
+    .sup-perk-ic {
+      width: 40px; height: 40px; border-radius: 999px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 17px;
+    }
+    .sup-poll-box {
+      padding: 18px 16px; border-radius: 24px;
+      background: linear-gradient(180deg, rgba(31, 35, 29, 0.96), rgba(18, 22, 19, 0.96));
+      border: 1px solid rgba(245, 185, 66, 0.25);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+    }
+    .sup-poll-kicker {
+      font-size: 11px; font-weight: 800; letter-spacing: 1px;
+      color: var(--accent-gold); margin-bottom: 6px;
+    }
+    .sup-poll-option {
+      width: 100%; text-align: left; cursor: pointer;
+      padding: 12px; border-radius: 18px; margin-top: 10px;
+      background: rgba(15, 20, 17, 0.92);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: var(--text); transition: border-color 0.16s ease, transform 0.14s ease;
+    }
+    .sup-poll-option:hover { border-color: rgba(245, 185, 66, 0.45); }
+    .sup-poll-option.voted { border-color: var(--accent-green); }
+    .sup-poll-top { display: flex; align-items: center; gap: 12px; }
+    .sup-poll-thumb {
+      width: 52px; height: 68px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
+      background: rgba(255,255,255,0.06); display: grid; place-items: center; font-size: 20px;
+    }
+    .sup-poll-bar {
+      height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1);
+      overflow: hidden; margin-top: 8px;
+    }
+    .sup-poll-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #1d7a4f, var(--accent-green));
+    }
+    .sup-action-btn {
+      width: 100%; margin-top: 12px; padding: 15px 18px; border-radius: 999px;
+      background: rgba(24, 29, 27, 0.95); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text); font-size: 15px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+
     /* Profile additions (visual inspiração das prints) */
     .prof-hero-card {
       position: relative; overflow: hidden;
@@ -1048,6 +1128,46 @@
         <div class="podium" id="podium"></div>
       </div>
       <div id="donorRows"></div>
+
+      <div class="sup-sec-title">Recados de quem doou</div>
+      <div id="donorNotesBox"></div>
+
+      <div class="sup-sec-title">O que você ganha</div>
+      <div class="sup-perks-card">
+        <div class="sup-perk-row">
+          <div class="sup-perk-ic" style="background:rgba(224,82,82,0.22);color:#ff8a8a">🎁</div>
+          <div>
+            <div style="font-weight:800;font-size:15px">Acesso antecipado às betas</div>
+            <div class="brand-sub">Jogue as versões beta e alpha antes de todo mundo.</div>
+          </div>
+        </div>
+        <div class="sup-perk-row">
+          <div class="sup-perk-ic" style="background:rgba(46,158,108,0.22);color:var(--accent-green)">📷</div>
+          <div>
+            <div style="font-weight:800;font-size:15px">Chat exclusivo com fotos</div>
+            <div class="brand-sub">Converse direto com outros apoiadores.</div>
+          </div>
+        </div>
+        <div class="sup-perk-row">
+          <div class="sup-perk-ic" style="background:rgba(245,185,66,0.2);color:var(--accent-gold)">🗳</div>
+          <div>
+            <div style="font-weight:800;font-size:15px">Vote no próximo acesso antecipado</div>
+            <div class="brand-sub">Ajude a escolher qual jogo sai primeiro.</div>
+          </div>
+        </div>
+        <div class="sup-perk-row">
+          <div class="sup-perk-ic" style="background:rgba(245,185,66,0.2);color:var(--accent-gold)">🏅</div>
+          <div>
+            <div style="font-weight:800;font-size:15px">Ícone Shadow ao lado do nome</div>
+            <div class="brand-sub">Apareça diferente em todo o Hub.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px" id="supporterPollBox"></div>
+
+      <button class="sup-action-btn" onclick="openSupporterPlansPage()">🎁 Dar apoio de presente</button>
+      <button class="sup-action-btn" onclick="openDonationPromptModal()">🤍 Doar qualquer valor</button>
     </main>
 
     <!-- TAB: AMIGOS -->
@@ -1315,6 +1435,8 @@
     const FRIENDS_KEY = "moz_ports_friends_v1";
     const FRIEND_REQS_KEY = "moz_ports_friend_requests_v1";
     const FRIEND_CHATS_KEY = "moz_ports_friend_chats_v1";
+    const DONOR_NOTES_KEY = "moz_ports_donor_notes_v1";
+    const POLL_VOTES_KEY = "moz_ports_poll_votes_v1";
     const ADMIN_PASS = "Rodri2012";
     const ADMIN_AUTH_KEY = "moz_ports_admin_auth_v1";
 
@@ -1414,6 +1536,18 @@
     }
     function saveFriendChats() { try { localStorage.setItem(FRIEND_CHATS_KEY, JSON.stringify(FRIEND_CHATS)); } catch (e) {} }
 
+    function loadDonorNotes() {
+      const n = readJson(DONOR_NOTES_KEY, []);
+      return Array.isArray(n) ? n : [];
+    }
+    function saveDonorNotes() { try { localStorage.setItem(DONOR_NOTES_KEY, JSON.stringify(DONOR_NOTES)); } catch (e) {} }
+
+    function loadPollVotes() {
+      const v = readJson(POLL_VOTES_KEY, {});
+      return v && typeof v === "object" ? v : {};
+    }
+    function savePollVotes() { try { localStorage.setItem(POLL_VOTES_KEY, JSON.stringify(POLL_VOTES)); } catch (e) {} }
+
     function getPayNumber() {
       return localStorage.getItem(PAY_NUM_KEY) || DEFAULT_PAY_NUMBER;
     }
@@ -1429,6 +1563,8 @@
     let FRIENDS = loadFriends();
     let FRIEND_REQUESTS = loadFriendRequests();
     let FRIEND_CHATS = loadFriendChats();
+    let DONOR_NOTES = loadDonorNotes();
+    let POLL_VOTES = loadPollVotes();
     let activeAccountId = localStorage.getItem(ACTIVE_ACC_KEY) || ACCOUNTS[0].id;
     let selectedAdmFile = null;
     let selectedProofDataUrl = "";
@@ -1605,6 +1741,14 @@
           FRIEND_CHATS = record.friendChats;
           saveFriendChats();
         }
+        if (Array.isArray(record.donorNotes)) {
+          DONOR_NOTES = record.donorNotes;
+          saveDonorNotes();
+        }
+        if (record.pollVotes && typeof record.pollVotes === "object") {
+          POLL_VOTES = record.pollVotes;
+          savePollVotes();
+        }
         if (record.payNumber) {
           setPayNumber(record.payNumber);
         }
@@ -1625,6 +1769,8 @@
       saveFriends();
       saveFriendRequests();
       saveFriendChats();
+      saveDonorNotes();
+      savePollVotes();
       const ticker = document.getElementById("tickerText").textContent;
       try { localStorage.setItem(TICKER_KEY, ticker); } catch (e) {}
 
@@ -1645,6 +1791,8 @@
             friends: FRIENDS,
             friendRequests: FRIEND_REQUESTS,
             friendChats: FRIEND_CHATS,
+            donorNotes: DONOR_NOTES,
+            pollVotes: POLL_VOTES,
             payNumber: getPayNumber()
           })
         });
@@ -1845,6 +1993,44 @@
       `).join("");
     }
 
+    function voteEarlyAccessPoll(optionId) {
+      const acc = getActiveAccount();
+      const voterKey = acc?.id && acc.id !== "acc-convidado" ? acc.id : "local-user";
+      POLL_VOTES[voterKey] = optionId;
+      syncToJsonBin();
+      renderDonors();
+    }
+
+    function openDonorNoteModal() {
+      const acc = getActiveAccount();
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Deixar recado de apoiador";
+      document.getElementById("modalContent").innerHTML = `
+        <input class="adm-field" id="donorNoteName" placeholder="Seu nome" value="${acc.id === "acc-convidado" ? "" : acc.name}">
+        <input class="adm-field" id="donorNoteAmount" placeholder="Valor (ex: 20 MT)" value="${acc.amount && acc.amount !== "0 MT" ? acc.amount : ""}">
+        <textarea class="adm-field" id="donorNoteText" rows="3" placeholder="Escreva seu recado ou pedido de jogo..."></textarea>
+        <button class="btn-gold" style="width:100%" onclick="submitDonorNote()">Publicar recado</button>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function submitDonorNote() {
+      const name = (document.getElementById("donorNoteName").value || "").trim();
+      const amount = (document.getElementById("donorNoteAmount").value || "").trim();
+      const text = (document.getElementById("donorNoteText").value || "").trim();
+      if (!name || !text) return alert("Preencha seu nome e recado.");
+      DONOR_NOTES.unshift({
+        id: "dn-" + Date.now(),
+        name,
+        amount,
+        text,
+        createdAt: new Date().toLocaleDateString("pt-BR")
+      });
+      syncToJsonBin();
+      closeGameModal();
+      renderDonors();
+    }
+
     function renderDonors() {
       const donors = buildDonorsList();
       if (!donors.length) {
@@ -1854,50 +2040,121 @@
           </div>
         `;
         document.getElementById("donorRows").innerHTML = "";
-        return;
-      }
+      } else {
+        const first = donors[0];
+        const second = donors[1] || { tag: "—", name: "Vaga livre", amount: "—" };
+        const third = donors[2] || { tag: "—", name: "Vaga livre", amount: "—" };
 
-      const first = donors[0];
-      const second = donors[1] || { tag: "—", name: "Vaga livre", amount: "—" };
-      const third = donors[2] || { tag: "—", name: "Vaga livre", amount: "—" };
-
-      document.getElementById("podium").innerHTML = `
-        <div class="second">
-          <div class="donor-ring">${second.tag}</div>
-          <div style="font-size:12px;font-weight:700">${second.name}</div>
-          <div style="font-size:12px;color:var(--muted)">${second.amount}</div>
-          <div class="rank-bar">2</div>
-        </div>
-        <div class="first">
-          <div style="font-size:12px;font-weight:800;color:var(--accent-gold);margin-bottom:4px">TOP 1</div>
-          <div class="donor-ring">${first.tag}</div>
-          <div style="font-size:13px;font-weight:800">${first.name}</div>
-          <div style="font-size:13px;color:var(--accent-gold);font-weight:700">${first.amount}</div>
-          <div class="rank-bar">1</div>
-        </div>
-        <div class="third">
-          <div class="donor-ring">${third.tag}</div>
-          <div style="font-size:12px;font-weight:700">${third.name}</div>
-          <div style="font-size:12px;color:var(--accent-gold)">${third.amount}</div>
-          <div class="rank-bar">3</div>
-        </div>
-      `;
-
-      document.getElementById("donorRows").innerHTML = donors.slice(3).map(d => {
-        const expText = d.expiresAt ? ` · até ${new Date(d.expiresAt).toLocaleDateString("pt-BR")}` : "";
-        return `
-          <div class="donor-row">
-            <div style="display:flex;align-items:center;gap:12px">
-              <strong style="color:var(--muted)">${d.rank}</strong>
-              <div>
-                <span>${d.name}</span>
-                <div class="brand-sub">${d.planName}${expText}</div>
-              </div>
-            </div>
-            <strong style="color:var(--accent-gold)">${d.amount}</strong>
+        document.getElementById("podium").innerHTML = `
+          <div class="second">
+            <div class="donor-ring">${second.tag}</div>
+            <div style="font-size:12px;font-weight:700">${second.name}</div>
+            <div style="font-size:12px;color:var(--muted)">${second.amount}</div>
+            <div class="rank-bar">2</div>
+          </div>
+          <div class="first">
+            <div style="font-size:12px;font-weight:800;color:var(--accent-gold);margin-bottom:4px">TOP 1</div>
+            <div class="donor-ring">${first.tag}</div>
+            <div style="font-size:13px;font-weight:800">${first.name}</div>
+            <div style="font-size:13px;color:var(--accent-gold);font-weight:700">${first.amount}</div>
+            <div class="rank-bar">1</div>
+          </div>
+          <div class="third">
+            <div class="donor-ring">${third.tag}</div>
+            <div style="font-size:12px;font-weight:700">${third.name}</div>
+            <div style="font-size:12px;color:var(--accent-gold)">${third.amount}</div>
+            <div class="rank-bar">3</div>
           </div>
         `;
-      }).join("");
+
+        document.getElementById("donorRows").innerHTML = donors.slice(3).map(d => {
+          const expText = d.expiresAt ? ` · até ${new Date(d.expiresAt).toLocaleDateString("pt-BR")}` : "";
+          return `
+            <div class="donor-row">
+              <div style="display:flex;align-items:center;gap:12px">
+                <strong style="color:var(--muted)">${d.rank}</strong>
+                <div>
+                  <span>${d.name}</span>
+                  <div class="brand-sub">${d.planName}${expText}</div>
+                </div>
+              </div>
+              <strong style="color:var(--accent-gold)">${d.amount}</strong>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const notesBox = document.getElementById("donorNotesBox");
+      if (notesBox) {
+        const notesHtml = DONOR_NOTES.length
+          ? `<div class="sup-notes-scroll">${DONOR_NOTES.map(n => `
+              <div class="sup-note-card">
+                <div class="sup-note-head">
+                  <div class="sup-wreath-av">${(n.name || "AP").trim().slice(0, 2).toUpperCase()}</div>
+                  <div style="min-width:0">
+                    <div style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n.name}</div>
+                    <div class="brand-sub">${[n.amount, n.createdAt].filter(Boolean).join(" · ")}</div>
+                  </div>
+                </div>
+                <p style="font-size:13px;line-height:1.45;color:#e3e8e5">${n.text.replace(/</g, "&lt;")}</p>
+              </div>
+            `).join("")}</div>`
+          : `<div class="adm-item"><div class="brand-sub">Nenhum recado de doador ainda.</div></div>`;
+        notesBox.innerHTML = `
+          ${notesHtml}
+          <button class="btn-dark" style="width:100%;margin-top:10px" onclick="openDonorNoteModal()">+ Deixar recado</button>
+        `;
+      }
+
+      const pollBox = document.getElementById("supporterPollBox");
+      if (pollBox) {
+        const alice = GAMES.find(g => g.id === "alice-madness");
+        const re1 = GAMES.find(g => g.id === "re-hd");
+        const options = [
+          { id: "alice-madness", title: "Alice: Madness Returns", cover: alice?.cover || "" },
+          { id: "re-hd", title: "Resident Evil 1 HD", cover: re1?.cover || "" },
+          { id: "re-rev2", title: "Resident Evil Revelations 2", cover: "" }
+        ];
+        const acc = getActiveAccount();
+        const voterKey = acc?.id && acc.id !== "acc-convidado" ? acc.id : "local-user";
+        const myVote = POLL_VOTES[voterKey] || "";
+        const counts = { "alice-madness": 0, "re-hd": 0, "re-rev2": 0 };
+        Object.values(POLL_VOTES).forEach(opt => {
+          if (counts[opt] !== undefined) counts[opt]++;
+        });
+        const totalVotes = Object.values(counts).reduce((a, b) => a + b, 0);
+
+        pollBox.innerHTML = `
+          <div class="sup-poll-box">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div class="sup-poll-kicker">VOTAÇÃO ABERTA</div>
+              <span style="color:var(--muted);font-size:14px">🔒</span>
+            </div>
+            <div style="font-size:21px;font-weight:900;line-height:1.2;margin-bottom:6px">Qual o próximo jogo de acesso antecipado?</div>
+            ${options.map(opt => {
+              const v = counts[opt.id] || 0;
+              const pct = totalVotes ? Math.round((v / totalVotes) * 100) : 0;
+              const active = myVote === opt.id;
+              return `
+                <button type="button" class="sup-poll-option ${active ? "voted" : ""}" onclick="voteEarlyAccessPoll('${opt.id}')">
+                  <div class="sup-poll-top">
+                    ${opt.cover
+                      ? `<img class="sup-poll-thumb" src="${opt.cover}" alt="${opt.title}">`
+                      : `<div class="sup-poll-thumb">🎮</div>`
+                    }
+                    <div style="flex:1;min-width:0">
+                      <div style="font-weight:800;font-size:15px">${opt.title}</div>
+                      <div class="brand-sub" style="margin-top:4px">${v} ${v === 1 ? "voto" : "votos"}</div>
+                    </div>
+                    <strong style="font-size:20px;color:${active ? "var(--accent-green)" : "var(--text)"}">${pct}%</strong>
+                  </div>
+                  <div class="sup-poll-bar"><div class="sup-poll-fill" style="width:${pct}%"></div></div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
     }
 
     function getFriendPairKey(a, b) {
@@ -3584,11 +3841,15 @@
       localStorage.removeItem(ACCOUNTS_KEY);
       localStorage.removeItem(PROOFS_KEY);
       localStorage.removeItem(PAY_NUM_KEY);
+      localStorage.removeItem(DONOR_NOTES_KEY);
+      localStorage.removeItem(POLL_VOTES_KEY);
       GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
       PLANS = JSON.parse(JSON.stringify(DEFAULT_PLANS));
       MEDALS = JSON.parse(JSON.stringify(DEFAULT_MEDALS));
       ACCOUNTS = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
       PROOFS = [];
+      DONOR_NOTES = [];
+      POLL_VOTES = {};
       heroIndex = 0;
       document.getElementById("tickerText").textContent = "ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!";
       syncToJsonBin();
