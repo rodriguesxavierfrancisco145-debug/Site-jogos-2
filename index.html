@@ -48,6 +48,58 @@
       box-shadow: 0 0 80px rgba(0, 0, 0, 0.85);
     }
 
+    /* Toast bonito para pedido de amizade */
+    .friend-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      width: calc(100% - 32px);
+      max-width: 420px;
+      z-index: 120000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 0% 50%, rgba(110, 231, 168, 0.24), transparent 55%),
+        linear-gradient(135deg, rgba(26, 44, 36, 0.96), rgba(16, 22, 19, 0.97));
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 24px rgba(110, 231, 168, 0.18);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .friend-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .friend-toast-ic {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.24), rgba(110, 231, 168, 0.2));
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+    .friend-toast-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .friend-toast-sub {
+      font-size: 12px;
+      color: var(--accent-green);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
     /* Animação da capa do jogo no fundo ao clicar no carrossel */
     #carouselBgAnim {
       position: fixed;
@@ -834,6 +886,14 @@
   </style>
 </head>
 <body>
+  <div class="friend-toast" id="friendToast" role="status" aria-live="polite">
+    <div class="friend-toast-ic">🎄</div>
+    <div style="min-width:0">
+      <div class="friend-toast-title" id="friendToastTitle">O pedido de amizade já foi enviado!</div>
+      <div class="friend-toast-sub" id="friendToastSub">Aguardando a resposta do jogador.</div>
+    </div>
+  </div>
+
   <div class="welcome-backdrop" id="welcomeModal" aria-live="polite">
     <div class="welcome-card">
       <div class="welcome-badge">✦ BEM-VINDO AO MOZ PORTS</div>
@@ -1260,6 +1320,21 @@
     const JSONBIN_BIN_ID = "6ac14773ac6210605a105749";
     const JSONBIN_KEY = "$2a$10$IiEJXJC7SzKZwe0fHMpSbu.vrgTI2VdWiSU3ZJXdotVepr1FMekoC";
     const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
+    let friendToastTimer = null;
+    function showFriendToast(title, sub = "") {
+      const toast = document.getElementById("friendToast");
+      const titleEl = document.getElementById("friendToastTitle");
+      const subEl = document.getElementById("friendToastSub");
+      if (!toast || !titleEl || !subEl) return;
+      titleEl.textContent = title;
+      subEl.textContent = sub;
+      toast.classList.add("show");
+      clearTimeout(friendToastTimer);
+      friendToastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3200);
+    }
 
     function readJson(key, fallback) {
       try {
@@ -1822,12 +1897,17 @@
     function sendFriendRequest(targetId) {
       const me = getActiveAccount();
       if (!me || me.id === targetId) return;
+      const targetAcc = ACCOUNTS.find(a => a.id === targetId);
+      const targetName = targetAcc?.name || "esse jogador";
       if (areFriends(me.id, targetId)) return alert("Vocês já são amigos!");
       const existing = FRIEND_REQUESTS.find(r =>
         r.status === "pending" &&
         ((r.fromId === me.id && r.toId === targetId) || (r.fromId === targetId && r.toId === me.id))
       );
-      if (existing) return alert("Pedido de amizade já pendente.");
+      if (existing) {
+        showFriendToast("O pedido de amizade já foi enviado!", `Aguardando ${targetName} responder.`);
+        return;
+      }
 
       FRIEND_REQUESTS.unshift({
         id: "freq-" + Date.now(),
@@ -1839,7 +1919,7 @@
       syncToJsonBin();
       renderFriendsTab();
       openAccountFriendModal(targetId);
-      alert("Pedido de amizade enviado!");
+      showFriendToast("✨ Pedido de amizade enviado!", `Seu convite já foi enviado para ${targetName}.`);
     }
 
     function acceptFriendRequest(reqId) {
