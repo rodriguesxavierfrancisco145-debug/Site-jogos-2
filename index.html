@@ -1076,7 +1076,7 @@
       Apoiadores
     </button>
     <button class="nav-btn" data-nav="amigos">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1M15 20v-1a3.5 3.5 0 0 1 3.5-3.5H20"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a4 4 0 0 1 4-4h4a4 0 0 1 4 4v1M15 20v-1a3.5 3.5 0 0 1 3.5-3.5H20"/></svg>
       Amigos
     </button>
     <button class="nav-btn" data-nav="perfil">
@@ -1296,6 +1296,7 @@
         permissions: {
           canDownload: true,
           canReview: true,
+          canChat: true,
           betaAccess: false,
           suspended: false
         }
@@ -1376,7 +1377,14 @@
             device: acc.device || "",
             xp: Number(acc.xp || 0),
             downloadsCount: Number(acc.downloadsCount || 0),
-            bugsCount: Number(acc.bugsCount || 0)
+            bugsCount: Number(acc.bugsCount || 0),
+            permissions: {
+              canDownload: acc.permissions?.canDownload !== false,
+              canReview: acc.permissions?.canReview !== false,
+              canChat: acc.permissions?.canChat !== false,
+              betaAccess: Boolean(acc.permissions?.betaAccess),
+              suspended: Boolean(acc.permissions?.suspended)
+            }
           }))
         : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
     }
@@ -1476,6 +1484,13 @@
       return acc.permissions?.canReview !== false;
     }
 
+    function canUserChat() {
+      const acc = getActiveAccount();
+      if (!acc) return true;
+      if (acc.permissions?.suspended) return false;
+      return acc.permissions?.canChat !== false;
+    }
+
     function guardDownload(gameTitle, sizeLabel) {
       const acc = getActiveAccount();
       if (acc?.permissions?.suspended) {
@@ -1563,7 +1578,14 @@
             device: acc.device || "",
             xp: Number(acc.xp || 0),
             downloadsCount: Number(acc.downloadsCount || 0),
-            bugsCount: Number(acc.bugsCount || 0)
+            bugsCount: Number(acc.bugsCount || 0),
+            permissions: {
+              canDownload: acc.permissions?.canDownload !== false,
+              canReview: acc.permissions?.canReview !== false,
+              canChat: acc.permissions?.canChat !== false,
+              betaAccess: Boolean(acc.permissions?.betaAccess),
+              suspended: Boolean(acc.permissions?.suspended)
+            }
           }));
           saveAccounts();
         }
@@ -1999,6 +2021,7 @@
       const pairKey = getFriendPairKey(me.id, friend.id);
       const msgs = Array.isArray(FRIEND_CHATS[pairKey]) ? FRIEND_CHATS[pairKey] : [];
       const initials = (friend.name || "AM").trim().slice(0, 2).toUpperCase();
+      const chatAllowed = canUserChat();
 
       document.getElementById("modalContent").innerHTML = `
         <div class="xmas-chat-wrap">
@@ -2007,7 +2030,7 @@
             <div class="friend-avatar" style="width:38px;height:38px;font-size:13px">${initials}</div>
             <div style="min-width:0">
               <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🎄 ${friend.name}</div>
-              <div class="brand-sub">Chat de Natal · Amigos</div>
+              <div class="brand-sub">${chatAllowed ? "Chat de Natal · Amigos" : "Chat bloqueado pelo ADM"}</div>
             </div>
           </div>
           <div class="xmas-chat-msgs" id="xmasChatMsgs">
@@ -2022,8 +2045,8 @@
             }).join("") : `<div class="brand-sub" style="text-align:center;margin:auto">✨ Comece a conversa de Natal com ${friend.name}!</div>`}
           </div>
           <form class="xmas-chat-bar" onsubmit="event.preventDefault();sendChristmasMessage('${friend.id}')">
-            <input class="xmas-chat-input" id="xmasChatInput" placeholder="Escreva uma mensagem de Natal..." autocomplete="off">
-            <button type="submit" class="btn-gold" style="padding:10px 16px;font-size:13px">Enviar</button>
+            <input class="xmas-chat-input" id="xmasChatInput" placeholder="${chatAllowed ? "Escreva uma mensagem de Natal..." : "Chat bloqueado para sua conta"}" ${chatAllowed ? "" : "disabled"} autocomplete="off">
+            <button type="submit" class="btn-gold" style="padding:10px 16px;font-size:13px" ${chatAllowed ? "" : "disabled"}>Enviar</button>
           </form>
         </div>
       `;
@@ -2032,6 +2055,9 @@
     }
 
     function sendChristmasMessage(friendId) {
+      if (!canUserChat()) {
+        return alert("O uso do chat foi bloqueado para esta conta pelo painel de ADM.");
+      }
       const input = document.getElementById("xmasChatInput");
       const text = (input ? input.value : "").trim();
       if (!text) return;
@@ -2407,7 +2433,7 @@
           xp: 0,
           downloadsCount: 0,
           bugsCount: 0,
-          permissions: { canDownload: true, canReview: true, betaAccess: false, suspended: false }
+          permissions: { canDownload: true, canReview: true, canChat: true, betaAccess: false, suspended: false }
         };
         ACCOUNTS.push(newAcc);
         activeAccountId = newAcc.id;
@@ -2455,7 +2481,7 @@
         xp: 0,
         downloadsCount: 0,
         bugsCount: 0,
-        permissions: { canDownload: true, canReview: true, betaAccess: false, suspended: false }
+        permissions: { canDownload: true, canReview: true, canChat: true, betaAccess: false, suspended: false }
       };
       ACCOUNTS.push(newAcc);
       activeAccountId = newAcc.id;
@@ -2556,7 +2582,7 @@
           xp: 0,
           downloadsCount: 0,
           bugsCount: 0,
-          permissions: { canDownload: true, canReview: true, betaAccess: false, suspended: false }
+          permissions: { canDownload: true, canReview: true, canChat: true, betaAccess: false, suspended: false }
         };
         ACCOUNTS.push(acc);
       }
@@ -2711,6 +2737,7 @@
           permissions: {
             canDownload: true,
             canReview: true,
+            canChat: true,
             betaAccess: false,
             suspended: false
           }
@@ -3104,8 +3131,27 @@
     function admToggleAccountPerm(accId, permKey) {
       const acc = ACCOUNTS.find(a => a.id === accId);
       if (!acc) return;
-      acc.permissions = acc.permissions || { canDownload: true, canReview: true, betaAccess: false, suspended: false };
+      acc.permissions = acc.permissions || { canDownload: true, canReview: true, canChat: true, betaAccess: false, suspended: false };
       acc.permissions[permKey] = !acc.permissions[permKey];
+      syncToJsonBin();
+      refreshAllViews();
+      renderAdminTabBody();
+    }
+
+    function admGivePlanToAccount(accId) {
+      const acc = ACCOUNTS.find(a => a.id === accId);
+      if (!acc) return;
+      const sel = document.getElementById(`adm_plan_sel_${accId}`);
+      const plan = PLANS.find(p => p.id === (sel ? sel.value : "")) || PLANS[0];
+      if (!plan) return;
+      const days = Number(plan.durationDays || (plan.period === "semana" ? 7 : 30));
+      acc.status = "active";
+      acc.planId = plan.id;
+      acc.planName = plan.name;
+      acc.amount = plan.price;
+      acc.expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
+      acc.permissions = acc.permissions || {};
+      acc.permissions.suspended = false;
       syncToJsonBin();
       refreshAllViews();
       renderAdminTabBody();
@@ -3241,7 +3287,7 @@
           : `<p class="brand-sub">Nenhum comprovativo enviado ainda.</p>`;
 
         const accsHtml = ACCOUNTS.map(acc => {
-          const p = acc.permissions || { canDownload: true, canReview: true, betaAccess: false, suspended: false };
+          const p = acc.permissions || { canDownload: true, canReview: true, canChat: true, betaAccess: false, suspended: false };
           const active = isPlanActive(acc);
           const exp = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString("pt-BR") : "Sem prazo";
           const medals = Array.isArray(acc.medals) ? acc.medals : [];
@@ -3254,6 +3300,12 @@
                 </div>
                 <span class="badge-count">${p.suspended ? "Suspensa" : active ? "Ativo" : "Livre"}</span>
               </div>
+              <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+                <select class="adm-field" id="adm_plan_sel_${acc.id}" style="margin-bottom:0;flex:1">
+                  ${PLANS.map(pl => `<option value="${pl.id}" ${acc.planId === pl.id ? "selected" : ""}>${pl.name} · ${pl.price} (${pl.durationDays || 30}d)</option>`).join("")}
+                </select>
+                <button class="btn-gold" style="padding:10px 12px;font-size:12px;flex-shrink:0" onclick="admGivePlanToAccount('${acc.id}')">Dar plano</button>
+              </div>
               <div class="perm-grid">
                 <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canDownload')">
                   <span>Pode baixar</span>
@@ -3263,12 +3315,16 @@
                   <span>Pode avaliar</span>
                   <strong style="color:${p.canReview ? "var(--accent-green)" : "var(--danger)"}">${p.canReview ? "SIM" : "NÃO"}</strong>
                 </button>
+                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canChat')">
+                  <span>Pode usar o chat</span>
+                  <strong style="color:${p.canChat !== false ? "var(--accent-green)" : "var(--danger)"}">${p.canChat !== false ? "SIM" : "NÃO"}</strong>
+                </button>
                 <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','betaAccess')">
                   <span>Acesso betas</span>
                   <strong style="color:${p.betaAccess ? "var(--accent-gold)" : "var(--muted)"}">${p.betaAccess ? "SIM" : "NÃO"}</strong>
                 </button>
-                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','suspended')">
-                  <span>Suspender</span>
+                <button type="button" class="perm-toggle" style="grid-column:1/-1" onclick="admToggleAccountPerm('${acc.id}','suspended')">
+                  <span>Suspender conta</span>
                   <strong style="color:${p.suspended ? "var(--danger)" : "var(--muted)"}">${p.suspended ? "SIM" : "NÃO"}</strong>
                 </button>
               </div>
@@ -3293,7 +3349,7 @@
         box.innerHTML = `
           <div class="section-head"><div class="section-title">Comprovativos</div></div>
           ${proofsHtml}
-          <div class="section-head" style="margin-top:16px"><div class="section-title">Contas, medalhas e permissões</div></div>
+          <div class="section-head" style="margin-top:16px"><div class="section-title">Contas, planos, medalhas e permissões</div></div>
           ${accsHtml}
         `;
       } else if (activeAdminTab === "add") {
