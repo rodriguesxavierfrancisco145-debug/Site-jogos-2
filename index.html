@@ -1446,6 +1446,7 @@
     const POLL_GAMES_KEY = "moz_ports_poll_games_v1";
     const ADMIN_PASS = "Rodri2012";
     const ADMIN_AUTH_KEY = "moz_ports_admin_auth_v1";
+    const POLL_GOAL = 100;
 
     const JSONBIN_BIN_ID = "6ac14773ac6210605a105749";
     const JSONBIN_KEY = "$2a$10$IiEJXJC7SzKZwe0fHMpSbu.vrgTI2VdWiSU3ZJXdotVepr1FMekoC";
@@ -2054,6 +2055,10 @@
       return normalized;
     }
 
+    function getPollGoalPercent(votes) {
+      return Math.min(100, Math.round((Number(votes || 0) / POLL_GOAL) * 100));
+    }
+
     function voteEarlyAccessPoll(optionId) {
       const voterKey = getPollVoterKey();
       const voterName = getPollVoterName();
@@ -2183,7 +2188,6 @@
         Object.values(normalizedVotes).forEach(entry => {
           if (counts[entry.optionId] !== undefined) counts[entry.optionId]++;
         });
-        const totalVotes = Object.values(counts).reduce((a, b) => a + b, 0);
 
         pollBox.innerHTML = `
           <div class="sup-poll-box">
@@ -2194,7 +2198,7 @@
             <div style="font-size:21px;font-weight:900;line-height:1.2;margin-bottom:6px">Qual o próximo jogo de acesso antecipado?</div>
             ${options.map(opt => {
               const v = counts[opt.id] || 0;
-              const pct = totalVotes ? Math.round((v / totalVotes) * 100) : 0;
+              const pct = getPollGoalPercent(v);
               const active = myVote === opt.id;
               return `
                 <button type="button" class="sup-poll-option ${active ? "voted" : ""}" onclick="voteEarlyAccessPoll('${opt.id}')">
@@ -2205,9 +2209,9 @@
                     }
                     <div style="flex:1;min-width:0">
                       <div style="font-weight:800;font-size:15px">${opt.title}</div>
-                      <div class="brand-sub" style="margin-top:4px">${v} ${v === 1 ? "voto" : "votos"}</div>
+                      <div class="brand-sub" style="margin-top:4px">${v}/${POLL_GOAL} votos</div>
                     </div>
-                    <strong style="font-size:20px;color:${active ? "var(--accent-green)" : "var(--text)"}">${pct}%</strong>
+                    <strong style="font-size:16px;color:${active ? "var(--accent-green)" : "var(--text)"};white-space:nowrap">${v}/${POLL_GOAL}%</strong>
                   </div>
                   <div class="sup-poll-bar"><div class="sup-poll-fill" style="width:${pct}%"></div></div>
                 </button>
@@ -3618,13 +3622,13 @@
 
           <div class="sup-poll-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <div class="sup-poll-kicker" style="margin-bottom:0">SONDAGEM EM TEMPO REAL · ${totalVotes} ${totalVotes === 1 ? "VOTO" : "VOTOS"}</div>
+              <div class="sup-poll-kicker" style="margin-bottom:0">SONDAGEM EM TEMPO REAL · META ${POLL_GOAL} VOTOS (${totalVotes} TOTAL)</div>
               <button type="button" class="btn-dark" style="padding:5px 10px;font-size:11px;color:var(--danger)" onclick="admClearPollVotes()">Zerar votos</button>
             </div>
             ${POLL_GAMES.map(opt => {
               const voters = votersByOpt[opt.id] || [];
               const count = voters.length;
-              const pct = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
+              const pct = getPollGoalPercent(count);
               return `
                 <div class="sup-poll-option" style="cursor:default">
                   <div class="sup-poll-top">
@@ -3634,9 +3638,9 @@
                     }
                     <div style="flex:1;min-width:0">
                       <div style="font-weight:800;font-size:15px">${opt.title}</div>
-                      <div class="brand-sub" style="margin-top:4px">${count} ${count === 1 ? "pessoa votou" : "pessoas votaram"}</div>
+                      <div class="brand-sub" style="margin-top:4px">${count}/${POLL_GOAL} votos</div>
                     </div>
-                    <strong style="font-size:20px;color:var(--accent-green)">${pct}%</strong>
+                    <strong style="font-size:16px;color:var(--accent-green);white-space:nowrap">${count}/${POLL_GOAL}%</strong>
                   </div>
                   <div class="sup-poll-bar"><div class="sup-poll-fill" style="width:${pct}%"></div></div>
                   <div class="brand-sub" style="margin-top:8px">
