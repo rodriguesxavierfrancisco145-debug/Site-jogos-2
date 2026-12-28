@@ -74,7 +74,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .brand-avatar {
       width: 40px; height: 40px; border-radius: 12px;
       background: #1b1418; border: 1px solid rgba(255,255,255,0.12);
@@ -541,23 +541,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .gp-shortener-note {
-      text-align: center;
-      color: #c3cbc6;
-      font-size: 13px;
-      line-height: 1.45;
-      margin-top: 14px;
-    }
-    .gp-code-link {
-      display: block;
-      margin: 12px auto 0;
-      background: none;
-      border: none;
-      color: #6ee7a8;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
     .gp-seal-box {
       margin-top: 14px;
       padding: 14px 16px;
@@ -571,28 +554,12 @@
       line-height: 1.4;
       color: #e6dfd5;
     }
-    .gp-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 16px;
-      background: rgba(14, 16, 15, 0.92);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
     .gp-back {
       width: 42px; height: 42px; border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.12);
       background: rgba(255,255,255,0.05);
       color: var(--text); font-size: 20px;
       display: grid; place-items: center; cursor: pointer;
-    }
-    .gp-title {
-      font-size: 16px; font-weight: 800; letter-spacing: 0.5px;
-      text-transform: uppercase;
     }
     .gp-body { padding: 16px; }
     .gp-sec-title {
@@ -754,6 +721,16 @@
       border: 1px solid rgba(245, 185, 66, 0.35);
       color: var(--accent-gold);
     }
+    .adm-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .adm-field {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 13px; margin-bottom: 9px;
+    }
+    .adm-item {
+      padding: 12px; border-radius: 14px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-top: 8px;
+    }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
@@ -781,7 +758,7 @@
     <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
     <header class="topbar">
-      <div class="brand">
+      <div class="brand" id="openAdminBrand" title="Painel de ADM">
         <div class="brand-avatar">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 7v6c0 5 3.4 8.7 8 9 4.6-.3 8-4 8-9V7l-8-5z"/></svg>
         </div>
@@ -938,7 +915,7 @@
     </button>
   </nav>
 
-  <!-- MODAL BUSCA / DETALHE -->
+  <!-- MODAL BUSCA / DETALHE / ADM -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <div id="modalHeaderBar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -950,7 +927,7 @@
   </div>
 
   <script>
-    const GAMES = [
+    const DEFAULT_GAMES = [
       {
         id: "naruto-storm",
         title: "Naruto: Ultimate Ninja Storm",
@@ -1054,7 +1031,6 @@
           "Na primeira vez o jogo prepara os shaders antes de abrir, com uma barra na tela. Pode levar até 10 minutos: deixe o jogo aberto.",
           "O modo Online é novo. Se algo falhar, mande o log pelo launcher.",
           "BETA: mande o log pelo launcher (SISTEMA > ENVIAR LOG) quando algo der errado. É assim que o jogo melhora.",
-          "O download do jogo é liberado dentro do app depois do link do encurtador. Apoiador com selo VIP baixa direto, sem encurtador.",
           "Se a internet cair, o download continua de onde parou."
         ],
         ratingBars: [82, 12, 8, 5, 6],
@@ -1134,6 +1110,31 @@
       }
     ];
 
+    const STORAGE_KEY = "moz_ports_games_v1";
+    const TICKER_KEY = "moz_ports_ticker_v1";
+
+    function loadGames() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_GAMES));
+    }
+
+    function saveGames() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(GAMES)); } catch (e) {}
+    }
+
+    let GAMES = loadGames();
+
+    const savedTicker = localStorage.getItem(TICKER_KEY);
+    if (savedTicker) {
+      document.getElementById("tickerText").textContent = savedTicker;
+    }
+
     const DONORS = [
       { name: "NEXY Lovely", amount: "R$ 120", tag: "NL", rank: 1 },
       { name: "Matheus D sa...", amount: "R$ 100", tag: "MD", rank: 2 },
@@ -1149,6 +1150,7 @@
     let dragDeltaX = 0;
     let isDragging = false;
     let didSwipe = false;
+    let activeAdminTab = "add";
 
     function animateAndOpenGame(el, id) {
       if (el) {
@@ -1230,19 +1232,19 @@
     });
 
     function renderHomeSections(animateCategory = false) {
-      const dbfz = GAMES.find(x => x.id === "dbfz");
+      const dbfz = GAMES.find(x => x.id === "dbfz") || GAMES[0];
       document.getElementById("continueCard").innerHTML = `
         <img src="${dbfz.cover}" alt="${dbfz.title}">
         <div class="continue-overlay">
           <div>
-            <div style="font-size:20px;font-weight:900">DRAGON BALL Fig...</div>
+            <div style="font-size:20px;font-weight:900">${dbfz.title.slice(0, 16)}...</div>
             <div style="color:#d4d8d5;font-size:13px">Pronto para jogar</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center">
             <button class="icon-btn" onclick="event.stopPropagation();alert('Launcher aberto')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
             </button>
-            <button class="play-circle" onclick="event.stopPropagation();openGameModal('dbfz')">
+            <button class="play-circle" onclick="event.stopPropagation();openGameModal('${dbfz.id}')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </button>
           </div>
@@ -1302,7 +1304,7 @@
     }
 
     function renderLibrary() {
-      const dbfz = GAMES.find(x => x.id === "dbfz");
+      const dbfz = GAMES.find(x => x.id === "dbfz") || GAMES[0];
       document.getElementById("libHero").innerHTML = `
         <div class="lib-banner">
           <img src="${dbfz.cover}" alt="${dbfz.title}">
@@ -1312,7 +1314,7 @@
           <h2 style="font-size:24px;font-weight:900;margin:4px 0">${dbfz.title}</h2>
           <div style="color:var(--muted);font-size:13px">${dbfz.note}</div>
           <div class="btn-row">
-            <button class="btn-gold" onclick="openGameModal('dbfz')">JOGAR</button>
+            <button class="btn-gold" onclick="openGameModal('${dbfz.id}')">JOGAR</button>
             <button class="btn-dark" onclick="alert('Configurações do Launcher')">Launcher</button>
           </div>
         </div>
@@ -1445,17 +1447,11 @@
                 <div class="gp-hero-stars">★★★★☆ ${g.rating}</div>
               </div>
             </div>
-            <button class="gp-hero-cta" onclick="alert('Liberando e instalando ${g.title} (${g.size})...')">
-              ${g.status === "soon" ? "EM BREVE" : `⬇ LIBERAR E INSTALAR · ${g.size}`}
+            <button class="gp-hero-cta" onclick="alert('Baixando ${g.title} (${g.size})...')">
+              ${g.status === "soon" ? "EM BREVE" : `⬇ BAIXAR · ${g.size}`}
             </button>
             <button class="gp-choose-btn" onclick="toggleGpAccordion('gpVersionsPanel');document.getElementById('gpVersionsPanel').scrollIntoView({behavior:'smooth'})">
               ↺ Escolher a versão · ${(g.versions || []).length} versões
-            </button>
-            <div class="gp-shortener-note">
-              Para liberar esta versão você passa por um link no navegador. No fim dele, toque em "Voltar ao Moz ports": o download começa sozinho aqui no app.
-            </div>
-            <button class="gp-code-link" onclick="const code = prompt('Digite o código de liberação:'); if(code) alert('Código verificado!');">
-              Já tenho o código
             </button>
             <div class="gp-seal-box">
               <span style="color:var(--accent-gold);font-size:20px">🪪</span>
@@ -1540,7 +1536,7 @@
                 `).join("")}
               </div>
             </div>
-            <button class="gp-rate-btn" onclick="alert('Enviar avaliação para ${g.title}')">✎ AVALIAR</button>
+            <button class="gp-rate-btn" onclick="openReviewModal('${g.id}')">✎ AVALIAR</button>
           </div>
 
           <div style="margin-top:12px">
@@ -1591,6 +1587,247 @@
           </button>
         </div>
       `;
+    }
+
+    function openReviewModal(gameId) {
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Avaliar jogo";
+      document.getElementById("modalContent").innerHTML = `
+        <input class="adm-field" id="revName" placeholder="Seu nome">
+        <select class="adm-field" id="revStars">
+          <option value="5">★★★★★ (5 estrelas)</option>
+          <option value="4">★★★★☆ (4 estrelas)</option>
+          <option value="3">★★★☆☆ (3 estrelas)</option>
+          <option value="2">★★☆☆☆ (2 estrelas)</option>
+          <option value="1">★☆☆☆☆ (1 estrela)</option>
+        </select>
+        <input class="adm-field" id="revDevice" placeholder="Aparelho (ex: Galaxy A16 · 4GB)">
+        <textarea class="adm-field" id="revText" rows="3" placeholder="Escreva sua avaliação..."></textarea>
+        <button class="btn-gold" style="width:100%" onclick="submitReview('${gameId}')">Enviar avaliação</button>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function submitReview(gameId) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g) return;
+      const name = (document.getElementById("revName").value || "Jogador").trim();
+      const stars = Number(document.getElementById("revStars").value || 5);
+      const device = (document.getElementById("revDevice").value || "Android").trim();
+      const text = (document.getElementById("revText").value || "").trim();
+      if (!text) return alert("Digite sua avaliação.");
+      g.reviews = g.reviews || [];
+      g.reviews.unshift({
+        avatar: name.slice(0, 2).toUpperCase(),
+        name,
+        stars,
+        meta: "agora",
+        device,
+        text,
+        ver: g.versionTag || "v1.0",
+        reply: ""
+      });
+      g.ratingCount = `${Number(String(g.ratingCount || "0").replace(/\D/g, "")) + 1} avaliações`;
+      saveGames();
+      openGameModal(gameId);
+    }
+
+    function openAdminPanel(tab = activeAdminTab) {
+      activeAdminTab = tab;
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Painel de ADM · Moz ports";
+      document.getElementById("modalContent").innerHTML = `
+        <div class="adm-tabs">
+          <button class="chip ${tab === "add" ? "active" : ""}" onclick="openAdminPanel('add')">+ Novo jogo</button>
+          <button class="chip ${tab === "reviews" ? "active" : ""}" onclick="openAdminPanel('reviews')">Avaliações</button>
+          <button class="chip ${tab === "games" ? "active" : ""}" onclick="openAdminPanel('games')">Jogos (${GAMES.length})</button>
+          <button class="chip ${tab === "extra" ? "active" : ""}" onclick="openAdminPanel('extra')">Mais</button>
+        </div>
+        <div id="adminTabBody"></div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+      renderAdminTabBody();
+    }
+
+    function renderAdminTabBody() {
+      const box = document.getElementById("adminTabBody");
+      if (!box) return;
+
+      if (activeAdminTab === "add") {
+        box.innerHTML = `
+          <input class="adm-field" id="admTitle" placeholder="Nome do jogo">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <select class="adm-field" id="admGenre">
+              <option>Luta</option><option>Ação</option><option>Tiro</option><option>Corrida</option>
+            </select>
+            <select class="adm-field" id="admStatus">
+              <option value="ready">Pronto</option><option value="beta">Beta</option><option value="soon">Em breve</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input class="adm-field" id="admSize" placeholder="Tamanho (ex: 1.8 GB)">
+            <input class="adm-field" id="admVersion" placeholder="Versão (ex: v1.0-beta)">
+          </div>
+          <input class="adm-field" id="admCover" placeholder="URL da capa (imagem)">
+          <input class="adm-field" id="admNote" placeholder="Subtítulo curto">
+          <textarea class="adm-field" id="admAbout" rows="2" placeholder="Descrição do jogo..."></textarea>
+          <button class="btn-gold" style="width:100%" onclick="admAddGame()">Adicionar jogo</button>
+        `;
+      } else if (activeAdminTab === "reviews") {
+        const rows = [];
+        GAMES.forEach(g => {
+          (g.reviews || []).forEach((r, idx) => {
+            rows.push(`
+              <div class="adm-item">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <strong>${r.name}</strong>
+                  <span class="badge-count">${g.title}</span>
+                </div>
+                <div style="color:var(--accent-gold);font-size:12px;margin:3px 0">${"★".repeat(r.stars)} · ${r.device}</div>
+                <div style="font-size:13px;margin-bottom:8px">${r.text}</div>
+                <input class="adm-field" id="reply_${g.id}_${idx}" value="${(r.reply || "").replace(/"/g, "&quot;")}" placeholder="Responder avaliação...">
+                <div style="display:flex;gap:8px">
+                  <button class="btn-gold" style="padding:8px 12px;font-size:12px" onclick="admReplyReview('${g.id}', ${idx})">Salvar resposta</button>
+                  <button class="btn-dark" style="padding:8px 12px;font-size:12px" onclick="admDeleteReview('${g.id}', ${idx})">Excluir</button>
+                </div>
+              </div>
+            `);
+          });
+        });
+        box.innerHTML = rows.join("") || `<p class="brand-sub">Nenhuma avaliação ainda.</p>`;
+      } else if (activeAdminTab === "games") {
+        box.innerHTML = GAMES.map(g => `
+          <div class="adm-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="min-width:0">
+              <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.title}</strong>
+              <span class="brand-sub">${g.genre} · ${g.size} · ${g.status}</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admToggleStatus('${g.id}')">Status</button>
+              <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteGame('${g.id}')">Remover</button>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        const currentTicker = document.getElementById("tickerText").textContent;
+        box.innerHTML = `
+          <div class="brand-sub" style="margin-bottom:6px">Aviso do topo (ticker)</div>
+          <input class="adm-field" id="admTicker" value="${currentTicker.replace(/"/g, "&quot;")}">
+          <button class="btn-gold" style="width:100%;margin-bottom:10px" onclick="admSaveTicker()">Salvar aviso</button>
+          <div style="display:flex;gap:8px">
+            <button class="btn-dark" style="flex:1" onclick="admExportJson()">Exportar JSON</button>
+            <button class="btn-dark" style="flex:1;color:var(--danger)" onclick="admResetData()">Resetar tudo</button>
+          </div>
+        `;
+      }
+    }
+
+    function admAddGame() {
+      const title = document.getElementById("admTitle").value.trim();
+      if (!title) return alert("Digite o nome do jogo.");
+      const genre = document.getElementById("admGenre").value;
+      const status = document.getElementById("admStatus").value;
+      const size = (document.getElementById("admSize").value || "1.2 GB").trim();
+      const versionTag = (document.getElementById("admVersion").value || "v1.0").trim();
+      const cover = (document.getElementById("admCover").value || "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80").trim();
+      const note = (document.getElementById("admNote").value || "Novo port").trim();
+      const about = (document.getElementById("admAbout").value || "Port adicionado pelo painel de ADM.").trim();
+      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
+
+      GAMES.unshift({
+        id,
+        title,
+        genre,
+        rating: "5,0",
+        ratingCount: "1 avaliação",
+        status,
+        badge: status === "soon" ? "EM BREVE" : status === "beta" ? `BETA · ${versionTag}` : "NOVO",
+        size,
+        note,
+        about,
+        versionTag,
+        versionDate: new Date().toLocaleDateString("pt-BR"),
+        versions: [{ ver: versionTag, size, note: "Adicionado pelo ADM" }],
+        reviews: [],
+        cover
+      });
+      saveGames();
+      refreshAllViews();
+      alert("Jogo adicionado!");
+      openAdminPanel("games");
+    }
+
+    function admReplyReview(gameId, idx) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g || !g.reviews?.[idx]) return;
+      const input = document.getElementById(`reply_${gameId}_${idx}`);
+      g.reviews[idx].reply = (input ? input.value : "").trim();
+      saveGames();
+      alert("Resposta salva!");
+    }
+
+    function admDeleteReview(gameId, idx) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g || !g.reviews?.[idx]) return;
+      g.reviews.splice(idx, 1);
+      saveGames();
+      renderAdminTabBody();
+    }
+
+    function admToggleStatus(gameId) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g) return;
+      const order = ["ready", "beta", "soon"];
+      g.status = order[(order.indexOf(g.status) + 1) % order.length];
+      g.badge = g.status === "soon" ? "EM BREVE" : g.status === "beta" ? "BETA" : "PRONTO";
+      saveGames();
+      refreshAllViews();
+      renderAdminTabBody();
+    }
+
+    function admDeleteGame(gameId) {
+      if (GAMES.length <= 1) return alert("Mantenha ao menos 1 jogo.");
+      GAMES = GAMES.filter(x => x.id !== gameId);
+      heroIndex = 0;
+      saveGames();
+      refreshAllViews();
+      renderAdminTabBody();
+    }
+
+    function admSaveTicker() {
+      const val = document.getElementById("admTicker").value.trim();
+      if (!val) return;
+      document.getElementById("tickerText").textContent = val;
+      try { localStorage.setItem(TICKER_KEY, val); } catch (e) {}
+      alert("Aviso atualizado!");
+    }
+
+    function admExportJson() {
+      const blob = new Blob([JSON.stringify(GAMES, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "moz-ports-games.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function admResetData() {
+      if (!confirm("Resetar jogos e respostas para o padrão?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(TICKER_KEY);
+      GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
+      heroIndex = 0;
+      document.getElementById("tickerText").textContent = "ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!";
+      refreshAllViews();
+      openAdminPanel("games");
+    }
+
+    function refreshAllViews() {
+      renderHero();
+      renderHomeSections();
+      renderLibrary();
+      renderDonors();
     }
 
     function openSearchModal() {
@@ -1683,6 +1920,7 @@
       });
     });
 
+    document.getElementById("openAdminBrand").onclick = () => openAdminPanel();
     document.getElementById("openSearch").onclick = openSearchModal;
     document.getElementById("inlineSearchBtn").onclick = openSearchModal;
     document.getElementById("openDevice").onclick = () => alert("Modo TV / Dispositivo conectado");
@@ -1692,10 +1930,7 @@
       if (e.target.id === "modalBackdrop") closeGameModal();
     };
 
-    renderHero();
-    renderHomeSections();
-    renderLibrary();
-    renderDonors();
+    refreshAllViews();
   </script>
 </body>
 </html>
