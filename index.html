@@ -176,24 +176,16 @@
     }
     .hero-card:active { transform: scale(0.95); }
     .hero-card.side { width: 78px; height: 175px; opacity: 0.5; flex-shrink: 0; filter: saturate(0.8); }
-    .hero-card.side.slide-in-left {
-      animation: heroSideInLeft 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    .hero-card.side.slide-in-right {
-      animation: heroSideInRight 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
+    .hero-card.side.slide-in-left { animation: heroSideInLeft 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .hero-card.side.slide-in-right { animation: heroSideInRight 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
     .hero-card.main {
       width: 218px; height: 274px; flex-shrink: 0;
       box-shadow: 0 22px 48px rgba(0,0,0,0.75), 0 0 0 1px rgba(245, 185, 66, 0.22), 0 0 36px rgba(245, 185, 66, 0.12);
       border-color: rgba(245, 185, 66, 0.42);
       animation: heroPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    .hero-card.main.slide-in-right {
-      animation: heroSlideFromRight 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    .hero-card.main.slide-in-left {
-      animation: heroSlideFromLeft 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
+    .hero-card.main.slide-in-right { animation: heroSlideFromRight 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .hero-card.main.slide-in-left { animation: heroSlideFromLeft 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
     .hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .hero-tag {
       position: absolute; bottom: 0; left: 0; right: 0;
@@ -201,10 +193,7 @@
       background: linear-gradient(transparent, rgba(0,0,0,0.92));
     }
 
-    @keyframes heroPop {
-      from { transform: scale(0.92); opacity: 0.7; }
-      to { transform: scale(1); opacity: 1; }
-    }
+    @keyframes heroPop { from { transform: scale(0.92); opacity: 0.7; } to { transform: scale(1); opacity: 1; } }
     @keyframes heroSlideFromRight {
       0% { opacity: 0; transform: translateX(46px) scale(0.88); filter: blur(3px); }
       70% { opacity: 1; filter: blur(0); }
@@ -215,22 +204,11 @@
       70% { opacity: 1; filter: blur(0); }
       100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
     }
-    @keyframes heroSideInRight {
-      0% { opacity: 0; transform: translateX(22px) scale(0.9); }
-      100% { opacity: 0.5; transform: translateX(0) scale(1); }
-    }
-    @keyframes heroSideInLeft {
-      0% { opacity: 0; transform: translateX(-22px) scale(0.9); }
-      100% { opacity: 0.5; transform: translateX(0) scale(1); }
-    }
+    @keyframes heroSideInRight { 0% { opacity: 0; transform: translateX(22px) scale(0.9); } 100% { opacity: 0.5; transform: translateX(0) scale(1); } }
+    @keyframes heroSideInLeft { 0% { opacity: 0; transform: translateX(-22px) scale(0.9); } 100% { opacity: 0.5; transform: translateX(0) scale(1); } }
 
-    .hero-info-anim {
-      animation: heroTextReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    @keyframes heroTextReveal {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .hero-info-anim { animation: heroTextReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes heroTextReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
     .status-pill {
       display: inline-flex; align-items: center; gap: 7px;
@@ -276,10 +254,7 @@
     }
 
     /* Horizontal & Grid Cards */
-    .h-scroll {
-      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px;
-      scrollbar-width: none;
-    }
+    .h-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
     .h-scroll::-webkit-scrollbar { display: none; }
 
     .game-tile {
@@ -289,19 +264,9 @@
       box-shadow: 0 10px 24px rgba(0,0,0,0.32);
       transition: transform 0.2s cubic-bezier(.22,.61,.36,1), border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .game-tile.category-enter {
-      opacity: 0;
-      animation: categoryGameIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    .game-tile:hover {
-      transform: translateY(-3px);
-      border-color: rgba(245, 185, 66, 0.38);
-      box-shadow: 0 16px 30px rgba(0,0,0,0.48);
-    }
-    .game-tile:active, .game-tile.is-pressed {
-      transform: scale(0.94);
-      box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.5);
-    }
+    .game-tile.category-enter { opacity: 0; animation: categoryGameIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .game-tile:hover { transform: translateY(-3px); border-color: rgba(245, 185, 66, 0.38); box-shadow: 0 16px 30px rgba(0,0,0,0.48); }
+    .game-tile:active, .game-tile.is-pressed { transform: scale(0.94); box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.5); }
     .game-tile .thumb { position: relative; height: 190px; overflow: hidden; }
     .game-tile .thumb::after {
       content: ""; position: absolute; inset: auto 0 0 0; height: 42%;
@@ -322,20 +287,9 @@
     .game-tile .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     @keyframes categoryGameIn {
-      0% {
-        opacity: 0;
-        transform: translateY(18px) scale(0.94);
-        filter: blur(4px);
-      }
-      65% {
-        opacity: 1;
-        filter: blur(0);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-      }
+      0% { opacity: 0; transform: translateY(18px) scale(0.94); filter: blur(4px); }
+      65% { opacity: 1; filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
 
     /* Chips */
@@ -390,10 +344,7 @@
       border: 1px solid var(--border); border-radius: 22px; padding: 20px 12px 14px;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
     }
-    .podium {
-      display: grid; grid-template-columns: 1fr 1.15fr 1fr;
-      align-items: end; gap: 8px; text-align: center;
-    }
+    .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; text-align: center; }
     .donor-ring {
       width: 66px; height: 66px; border-radius: 50%; margin: 0 auto 8px;
       border: 2.5px dashed #2fa85b; display: grid; place-items: center;
@@ -423,20 +374,10 @@
     }
 
     /* Search result animations */
-    .search-result-item {
-      cursor: pointer;
-      animation: fadeSlideUp 0.25s cubic-bezier(.22,.61,.36,1) both;
-    }
-    .search-result-item:hover {
-      border-color: rgba(245, 185, 66, 0.45);
-      transform: translateX(4px);
-    }
+    .search-result-item { cursor: pointer; animation: fadeSlideUp 0.25s cubic-bezier(.22,.61,.36,1) both; }
+    .search-result-item:hover { border-color: rgba(245, 185, 66, 0.45); transform: translateX(4px); }
     .search-result-item:active { transform: scale(0.97); }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
     /* Library featured card */
     .lib-hero {
@@ -446,14 +387,11 @@
       box-shadow: 0 16px 36px rgba(0,0,0,0.45);
     }
     .lib-banner { position: relative; height: 224px; }
-    .lib-banner::after {
-      content: ""; position: absolute; inset: auto 0 0 0; height: 45%;
-      background: linear-gradient(transparent, var(--surface-2));
-    }
+    .lib-banner::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(transparent, var(--surface-2)); }
     .lib-banner img { width: 100%; height: 100%; object-fit: cover; }
     .lib-body { padding: 16px; }
 
-    /* Bottom nav - flutuando na tela */
+    /* Bottom nav */
     .bottom-nav {
       position: fixed;
       bottom: calc(16px + env(safe-area-inset-bottom, 0px));
@@ -494,12 +432,7 @@
       align-items: flex-end; justify-content: center;
       transition: background 0.25s ease;
     }
-    .modal-backdrop.open {
-      display: flex;
-      background: rgba(0,0,0,0.78);
-      backdrop-filter: blur(6px);
-      animation: fadeIn 0.2s ease;
-    }
+    .modal-backdrop.open { display: flex; background: rgba(0,0,0,0.78); backdrop-filter: blur(6px); animation: fadeIn 0.2s ease; }
     .modal {
       width: 100%; max-width: 460px;
       background: linear-gradient(180deg, #1a1f1c, var(--surface));
@@ -510,334 +443,124 @@
       max-height: 85vh; overflow-y: auto;
     }
     .modal-backdrop.game-page-open,
-    .modal-backdrop.fullpage-open {
-      align-items: stretch;
-      background: #0d0f0e;
-      backdrop-filter: none;
-      animation: none;
-    }
+    .modal-backdrop.fullpage-open { align-items: stretch; background: #0d0f0e; backdrop-filter: none; animation: none; }
     .modal-backdrop.game-page-open .modal,
     .modal-backdrop.fullpage-open .modal {
-      max-width: 460px;
-      height: 100vh;
-      max-height: 100vh;
-      border-radius: 0;
-      border-top: none;
+      max-width: 460px; height: 100vh; max-height: 100vh; border-radius: 0; border-top: none;
       padding: 16px 16px 96px;
       background: radial-gradient(circle at 50% 0%, #2a1d14 0%, #101311 45%, #0c0e0d 100%);
       animation: gamePageIn 0.24s cubic-bezier(.22,.61,.36,1);
       overflow-y: auto;
     }
-    .modal-backdrop.game-page-open .modal {
-      padding: 0 0 96px;
-    }
+    .modal-backdrop.game-page-open .modal { padding: 0 0 96px; }
     .plan-card {
-      padding: 16px;
-      border-radius: 20px;
+      padding: 16px; border-radius: 20px;
       background: linear-gradient(180deg, rgba(28, 33, 30, 0.94), rgba(18, 22, 20, 0.94));
       border: 1px solid rgba(245, 185, 66, 0.28);
-      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
-      margin-bottom: 12px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35); margin-bottom: 12px;
     }
-    .plan-price {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--accent-gold);
-    }
-    @keyframes gamePageIn {
-      from { transform: translateX(28px); opacity: 0.6; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-    .gp-hero-banner {
-      position: relative;
-      padding: 14px 16px 20px;
-      overflow: hidden;
-      background: #141210;
-    }
-    .gp-hero-bg {
-      position: absolute;
-      inset: -18px;
-      background-size: cover;
-      background-position: center;
-      filter: blur(10px) brightness(0.42);
-      transform: scale(1.12);
-      z-index: 0;
-    }
-    .gp-hero-fade {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(16,14,12,0.45) 0%, rgba(16,14,12,0.88) 72%, #101311 100%);
-      z-index: 1;
-    }
-    .gp-hero-content {
-      position: relative;
-      z-index: 2;
-    }
-    .gp-hero-top {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      margin-top: 14px;
-    }
-    .gp-poster {
-      width: 118px;
-      height: 168px;
-      border-radius: 16px;
-      object-fit: cover;
-      flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.2);
-      box-shadow: 0 14px 28px rgba(0,0,0,0.65);
-    }
-    .gp-hero-title {
-      font-size: 27px;
-      font-weight: 900;
-      line-height: 1.05;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-top: 4px;
-    }
-    .gp-hero-sub {
-      color: #d6dbd8;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    .gp-hero-stars {
-      color: var(--accent-gold);
-      font-size: 15px;
-      margin-top: 6px;
-      font-weight: 800;
-    }
+    .plan-price { font-size: 24px; font-weight: 900; color: var(--accent-gold); }
+    @keyframes gamePageIn { from { transform: translateX(28px); opacity: 0.6; } to { transform: translateX(0); opacity: 1; } }
+
+    .gp-hero-banner { position: relative; padding: 14px 16px 20px; overflow: hidden; background: #141210; }
+    .gp-hero-bg { position: absolute; inset: -18px; background-size: cover; background-position: center; filter: blur(10px) brightness(0.42); transform: scale(1.12); z-index: 0; }
+    .gp-hero-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,14,12,0.45) 0%, rgba(16,14,12,0.88) 72%, #101311 100%); z-index: 1; }
+    .gp-hero-content { position: relative; z-index: 2; }
+    .gp-hero-top { display: flex; gap: 14px; align-items: flex-start; margin-top: 14px; }
+    .gp-poster { width: 118px; height: 168px; border-radius: 16px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 14px 28px rgba(0,0,0,0.65); }
+    .gp-hero-title { font-size: 27px; font-weight: 900; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 4px; }
+    .gp-hero-sub { color: #d6dbd8; font-size: 13px; margin-top: 8px; }
+    .gp-hero-stars { color: var(--accent-gold); font-size: 15px; margin-top: 6px; font-weight: 800; }
     .gp-hero-cta {
-      width: 100%;
-      margin-top: 18px;
-      padding: 16px 20px;
-      border: none;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #f8b447, #e07b28);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      box-shadow: 0 12px 26px rgba(224,123,40,0.38);
+      width: 100%; margin-top: 18px; padding: 16px 20px; border: none; border-radius: 999px;
+      background: linear-gradient(135deg, #f8b447, #e07b28); color: #fff; font-size: 15px; font-weight: 900;
+      letter-spacing: 0.4px; cursor: pointer; box-shadow: 0 12px 26px rgba(224,123,40,0.38);
     }
     .gp-choose-btn {
-      width: 100%;
-      margin-top: 10px;
-      padding: 14px 18px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.14);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
+      width: 100%; margin-top: 10px; padding: 14px 18px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
     }
     .gp-seal-box {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: 18px;
-      background: rgba(34, 28, 22, 0.78);
-      border: 1px solid rgba(245, 185, 66, 0.28);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 13px;
-      line-height: 1.4;
-      color: #e6dfd5;
+      margin-top: 14px; padding: 14px 16px; border-radius: 18px;
+      background: rgba(34, 28, 22, 0.78); border: 1px solid rgba(245, 185, 66, 0.28);
+      display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.4; color: #e6dfd5;
     }
     .gp-back {
       width: 42px; height: 42px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(18, 20, 19, 0.72);
-      backdrop-filter: blur(8px);
-      color: var(--text); font-size: 20px;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(18, 20, 19, 0.72);
+      backdrop-filter: blur(8px); color: var(--text); font-size: 20px;
       display: grid; place-items: center; cursor: pointer;
     }
     .gp-body { padding: 16px; }
-    .gp-sec-title {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 17px; font-weight: 800; margin: 18px 0 10px;
-    }
-    .gp-sec-title::before {
-      content: ""; width: 3.5px; height: 18px; border-radius: 999px;
-      background: linear-gradient(180deg, var(--accent-gold), var(--accent-gold-2));
-    }
-    .gp-shots {
-      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px;
-      scrollbar-width: none;
-    }
+    .gp-sec-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; margin: 18px 0 10px; }
+    .gp-sec-title::before { content: ""; width: 3.5px; height: 18px; border-radius: 999px; background: linear-gradient(180deg, var(--accent-gold), var(--accent-gold-2)); }
+    .gp-shots { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .gp-shots::-webkit-scrollbar { display: none; }
-    .gp-shots img {
-      width: 280px; height: 162px; object-fit: cover; border-radius: 16px;
-      flex-shrink: 0; border: 1px solid var(--border);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
-    }
-    .gp-card {
-      background: linear-gradient(180deg, rgba(26, 31, 28, 0.92), rgba(18, 22, 20, 0.92));
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
+    .gp-shots img { width: 280px; height: 162px; object-fit: cover; border-radius: 16px; flex-shrink: 0; border: 1px solid var(--border); box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+    .gp-card { background: linear-gradient(180deg, rgba(26, 31, 28, 0.92), rgba(18, 22, 20, 0.92)); border: 1px solid rgba(255,255,255,0.09); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
     .gp-pill-row { display: flex; gap: 8px; align-items: center; margin: 6px 0 12px; flex-wrap: wrap; }
-    .gp-tag-green {
-      background: rgba(46, 158, 108, 0.22); color: #6ee7a8;
-      border: 1px solid rgba(110, 231, 168, 0.35);
-      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
-    }
-    .gp-tag-gold {
-      background: rgba(145, 92, 28, 0.35); color: #f5b942;
-      border: 1px solid rgba(245, 185, 66, 0.45);
-      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
-    }
-    .gp-link {
-      background: none; border: none; color: #6ee7a8;
-      font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px;
-    }
-    .gp-feature-row {
-      display: flex; align-items: center; gap: 12px;
-      padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.07);
-      font-size: 14px;
-    }
+    .gp-tag-green { background: rgba(46, 158, 108, 0.22); color: #6ee7a8; border: 1px solid rgba(110, 231, 168, 0.35); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .gp-tag-gold { background: rgba(145, 92, 28, 0.35); color: #f5b942; border: 1px solid rgba(245, 185, 66, 0.45); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .gp-link { background: none; border: none; color: #6ee7a8; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
+    .gp-feature-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px; }
     .gp-feature-row:last-child { border-bottom: none; }
-    .gp-feature-ic {
-      width: 34px; height: 34px; border-radius: 999px;
-      background: rgba(255,255,255,0.07); display: grid; place-items: center;
-      flex-shrink: 0; color: var(--accent-green); font-size: 14px;
-    }
-    .gp-notes-box {
-      background: linear-gradient(180deg, rgba(22, 54, 41, 0.65), rgba(16, 38, 29, 0.55));
-      border: 1px solid rgba(110, 231, 168, 0.25);
-      border-radius: 20px; padding: 16px; margin-bottom: 12px;
-    }
+    .gp-feature-ic { width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.07); display: grid; place-items: center; flex-shrink: 0; color: var(--accent-green); font-size: 14px; }
+    .gp-notes-box { background: linear-gradient(180deg, rgba(22, 54, 41, 0.65), rgba(16, 38, 29, 0.55)); border: 1px solid rgba(110, 231, 168, 0.25); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
     .gp-notes-box p { display: flex; gap: 10px; font-size: 13px; line-height: 1.5; margin-bottom: 10px; color: #d7e2dc; }
     .gp-notes-box p:last-child { margin-bottom: 0; }
-    .gp-accordion {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      padding: 16px; border-radius: 18px;
-      background: rgba(22, 26, 24, 0.92); border: 1px solid rgba(255,255,255,0.09);
-      color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
-      margin-bottom: 10px;
-    }
-    .gp-accordion-panel {
-      display: none; padding: 0 4px 10px;
-    }
+    .gp-accordion { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 16px; border-radius: 18px; background: rgba(22, 26, 24, 0.92); border: 1px solid rgba(255,255,255,0.09); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+    .gp-accordion-panel { display: none; padding: 0 4px 10px; }
     .gp-accordion-panel.open { display: block; }
-    .gp-rating-box {
-      background: linear-gradient(180deg, rgba(26, 31, 28, 0.94), rgba(18, 22, 20, 0.94));
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 22px; padding: 18px;
-    }
+    .gp-rating-box { background: linear-gradient(180deg, rgba(26, 31, 28, 0.94), rgba(18, 22, 20, 0.94)); border: 1px solid rgba(255,255,255,0.09); border-radius: 22px; padding: 18px; }
     .gp-rating-top { display: flex; gap: 18px; align-items: center; }
     .gp-rating-big { font-size: 46px; font-weight: 900; line-height: 1; }
     .gp-bars { flex: 1; display: grid; gap: 6px; }
     .gp-bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
     .gp-bar-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
     .gp-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-gold-2), var(--accent-gold)); }
-    .gp-rate-btn {
-      width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 16px;
-      background: linear-gradient(90deg, #e05252, #f58242);
-      color: #fff; font-weight: 900; font-size: 14px; letter-spacing: 0.6px; cursor: pointer;
-      box-shadow: 0 10px 22px rgba(224, 82, 82, 0.28);
-    }
+    .gp-rate-btn { width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 16px; background: linear-gradient(90deg, #e05252, #f58242); color: #fff; font-weight: 900; font-size: 14px; letter-spacing: 0.6px; cursor: pointer; box-shadow: 0 10px 22px rgba(224, 82, 82, 0.28); }
     .gp-review-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .gp-rev-avatar {
-      width: 44px; height: 44px; border-radius: 999px;
-      background: #27332c; border: 2px solid #c94a4a;
-      display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0;
-    }
-    .gp-supporter-badge {
-      background: rgba(245, 185, 66, 0.16); border: 1px solid rgba(245, 185, 66, 0.5);
-      color: var(--accent-gold); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
-    }
-    .gp-dev-reply {
-      margin-top: 12px; padding: 14px; border-radius: 16px;
-      background: rgba(92, 48, 45, 0.35); border: 1px solid rgba(224, 110, 100, 0.35);
-    }
+    .gp-rev-avatar { width: 44px; height: 44px; border-radius: 999px; background: #27332c; border: 2px solid #c94a4a; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+    .gp-supporter-badge { background: rgba(245, 185, 66, 0.16); border: 1px solid rgba(245, 185, 66, 0.5); color: var(--accent-gold); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .gp-dev-reply { margin-top: 12px; padding: 14px; border-radius: 16px; background: rgba(92, 48, 45, 0.35); border: 1px solid rgba(224, 110, 100, 0.35); }
     .gp-dev-title { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: #f0958e; margin-bottom: 6px; }
     .gp-dev-sig { margin-top: 10px; color: var(--muted); font-size: 13px; }
-    .gp-ghost-btn {
-      width: 100%; padding: 14px; border-radius: 999px;
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-      color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 12px;
-    }
-    .gp-bug-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 16px; border-radius: 20px;
-      background: rgba(22, 26, 24, 0.92); border: 1px solid rgba(255,255,255,0.09);
-      cursor: pointer;
-    }
-    .gp-bottom-bar {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 460px; z-index: 30;
-      display: flex; align-items: center; gap: 12px;
-      padding: 10px 14px;
-      background: rgba(16, 19, 18, 0.95); backdrop-filter: blur(16px);
-      border-top: 1px solid rgba(255,255,255,0.09);
-    }
+    .gp-ghost-btn { width: 100%; padding: 14px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 12px; }
+    .gp-bug-row { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-radius: 20px; background: rgba(22, 26, 24, 0.92); border: 1px solid rgba(255,255,255,0.09); cursor: pointer; }
+    .gp-bottom-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 460px; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: rgba(16, 19, 18, 0.95); backdrop-filter: blur(16px); border-top: 1px solid rgba(255,255,255,0.09); }
     .gp-bottom-cover { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
-    .gp-dl-btn {
-      flex: 1; padding: 15px 18px; border: none; border-radius: 999px;
-      background: linear-gradient(135deg, #f8b447, #e07b28);
-      color: #fff; font-weight: 900; font-size: 14px; letter-spacing: 0.4px; cursor: pointer;
-      box-shadow: 0 10px 24px rgba(224,123,40,0.35);
-    }
-    .offline-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at 50% 25%, rgba(46, 31, 16, 0.96), rgba(8, 9, 8, 0.98));
-      backdrop-filter: blur(14px);
-    }
+    .gp-dl-btn { flex: 1; padding: 15px 18px; border: none; border-radius: 999px; background: linear-gradient(135deg, #f8b447, #e07b28); color: #fff; font-weight: 900; font-size: 14px; letter-spacing: 0.4px; cursor: pointer; box-shadow: 0 10px 24px rgba(224,123,40,0.35); }
+
+    .offline-overlay { position: fixed; inset: 0; z-index: 100000; display: none; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 50% 25%, rgba(46, 31, 16, 0.96), rgba(8, 9, 8, 0.98)); backdrop-filter: blur(14px); }
     .offline-overlay.show { display: flex; }
-    .offline-card {
-      width: 100%;
-      max-width: 370px;
-      text-align: center;
-      padding: 28px 22px;
-      border-radius: 26px;
-      background: rgba(21, 24, 22, 0.95);
-      border: 1px solid rgba(245, 185, 66, 0.28);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-    }
-    .offline-ic {
-      width: 66px;
-      height: 66px;
-      margin: 0 auto 16px;
-      border-radius: 22px;
-      display: grid;
-      place-items: center;
-      font-size: 28px;
-      background: rgba(245, 185, 66, 0.14);
-      border: 1px solid rgba(245, 185, 66, 0.35);
-      color: var(--accent-gold);
-    }
+    .offline-card { width: 100%; max-width: 370px; text-align: center; padding: 28px 22px; border-radius: 26px; background: rgba(21, 24, 22, 0.95); border: 1px solid rgba(245, 185, 66, 0.28); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); }
+    .offline-ic { width: 66px; height: 66px; margin: 0 auto 16px; border-radius: 22px; display: grid; place-items: center; font-size: 28px; background: rgba(245, 185, 66, 0.14); border: 1px solid rgba(245, 185, 66, 0.35); color: var(--accent-gold); }
+
     .adm-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-    .adm-field {
-      width: 100%; padding: 11px 12px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--bg);
-      color: var(--text); font-size: 13px; margin-bottom: 9px;
-      outline: none;
-    }
+    .adm-field { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 9px; outline: none; }
     .adm-field:focus { border-color: rgba(245, 185, 66, 0.5); }
-    .adm-item {
-      padding: 12px; border-radius: 14px; background: var(--surface-2);
-      border: 1px solid var(--border); margin-top: 8px;
+    .adm-item { padding: 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px; }
+    .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .perm-toggle {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 11px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 12px; cursor: pointer;
+    }
+    .pay-box {
+      padding: 14px; border-radius: 16px;
+      background: rgba(110, 231, 168, 0.08);
+      border: 1px solid rgba(110, 231, 168, 0.28);
+      margin-bottom: 12px;
+    }
+    .pay-number {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 18px; font-weight: 900; color: var(--accent-gold); margin-top: 6px;
     }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
-    .search-input {
-      width: 100%; padding: 12px 14px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--bg);
-      color: var(--text); font-size: 14px; margin-bottom: 12px;
-      outline: none;
-    }
+    .search-input { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; margin-bottom: 12px; outline: none; }
     .search-input:focus { border-color: rgba(245, 185, 66, 0.5); }
     .hidden { display: none; }
   </style>
@@ -983,10 +706,7 @@
     <!-- TAB: PERFIL -->
     <main id="tab-perfil" class="hidden section">
       <div class="section-head"><div class="section-title">Perfil</div></div>
-      <div class="donor-row">
-        <div><strong>Conta Moz ports</strong><div class="brand-sub">Sem perfil público configurado</div></div>
-        <span class="badge-count">Convidado</span>
-      </div>
+      <div id="profileCard"></div>
     </main>
   </div>
 
@@ -1183,13 +903,37 @@
     ];
 
     const DEFAULT_PLANS = [
-      { id: "p-20", name: "Apoiador Básico", price: "20 MT", period: "mês", perks: "Nome na lista de apoiadores e acesso ao chat." },
-      { id: "p-150", name: "Apoiador VIP", price: "150 MT", period: "mês", perks: "Acesso antecipado às betas, selo VIP e prioridade em pedidos." }
+      { id: "p-semana", name: "Apoiador Semanal", price: "20 MT", period: "semana", durationDays: 7, perks: "Nome na lista de apoiadores, acesso ao chat e downloads liberados por 7 dias." },
+      { id: "p-mes", name: "Apoiador Mensal", price: "150 MT", period: "mês", durationDays: 30, perks: "Acesso antecipado às betas, selo VIP, downloads liberados e prioridade em pedidos por 30 dias." }
+    ];
+
+    const DEFAULT_PAY_NUMBER = "84 000 0000 (M-Pesa / e-Mola)";
+    const DEFAULT_ACCOUNTS = [
+      {
+        id: "acc-convidado",
+        name: "Convidado",
+        phone: "",
+        planId: "",
+        planName: "Sem plano",
+        amount: "0 MT",
+        expiresAt: 0,
+        status: "free",
+        permissions: {
+          canDownload: true,
+          canReview: true,
+          betaAccess: false,
+          suspended: false
+        }
+      }
     ];
 
     const STORAGE_KEY = "moz_ports_games_v1";
     const TICKER_KEY = "moz_ports_ticker_v1";
     const PLANS_KEY = "moz_ports_plans_v1";
+    const PAY_NUM_KEY = "moz_ports_pay_number_v1";
+    const ACCOUNTS_KEY = "moz_ports_accounts_v1";
+    const PROOFS_KEY = "moz_ports_proofs_v1";
+    const ACTIVE_ACC_KEY = "moz_ports_active_account_v1";
     const ADMIN_PASS = "Rodri2012";
     const ADMIN_AUTH_KEY = "moz_ports_admin_auth_v1";
 
@@ -1197,39 +941,115 @@
     const JSONBIN_KEY = "$2a$10$IiEJXJC7SzKZwe0fHMpSbu.vrgTI2VdWiSU3ZJXdotVepr1FMekoC";
     const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
 
-    function loadGames() {
+    function readJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(key);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          if (parsed !== null && parsed !== undefined) return parsed;
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_GAMES));
+      return JSON.parse(JSON.stringify(fallback));
     }
 
-    function saveGames() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(GAMES)); } catch (e) {}
+    function loadGames() {
+      const g = readJson(STORAGE_KEY, DEFAULT_GAMES);
+      return Array.isArray(g) && g.length ? g : JSON.parse(JSON.stringify(DEFAULT_GAMES));
     }
+    function saveGames() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(GAMES)); } catch (e) {} }
 
     function loadPlans() {
-      try {
-        const raw = localStorage.getItem(PLANS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_PLANS));
+      const p = readJson(PLANS_KEY, DEFAULT_PLANS);
+      return Array.isArray(p) && p.length ? p : JSON.parse(JSON.stringify(DEFAULT_PLANS));
     }
+    function savePlans() { try { localStorage.setItem(PLANS_KEY, JSON.stringify(PLANS)); } catch (e) {} }
 
-    function savePlans() {
-      try { localStorage.setItem(PLANS_KEY, JSON.stringify(PLANS)); } catch (e) {}
+    function loadAccounts() {
+      const a = readJson(ACCOUNTS_KEY, DEFAULT_ACCOUNTS);
+      return Array.isArray(a) && a.length ? a : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+    }
+    function saveAccounts() { try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(ACCOUNTS)); } catch (e) {} }
+
+    function loadProofs() {
+      const pr = readJson(PROOFS_KEY, []);
+      return Array.isArray(pr) ? pr : [];
+    }
+    function saveProofs() { try { localStorage.setItem(PROOFS_KEY, JSON.stringify(PROOFS)); } catch (e) {} }
+
+    function getPayNumber() {
+      return localStorage.getItem(PAY_NUM_KEY) || DEFAULT_PAY_NUMBER;
+    }
+    function setPayNumber(num) {
+      try { localStorage.setItem(PAY_NUM_KEY, num); } catch (e) {}
     }
 
     let GAMES = loadGames();
     let PLANS = loadPlans();
+    let ACCOUNTS = loadAccounts();
+    let PROOFS = loadProofs();
+    let activeAccountId = localStorage.getItem(ACTIVE_ACC_KEY) || ACCOUNTS[0].id;
     let selectedAdmFile = null;
+    let selectedProofDataUrl = "";
+    let selectedProofName = "";
+
+    function getActiveAccount() {
+      return ACCOUNTS.find(a => a.id === activeAccountId) || ACCOUNTS[0];
+    }
+
+    function isPlanActive(acc) {
+      if (!acc || acc.status !== "active") return false;
+      if (!acc.expiresAt) return true;
+      return Date.now() < acc.expiresAt;
+    }
+
+    function canUserDownload() {
+      const acc = getActiveAccount();
+      if (!acc) return true;
+      if (acc.permissions?.suspended) return false;
+      return acc.permissions?.canDownload !== false;
+    }
+
+    function canUserReview() {
+      const acc = getActiveAccount();
+      if (!acc) return true;
+      if (acc.permissions?.suspended) return false;
+      return acc.permissions?.canReview !== false;
+    }
+
+    function guardDownload(gameTitle, sizeLabel) {
+      const acc = getActiveAccount();
+      if (acc?.permissions?.suspended) {
+        return alert("Sua conta está suspensa pelo ADM.");
+      }
+      if (!canUserDownload()) {
+        return alert("Download bloqueado para esta conta pelo painel de ADM.");
+      }
+      alert(`Baixando ${gameTitle} (${sizeLabel})...`);
+    }
+
+    function buildDonorsList() {
+      const now = Date.now();
+      const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+      const supporters = ACCOUNTS
+        .filter(a => a.status === "active" && (!a.expiresAt || (now - a.expiresAt < thirtyDays)))
+        .map((a, idx) => {
+          const numMatch = String(a.amount || "0").match(/[\d.,]+/);
+          const score = numMatch ? parseFloat(numMatch[0].replace(",", ".")) : 0;
+          const initials = (a.name || "AP").trim().slice(0, 2).toUpperCase();
+          return {
+            rank: idx + 1,
+            tag: initials,
+            name: a.name || "Apoiador",
+            amount: a.amount || a.planName || "VIP",
+            planName: a.planName || "Apoiador",
+            expiresAt: a.expiresAt || 0,
+            score
+          };
+        })
+        .sort((a, b) => b.score - a.score)
+        .map((d, i) => ({ ...d, rank: i + 1 }));
+      return supporters;
+    }
 
     const savedTicker = localStorage.getItem(TICKER_KEY);
     if (savedTicker) {
@@ -1253,6 +1073,17 @@
           PLANS = record.plans;
           savePlans();
         }
+        if (Array.isArray(record.accounts) && record.accounts.length) {
+          ACCOUNTS = record.accounts;
+          saveAccounts();
+        }
+        if (Array.isArray(record.proofs)) {
+          PROOFS = record.proofs;
+          saveProofs();
+        }
+        if (record.payNumber) {
+          setPayNumber(record.payNumber);
+        }
         if (record.ticker) {
           document.getElementById("tickerText").textContent = record.ticker;
           try { localStorage.setItem(TICKER_KEY, record.ticker); } catch (e) {}
@@ -1264,6 +1095,8 @@
     async function syncToJsonBin() {
       saveGames();
       savePlans();
+      saveAccounts();
+      saveProofs();
       const ticker = document.getElementById("tickerText").textContent;
       try { localStorage.setItem(TICKER_KEY, ticker); } catch (e) {}
 
@@ -1277,13 +1110,14 @@
           body: JSON.stringify({
             ticker,
             plans: PLANS,
-            games: GAMES
+            games: GAMES,
+            accounts: ACCOUNTS,
+            proofs: PROOFS,
+            payNumber: getPayNumber()
           })
         });
       } catch (e) {}
     }
-
-    const DONORS = [];
 
     const GENRES = ["Todos", "Luta", "Ação", "Tiro", "Corrida"];
     let heroIndex = 0;
@@ -1292,7 +1126,7 @@
     let dragDeltaX = 0;
     let isDragging = false;
     let didSwipe = false;
-    let activeAdminTab = "add";
+    let activeAdminTab = "accounts";
 
     function animateAndOpenGame(el, id) {
       if (el) {
@@ -1334,9 +1168,11 @@
         el.classList.add("hero-info-anim");
       });
 
+      const dlBlocked = !canUserDownload();
       document.getElementById("heroPrimaryBtn").textContent =
-        isSoon ? "Em breve" : `BAIXAR · ${g.size}`;
-      document.getElementById("heroPrimaryBtn").onclick = () => openGameModal(g.id);
+        isSoon ? "Em breve" : dlBlocked ? "Download bloqueado" : `BAIXAR · ${g.size}`;
+      document.getElementById("heroPrimaryBtn").onclick = () =>
+        isSoon ? openGameModal(g.id) : guardDownload(g.title, g.size);
       document.getElementById("heroSecondaryBtn").onclick = () => openGameModal(g.id);
     }
 
@@ -1363,13 +1199,9 @@
       if (!isDragging) return;
       isDragging = false;
       heroStage.style.transition = "transform 0.25s ease";
-      if (dragDeltaX < -45) {
-        stepHero(1);
-      } else if (dragDeltaX > 45) {
-        stepHero(-1);
-      } else {
-        heroStage.style.transform = "translateX(0px)";
-      }
+      if (dragDeltaX < -45) stepHero(1);
+      else if (dragDeltaX > 45) stepHero(-1);
+      else heroStage.style.transform = "translateX(0px)";
       setTimeout(() => { didSwipe = false; }, 50);
     });
 
@@ -1393,8 +1225,9 @@
         </div>
       `;
 
-      document.getElementById("homeDonors").innerHTML = DONORS.length
-        ? DONORS.slice(0, 4).map(d => `
+      const donors = buildDonorsList();
+      document.getElementById("homeDonors").innerHTML = donors.length
+        ? donors.slice(0, 4).map(d => `
           <div style="min-width:96px;text-align:center">
             <div class="donor-ring">${d.tag}</div>
             <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.name}</div>
@@ -1479,7 +1312,8 @@
     }
 
     function renderDonors() {
-      if (!DONORS.length) {
+      const donors = buildDonorsList();
+      if (!donors.length) {
         document.getElementById("podium").innerHTML = `
           <div style="grid-column:1/-1;text-align:center;padding:18px 8px;color:var(--muted);font-size:13px">
             Nenhum doador registrado nos últimos 30 dias.
@@ -1489,7 +1323,10 @@
         return;
       }
 
-      const [first, second, third] = DONORS;
+      const first = donors[0];
+      const second = donors[1] || { tag: "—", name: "Vaga livre", amount: "—" };
+      const third = donors[2] || { tag: "—", name: "Vaga livre", amount: "—" };
+
       document.getElementById("podium").innerHTML = `
         <div class="second">
           <div class="donor-ring">${second.tag}</div>
@@ -1512,15 +1349,45 @@
         </div>
       `;
 
-      document.getElementById("donorRows").innerHTML = DONORS.slice(3).map(d => `
-        <div class="donor-row">
-          <div style="display:flex;align-items:center;gap:12px">
-            <strong style="color:var(--muted)">${d.rank}</strong>
-            <span>${d.name}</span>
+      document.getElementById("donorRows").innerHTML = donors.slice(3).map(d => {
+        const expText = d.expiresAt ? ` · até ${new Date(d.expiresAt).toLocaleDateString("pt-BR")}` : "";
+        return `
+          <div class="donor-row">
+            <div style="display:flex;align-items:center;gap:12px">
+              <strong style="color:var(--muted)">${d.rank}</strong>
+              <div>
+                <span>${d.name}</span>
+                <div class="brand-sub">${d.planName}${expText}</div>
+              </div>
+            </div>
+            <strong style="color:var(--accent-gold)">${d.amount}</strong>
           </div>
-          <strong style="color:var(--accent-gold)">${d.amount}</strong>
+        `;
+      }).join("");
+    }
+
+    function renderProfile() {
+      const acc = getActiveAccount();
+      const active = isPlanActive(acc);
+      const expLabel = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString("pt-BR") : "Sem prazo";
+      document.getElementById("profileCard").innerHTML = `
+        <div class="donor-row">
+          <div>
+            <strong>${acc.name}</strong>
+            <div class="brand-sub">${active ? `${acc.planName} · válido até ${expLabel}` : "Sem plano ativo"}</div>
+          </div>
+          <span class="badge-count">${acc.permissions?.suspended ? "Suspensa" : active ? "Apoiador" : "Convidado"}</span>
         </div>
-      `).join("");
+        <div class="adm-item" style="margin-top:10px">
+          <div class="brand-sub">Permissões da conta (controladas no ADM)</div>
+          <div class="brand-sub" style="margin-top:6px">
+            • Baixar jogos: <strong>${canUserDownload() ? "Permitido" : "Bloqueado"}</strong><br>
+            • Avaliar jogos: <strong>${canUserReview() ? "Permitido" : "Bloqueado"}</strong><br>
+            • Acesso a betas: <strong>${acc.permissions?.betaAccess ? "Liberado" : "Padrão"}</strong>
+          </div>
+        </div>
+        <button class="btn-gold" style="width:100%;margin-top:12px" onclick="openSupporterPlansPage()">Ver / trocar plano</button>
+      `;
     }
 
     function closeGameModal() {
@@ -1539,21 +1406,142 @@
           <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
           <div>
             <div style="font-size:20px;font-weight:900">Planos de Apoiador</div>
-            <div class="brand-sub">Escolha um plano em MT para apoiar o Moz ports</div>
+            <div class="brand-sub">Escolha um pacote (semana ou mês) para enviar o comprovativo</div>
           </div>
         </div>
-        ${PLANS.map(p => `
-          <div class="plan-card">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-              <strong style="font-size:17px">${p.name}</strong>
-              <span class="plan-price">${p.price}</span>
+        ${PLANS.map(p => {
+          const days = Number(p.durationDays || (p.period === "semana" ? 7 : 30));
+          return `
+            <div class="plan-card">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+                <strong style="font-size:17px">${p.name}</strong>
+                <span class="plan-price">${p.price}</span>
+              </div>
+              <div class="brand-sub" style="margin:4px 0 10px">por ${p.period} (${days} dias)</div>
+              <p style="font-size:13px;line-height:1.5;color:#dce2de;margin-bottom:12px">${p.perks}</p>
+              <button class="btn-gold" style="width:100%" onclick="openPaymentModal('${p.id}')">Escolher ${p.price}</button>
             </div>
-            <div class="brand-sub" style="margin:4px 0 10px">por ${p.period}</div>
-            <p style="font-size:13px;line-height:1.5;color:#dce2de;margin-bottom:12px">${p.perks}</p>
-            <button class="btn-gold" style="width:100%" onclick="alert('Plano ${p.name} (${p.price}) selecionado!')">Escolher ${p.price}</button>
-          </div>
-        `).join("")}
+          `;
+        }).join("")}
       `;
+    }
+
+    function openPaymentModal(planId) {
+      const plan = PLANS.find(p => p.id === planId) || PLANS[0];
+      if (!plan) return;
+      const acc = getActiveAccount();
+      selectedProofDataUrl = "";
+      selectedProofName = "";
+      const payNum = getPayNumber();
+      const days = Number(plan.durationDays || (plan.period === "semana" ? 7 : 30));
+
+      closeGameModal();
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("fullpage-open", "open");
+      document.getElementById("modalContent").innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <button class="gp-back" onclick="openSupporterPlansPage()" aria-label="Voltar">←</button>
+          <div>
+            <div style="font-size:20px;font-weight:900">Enviar comprovativo</div>
+            <div class="brand-sub">${plan.name} · ${plan.price} (${days} dias)</div>
+          </div>
+        </div>
+
+        <div class="pay-box">
+          <div class="brand-sub">Mande o valor para o número do ADM:</div>
+          <div class="pay-number">
+            <span id="payNumberDisplay">${payNum}</span>
+            <button class="btn-dark" style="padding:6px 12px;font-size:12px" onclick="navigator.clipboard?.writeText('${payNum.replace(/'/g, "\\'")}');alert('Número copiado!')">Copiar</button>
+          </div>
+        </div>
+
+        <input class="adm-field" id="payAccountName" placeholder="Nome da conta / jogador" value="${acc.id === "acc-convidado" ? "" : acc.name}">
+        <input class="adm-field" id="payPhone" placeholder="Seu número de telefone (ex: 84 123 4567)" value="${acc.phone || ""}">
+        <input class="adm-field" id="payRef" placeholder="Código / referência ou texto do comprovativo">
+
+        <input type="file" id="payProofFile" accept="image/*" class="hidden" onchange="handleProofFile(this)">
+        <button type="button" class="btn-dark" style="width:100%;margin-bottom:8px;border-radius:12px" onclick="document.getElementById('payProofFile').click()">Colocar comprovativo (foto)</button>
+        <div id="payProofLabel" class="brand-sub" style="margin-bottom:12px">Nenhum arquivo de comprovativo anexado</div>
+
+        <button class="btn-gold" style="width:100%" onclick="submitPaymentProof('${plan.id}')">Enviar para aprovação do ADM</button>
+      `;
+    }
+
+    function handleProofFile(input) {
+      const file = input && input.files && input.files[0];
+      const label = document.getElementById("payProofLabel");
+      if (!file) {
+        selectedProofDataUrl = "";
+        selectedProofName = "";
+        if (label) label.textContent = "Nenhum arquivo de comprovativo anexado";
+        return;
+      }
+      selectedProofName = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedProofDataUrl = String(reader.result || "");
+        if (label) label.textContent = `Comprovativo: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitPaymentProof(planId) {
+      const plan = PLANS.find(p => p.id === planId) || PLANS[0];
+      const name = (document.getElementById("payAccountName").value || "").trim();
+      const phone = (document.getElementById("payPhone").value || "").trim();
+      const ref = (document.getElementById("payRef").value || "").trim();
+      if (!name) return alert("Digite o nome da conta.");
+      if (!ref && !selectedProofDataUrl) return alert("Coloque o comprovativo (foto ou código).");
+
+      let acc = ACCOUNTS.find(a => a.name.toLowerCase() === name.toLowerCase());
+      if (!acc) {
+        acc = {
+          id: "acc-" + Date.now(),
+          name,
+          phone,
+          planId: "",
+          planName: "Pendente",
+          amount: plan.price,
+          expiresAt: 0,
+          status: "pending",
+          permissions: {
+            canDownload: true,
+            canReview: true,
+            betaAccess: false,
+            suspended: false
+          }
+        };
+        ACCOUNTS.push(acc);
+      } else {
+        acc.phone = phone || acc.phone;
+        acc.status = "pending";
+      }
+
+      activeAccountId = acc.id;
+      try { localStorage.setItem(ACTIVE_ACC_KEY, acc.id); } catch (e) {}
+
+      const days = Number(plan.durationDays || (plan.period === "semana" ? 7 : 30));
+      PROOFS.unshift({
+        id: "prf-" + Date.now(),
+        accountId: acc.id,
+        accountName: name,
+        phone,
+        planId: plan.id,
+        planName: plan.name,
+        price: plan.price,
+        durationDays: days,
+        ref,
+        fileName: selectedProofName,
+        proofImage: selectedProofDataUrl,
+        status: "pending",
+        createdAt: new Date().toLocaleString("pt-BR")
+      });
+
+      syncToJsonBin();
+      renderProfile();
+      closeGameModal();
+      alert("Comprovativo enviado! Aguarde a confirmação no painel de ADM.");
     }
 
     function toggleGpAccordion(id) {
@@ -1585,19 +1573,22 @@
       ];
       const bars = g.ratingBars || [0, 0, 0, 0, 0];
       const reviews = Array.isArray(g.reviews) ? g.reviews : [];
+      const dlAllowed = canUserDownload();
       const versionsHtml = (g.versions || []).map(v => `
         <div class="donor-row" style="margin-top:8px">
           <div>
             <strong>${v.ver}</strong>
             <div class="brand-sub">${v.note}</div>
           </div>
-          <button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="alert('Baixando ${g.title} (${v.ver})...')">${v.size}</button>
+          <button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="guardDownload('${g.title.replace(/'/g, "\\'")}', '${v.ver} · ${v.size}')">${dlAllowed ? v.size : "Bloqueado"}</button>
         </div>
       `).join("");
 
       const backdrop = document.getElementById("modalBackdrop");
       document.getElementById("modalHeaderBar").style.display = "none";
       backdrop.classList.add("game-page-open", "open");
+
+      const ctaText = g.status === "soon" ? "EM BREVE" : dlAllowed ? `⬇ BAIXAR · ${g.size}` : "DOWNLOAD BLOQUEADO";
 
       document.getElementById("modalContent").innerHTML = `
         <div class="gp-hero-banner">
@@ -1617,9 +1608,7 @@
                 <div class="gp-hero-stars">★ ${g.rating}</div>
               </div>
             </div>
-            <button class="gp-hero-cta" onclick="alert('Baixando ${g.title} (${g.size})...')">
-              ${g.status === "soon" ? "EM BREVE" : `⬇ BAIXAR · ${g.size}`}
-            </button>
+            <button class="gp-hero-cta" onclick="${g.status === "soon" ? "" : `guardDownload('${g.title.replace(/'/g, "\\'")}', '${g.size}')`}">${ctaText}</button>
             <button class="gp-choose-btn" onclick="toggleGpAccordion('gpVersionsPanel');document.getElementById('gpVersionsPanel').scrollIntoView({behavior:'smooth'})">
               ↺ Escolher a versão · ${(g.versions || []).length} versões
             </button>
@@ -1632,9 +1621,7 @@
 
         <div class="gp-body">
           <div class="gp-sec-title">Capturas</div>
-          <div class="gp-shots">
-            ${shots.map(src => `<img src="${src}" alt="${g.title}">`).join("")}
-          </div>
+          <div class="gp-shots">${shots.map(src => `<img src="${src}" alt="${g.title}">`).join("")}</div>
 
           <div class="gp-sec-title">Novidades da versão</div>
           <div class="gp-card">
@@ -1659,12 +1646,7 @@
 
           <div class="gp-sec-title">Destaques</div>
           <div class="gp-card" style="padding:0;overflow:hidden">
-            ${highlights.map(h => `
-              <div class="gp-feature-row">
-                <span class="gp-feature-ic">${h.icon}</span>
-                <span>${h.text}</span>
-              </div>
-            `).join("")}
+            ${highlights.map(h => `<div class="gp-feature-row"><span class="gp-feature-ic">${h.icon}</span><span>${h.text}</span></div>`).join("")}
           </div>
 
           <div class="gp-notes-box">
@@ -1725,13 +1707,7 @@
                 </div>
                 <p style="font-size:14px;line-height:1.5;white-space:pre-line;color:#e6ebe8">${r.text}</p>
                 <div class="brand-sub" style="margin-top:8px">${r.ver}</div>
-                ${r.reply ? `
-                  <div class="gp-dev-reply">
-                    <div class="gp-dev-title">↩ RESPOSTA DO DESENVOLVEDOR</div>
-                    <div style="font-size:13px;line-height:1.5;color:#f1dfde">${r.reply}</div>
-                    <div class="gp-dev-sig">— Equipe Moz ports</div>
-                  </div>
-                ` : ""}
+                ${r.reply ? `<div class="gp-dev-reply"><div class="gp-dev-title">↩ RESPOSTA DO DESENVOLVEDOR</div><div style="font-size:13px;line-height:1.5;color:#f1dfde">${r.reply}</div><div class="gp-dev-sig">— Equipe Moz ports</div></div>` : ""}
               </div>
             `).join("") : `<div class="gp-card"><p class="brand-sub">Nenhuma avaliação ainda. Seja o primeiro a avaliar.</p></div>`}
           </div>
@@ -1752,14 +1728,15 @@
 
         <div class="gp-bottom-bar">
           <img class="gp-bottom-cover" src="${g.cover}" alt="${g.title}">
-          <button class="gp-dl-btn" onclick="alert('Baixando ${g.title} (${g.size})...')">
-            ${g.status === "soon" ? "EM BREVE" : `⬇ BAIXAR · ${g.size}`}
-          </button>
+          <button class="gp-dl-btn" onclick="${g.status === "soon" ? "" : `guardDownload('${g.title.replace(/'/g, "\\'")}', '${g.size}')`}">${ctaText}</button>
         </div>
       `;
     }
 
     function openReviewModal(gameId) {
+      if (!canUserReview()) {
+        return alert("Avaliações bloqueadas para esta conta pelo painel de ADM.");
+      }
       closeGameModal();
       document.getElementById("modalTitle").textContent = "Avaliar jogo";
       document.getElementById("modalContent").innerHTML = `
@@ -1786,10 +1763,12 @@
       const device = (document.getElementById("revDevice").value || "Android").trim();
       const text = (document.getElementById("revText").value || "").trim();
       if (!text) return alert("Digite sua avaliação.");
+      const acc = getActiveAccount();
       g.reviews = g.reviews || [];
       g.reviews.unshift({
         avatar: name.slice(0, 2).toUpperCase(),
         name,
+        supporter: isPlanActive(acc),
         stars,
         meta: "agora",
         device,
@@ -1827,6 +1806,7 @@
         return;
       }
 
+      const pendingCount = PROOFS.filter(p => p.status === "pending").length;
       document.getElementById("modalContent").innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
           <strong>Painel de ADM · Moz ports</strong>
@@ -1836,6 +1816,7 @@
           </div>
         </div>
         <div class="adm-tabs">
+          <button class="chip ${tab === "accounts" ? "active" : ""}" onclick="openAdminPanel('accounts')">Contas & Pag. (${pendingCount})</button>
           <button class="chip ${tab === "add" ? "active" : ""}" onclick="openAdminPanel('add')">+ Novo jogo</button>
           <button class="chip ${tab === "plans" ? "active" : ""}" onclick="openAdminPanel('plans')">Planos (${PLANS.length})</button>
           <button class="chip ${tab === "reviews" ? "active" : ""}" onclick="openAdminPanel('reviews')">Avaliações</button>
@@ -1879,11 +1860,144 @@
       }
     }
 
+    function admApproveProof(proofId) {
+      const pr = PROOFS.find(p => p.id === proofId);
+      if (!pr) return;
+      pr.status = "approved";
+      const acc = ACCOUNTS.find(a => a.id === pr.accountId);
+      const days = Number(pr.durationDays || 30);
+      const expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
+
+      if (acc) {
+        acc.status = "active";
+        acc.planId = pr.planId;
+        acc.planName = pr.planName;
+        acc.amount = pr.price;
+        acc.expiresAt = expiresAt;
+        acc.permissions = acc.permissions || {};
+        acc.permissions.canDownload = true;
+        acc.permissions.suspended = false;
+      }
+
+      syncToJsonBin();
+      refreshAllViews();
+      openAdminPanel("accounts");
+    }
+
+    function admRejectProof(proofId) {
+      const pr = PROOFS.find(p => p.id === proofId);
+      if (!pr) return;
+      pr.status = "rejected";
+      syncToJsonBin();
+      openAdminPanel("accounts");
+    }
+
+    function admToggleAccountPerm(accId, permKey) {
+      const acc = ACCOUNTS.find(a => a.id === accId);
+      if (!acc) return;
+      acc.permissions = acc.permissions || { canDownload: true, canReview: true, betaAccess: false, suspended: false };
+      acc.permissions[permKey] = !acc.permissions[permKey];
+      syncToJsonBin();
+      refreshAllViews();
+      renderAdminTabBody();
+    }
+
+    function admExtendAccount(accId, days) {
+      const acc = ACCOUNTS.find(a => a.id === accId);
+      if (!acc) return;
+      const base = Math.max(Date.now(), Number(acc.expiresAt || 0));
+      acc.status = "active";
+      acc.expiresAt = base + days * 24 * 60 * 60 * 1000;
+      if (!acc.amount || acc.amount === "0 MT") acc.amount = days === 7 ? "20 MT" : "150 MT";
+      if (!acc.planName || acc.planName === "Sem plano") acc.planName = days === 7 ? "Apoiador Semanal" : "Apoiador Mensal";
+      syncToJsonBin();
+      refreshAllViews();
+      renderAdminTabBody();
+    }
+
+    function admRevokePlan(accId) {
+      const acc = ACCOUNTS.find(a => a.id === accId);
+      if (!acc) return;
+      acc.status = "free";
+      acc.expiresAt = 0;
+      syncToJsonBin();
+      refreshAllViews();
+      renderAdminTabBody();
+    }
+
     function renderAdminTabBody() {
       const box = document.getElementById("adminTabBody");
       if (!box) return;
 
-      if (activeAdminTab === "add") {
+      if (activeAdminTab === "accounts") {
+        const proofsHtml = PROOFS.length
+          ? PROOFS.map(pr => `
+            <div class="adm-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <strong>${pr.accountName}</strong>
+                <span class="badge-count">${pr.status === "approved" ? "Aprovado" : pr.status === "rejected" ? "Recusado" : "Pendente"}</span>
+              </div>
+              <div class="brand-sub" style="margin-top:4px">${pr.planName} · ${pr.price} (${pr.durationDays || 30}d) · ${pr.phone || "sem tel"}</div>
+              ${pr.ref ? `<div style="font-size:13px;margin-top:6px">Ref/Texto: ${pr.ref}</div>` : ""}
+              ${pr.fileName ? `<div class="brand-sub" style="margin-top:4px">Arquivo: ${pr.fileName}</div>` : ""}
+              ${pr.proofImage ? `<img src="${pr.proofImage}" alt="Comprovativo" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin-top:8px;background:#0b0d0c">` : ""}
+              ${pr.status === "pending" ? `
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <button class="btn-gold" style="padding:8px 12px;font-size:12px" onclick="admApproveProof('${pr.id}')">Confirmar e virar Apoiador</button>
+                  <button class="btn-dark" style="padding:8px 12px;font-size:12px;color:var(--danger)" onclick="admRejectProof('${pr.id}')">Recusar</button>
+                </div>
+              ` : ""}
+            </div>
+          `).join("")
+          : `<p class="brand-sub">Nenhum comprovativo enviado ainda.</p>`;
+
+        const accsHtml = ACCOUNTS.map(acc => {
+          const p = acc.permissions || { canDownload: true, canReview: true, betaAccess: false, suspended: false };
+          const active = isPlanActive(acc);
+          const exp = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString("pt-BR") : "Sem prazo";
+          return `
+            <div class="adm-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <div>
+                  <strong>${acc.name}</strong>
+                  <div class="brand-sub">${active ? `${acc.planName} (${acc.amount}) · até ${exp}` : "Sem plano ativo"}</div>
+                </div>
+                <span class="badge-count">${p.suspended ? "Suspensa" : active ? "Ativo" : "Livre"}</span>
+              </div>
+              <div class="perm-grid">
+                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canDownload')">
+                  <span>Pode baixar</span>
+                  <strong style="color:${p.canDownload ? "var(--accent-green)" : "var(--danger)"}">${p.canDownload ? "SIM" : "NÃO"}</strong>
+                </button>
+                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canReview')">
+                  <span>Pode avaliar</span>
+                  <strong style="color:${p.canReview ? "var(--accent-green)" : "var(--danger)"}">${p.canReview ? "SIM" : "NÃO"}</strong>
+                </button>
+                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','betaAccess')">
+                  <span>Acesso betas</span>
+                  <strong style="color:${p.betaAccess ? "var(--accent-gold)" : "var(--muted)"}">${p.betaAccess ? "SIM" : "NÃO"}</strong>
+                </button>
+                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','suspended')">
+                  <span>Suspender</span>
+                  <strong style="color:${p.suspended ? "var(--danger)" : "var(--muted)"}">${p.suspended ? "SIM" : "NÃO"}</strong>
+                </button>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}',7)">+7 dias</button>
+                <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}',30)">+30 dias</button>
+                <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admRevokePlan('${acc.id}')">Tirar plano</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        box.innerHTML = `
+          <div class="section-head"><div class="section-title">Comprovativos</div></div>
+          ${proofsHtml}
+          <div class="section-head" style="margin-top:16px"><div class="section-title">Contas e permissões</div></div>
+          ${accsHtml}
+        `;
+      } else if (activeAdminTab === "add") {
         box.innerHTML = `
           <input class="adm-field" id="admTitle" placeholder="Nome do jogo">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -1910,10 +2024,11 @@
         box.innerHTML = `
           <div class="plan-card">
             <strong style="display:block;margin-bottom:8px">Adicionar plano de apoiador</strong>
-            <input class="adm-field" id="planName" placeholder="Nome do plano (ex: Apoiador Plus)">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-              <input class="adm-field" id="planPrice" placeholder="Valor (ex: 20 MT / 150 MT)">
-              <input class="adm-field" id="planPeriod" placeholder="Período (ex: mês)">
+            <input class="adm-field" id="planName" placeholder="Nome do plano (ex: Apoiador Semanal)">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+              <input class="adm-field" id="planPrice" placeholder="Valor (ex: 20 MT)">
+              <input class="adm-field" id="planPeriod" placeholder="Período (semana/mês)">
+              <input class="adm-field" type="number" id="planDays" placeholder="Dias (7/30)">
             </div>
             <input class="adm-field" id="planPerks" placeholder="Benefícios do plano">
             <button class="btn-gold" style="width:100%" onclick="admAddPlan()">Salvar plano</button>
@@ -1924,9 +2039,10 @@
                 <strong>${p.name}</strong>
                 <button class="btn-dark" style="padding:5px 10px;font-size:12px;color:var(--danger)" onclick="admDeletePlan(${idx})">Remover</button>
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
                 <input class="adm-field" id="plan_price_${idx}" value="${p.price.replace(/"/g, "&quot;")}">
                 <input class="adm-field" id="plan_period_${idx}" value="${p.period.replace(/"/g, "&quot;")}">
+                <input class="adm-field" type="number" id="plan_days_${idx}" value="${Number(p.durationDays || (p.period === "semana" ? 7 : 30))}">
               </div>
               <input class="adm-field" id="plan_perks_${idx}" value="${p.perks.replace(/"/g, "&quot;")}">
               <button class="btn-dark" style="width:100%" onclick="admUpdatePlan(${idx})">Atualizar plano</button>
@@ -1971,6 +2087,10 @@
       } else {
         const currentTicker = document.getElementById("tickerText").textContent;
         box.innerHTML = `
+          <div class="brand-sub" style="margin-bottom:6px">Seu número para receber pagamentos</div>
+          <input class="adm-field" id="admPayNumber" value="${getPayNumber().replace(/"/g, "&quot;")}">
+          <button class="btn-gold" style="width:100%;margin-bottom:14px" onclick="admSavePayNumber()">Salvar número</button>
+
           <div class="brand-sub" style="margin-bottom:6px">Aviso do topo (ticker)</div>
           <input class="adm-field" id="admTicker" value="${currentTicker.replace(/"/g, "&quot;")}">
           <button class="btn-gold" style="width:100%;margin-bottom:10px" onclick="admSaveTicker()">Salvar aviso</button>
@@ -1982,13 +2102,22 @@
       }
     }
 
+    function admSavePayNumber() {
+      const val = (document.getElementById("admPayNumber").value || "").trim();
+      if (!val) return alert("Digite o número.");
+      setPayNumber(val);
+      syncToJsonBin();
+      alert("Número de pagamento salvo!");
+    }
+
     function admAddPlan() {
       const name = document.getElementById("planName").value.trim();
       const price = document.getElementById("planPrice").value.trim();
       if (!name || !price) return alert("Preencha nome e valor do plano.");
       const period = (document.getElementById("planPeriod").value || "mês").trim();
+      const durationDays = Math.max(1, Number(document.getElementById("planDays").value || (period === "semana" ? 7 : 30)));
       const perks = (document.getElementById("planPerks").value || "Apoio ao Moz ports.").trim();
-      PLANS.push({ id: "p-" + Date.now(), name, price, period, perks });
+      PLANS.push({ id: "p-" + Date.now(), name, price, period, durationDays, perks });
       syncToJsonBin();
       renderAdminTabBody();
     }
@@ -1997,6 +2126,7 @@
       if (!PLANS[idx]) return;
       PLANS[idx].price = (document.getElementById(`plan_price_${idx}`).value || PLANS[idx].price).trim();
       PLANS[idx].period = (document.getElementById(`plan_period_${idx}`).value || PLANS[idx].period).trim();
+      PLANS[idx].durationDays = Math.max(1, Number(document.getElementById(`plan_days_${idx}`).value || 30));
       PLANS[idx].perks = (document.getElementById(`plan_perks_${idx}`).value || PLANS[idx].perks).trim();
       syncToJsonBin();
       alert("Plano atualizado!");
@@ -2023,21 +2153,10 @@
       const fileNote = selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Adicionado pelo ADM";
 
       GAMES.unshift({
-        id,
-        title,
-        genre,
-        rating: "—",
-        ratingCount: "0 avaliações",
-        status,
+        id, title, genre, rating: "—", ratingCount: "0 avaliações", status,
         badge: status === "soon" ? "EM BREVE" : status === "beta" ? `BETA · ${versionTag}` : "NOVO",
-        size,
-        note,
-        about,
-        versionTag,
-        versionDate: new Date().toLocaleDateString("pt-BR"),
-        versions: [{ ver: versionTag, size, note: fileNote }],
-        reviews: [],
-        cover
+        size, note, about, versionTag, versionDate: new Date().toLocaleDateString("pt-BR"),
+        versions: [{ ver: versionTag, size, note: fileNote }], reviews: [], cover
       });
       selectedAdmFile = null;
       syncToJsonBin();
@@ -2106,8 +2225,13 @@
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(TICKER_KEY);
       localStorage.removeItem(PLANS_KEY);
+      localStorage.removeItem(ACCOUNTS_KEY);
+      localStorage.removeItem(PROOFS_KEY);
+      localStorage.removeItem(PAY_NUM_KEY);
       GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
       PLANS = JSON.parse(JSON.stringify(DEFAULT_PLANS));
+      ACCOUNTS = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      PROOFS = [];
       heroIndex = 0;
       document.getElementById("tickerText").textContent = "ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!";
       syncToJsonBin();
@@ -2120,6 +2244,7 @@
       renderHomeSections();
       renderLibrary();
       renderDonors();
+      renderProfile();
     }
 
     function openSearchModal() {
@@ -2186,10 +2311,7 @@
           f.phase += 0.015;
           f.y += f.vy;
           f.x += f.vx + Math.sin(f.phase) * 0.28;
-          if (f.y > h + 6) {
-            f.y = -6;
-            f.x = Math.random() * w;
-          }
+          if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
           if (f.x > w + 6) f.x = -6;
           if (f.x < -6) f.x = w + 6;
           ctx.beginPath();
