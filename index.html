@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHADOW HUB</title>
+  <title>Moz ports</title>
   <style>
     :root {
       --bg: #0c0d0c;
@@ -198,6 +198,10 @@
       background: var(--surface); border: 1px solid var(--border); cursor: pointer;
       transition: transform 0.2s cubic-bezier(.22,.61,.36,1), border-color 0.2s ease, box-shadow 0.2s ease;
     }
+    .game-tile.category-enter {
+      opacity: 0;
+      animation: categoryGameIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
     .game-tile:hover {
       transform: translateY(-3px);
       border-color: rgba(245, 185, 66, 0.35);
@@ -218,6 +222,23 @@
     .game-tile .info { padding: 10px; }
     .game-tile .name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .game-tile .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    @keyframes categoryGameIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.94);
+        filter: blur(4px);
+      }
+      65% {
+        opacity: 1;
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
 
     /* Chips */
     .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
@@ -364,7 +385,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 7v6c0 5 3.4 8.7 8 9 4.6-.3 8-4 8-9V7l-8-5z"/></svg>
         </div>
         <div>
-          <div class="brand-title">SHADOW <span>HUB</span></div>
+          <div class="brand-title">MOZ <span>PORTS</span></div>
           <div class="brand-sub">Boas festas, Rodri</div>
         </div>
       </div>
@@ -413,7 +434,7 @@
 
       <section class="section">
         <div class="section-head">
-          <div class="section-title">Apoiadores <span class="badge-count" style="font-weight:400;margin-left:6px">Quem mantém o Shadow vivo</span></div>
+          <div class="section-title">Apoiadores <span class="badge-count" style="font-weight:400;margin-left:6px">Quem mantém o Moz ports vivo</span></div>
           <button class="link-btn" data-nav="apoiadores">Ver todos →</button>
         </div>
         <div class="h-scroll" id="homeDonors"></div>
@@ -457,7 +478,7 @@
         <div style="display:inline-grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--surface);border:1px solid var(--border);margin-bottom:6px">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2"><path d="M12 2L4 7v6c0 5 3.4 8.7 8 9 4.6-.3 8-4 8-9V7l-8-5z"/></svg>
         </div>
-        <h2 style="font-size:24px;font-weight:900;margin-top:4px">Quem mantém<br/>o Shadow vivo</h2>
+        <h2 style="font-size:24px;font-weight:900;margin-top:4px">Quem mantém<br/>o Moz ports vivo</h2>
         <p style="color:var(--muted);font-size:13px;margin-top:8px">
           Cada jogo daqui existe porque alguém apoiou. Entre para o grupo e jogue as betas antes de todo mundo.
         </p>
@@ -486,7 +507,7 @@
     <main id="tab-perfil" class="hidden section">
       <div class="section-head"><div class="section-title">Perfil</div></div>
       <div class="donor-row">
-        <div><strong>Rodri (RF)</strong><div class="brand-sub">Shadow Hub • Edição Festiva</div></div>
+        <div><strong>Rodri (RF)</strong><div class="brand-sub">Moz ports • Edição Festiva</div></div>
         <span class="badge-count">Membro</span>
       </div>
     </main>
@@ -693,7 +714,7 @@
       setTimeout(() => { didSwipe = false; }, 50);
     });
 
-    function renderHomeSections() {
+    function renderHomeSections(animateCategory = false) {
       const dbfz = GAMES.find(x => x.id === "dbfz");
       document.getElementById("continueCard").innerHTML = `
         <img src="${dbfz.cover}" alt="${dbfz.title}">
@@ -740,18 +761,19 @@
         <button class="chip ${c === activeGenre ? "active" : ""}" onclick="setGenre('${c}')">${c}</button>
       `).join("");
 
-      renderAvailGrid();
+      renderAvailGrid(animateCategory);
     }
 
     function setGenre(genre) {
       activeGenre = genre;
-      renderHomeSections();
+      renderHomeSections(true);
     }
 
-    function renderAvailGrid() {
+    function renderAvailGrid(animateCategory = false) {
       const list = GAMES.filter(g => activeGenre === "Todos" || g.genre === activeGenre);
-      document.getElementById("availGrid").innerHTML = list.map(g => `
-        <div class="game-tile" onclick="animateAndOpenGame(this, '${g.id}')">
+      const grid = document.getElementById("availGrid");
+      grid.innerHTML = list.map((g, i) => `
+        <div class="game-tile ${animateCategory ? "category-enter" : ""}" style="${animateCategory ? `animation-delay:${i * 55}ms` : ""}" onclick="animateAndOpenGame(this, '${g.id}')">
           <div class="thumb">
             <img src="${g.cover}" alt="${g.title}">
             <span class="flag ${g.status === "soon" ? "soon" : ""}">${g.badge.split(" ")[0]}</span>
