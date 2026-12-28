@@ -567,35 +567,6 @@
     }
 
     /* Profile additions */
-    .profile-banner {
-      border-radius: 22px; padding: 18px 16px;
-      background:
-        radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--profile-color) 28%, transparent), transparent 60%),
-        linear-gradient(180deg, var(--surface-2), var(--surface));
-      border: 1px solid color-mix(in srgb, var(--profile-color) 42%, rgba(255,255,255,0.09));
-      box-shadow: 0 14px 32px rgba(0,0,0,0.42);
-    }
-    .profile-top { display: flex; align-items: center; gap: 14px; }
-    .profile-avatar {
-      width: 60px; height: 60px; border-radius: 999px; flex-shrink: 0;
-      display: grid; place-items: center; font-weight: 900; font-size: 18px;
-      color: #0b0d0c;
-      background: var(--profile-color);
-      box-shadow: 0 0 22px color-mix(in srgb, var(--profile-color) 45%, transparent);
-    }
-    .profile-actions-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px;
-    }
-    .profile-action-btn {
-      padding: 12px 14px; border-radius: 16px;
-      background: linear-gradient(180deg, rgba(28, 34, 31, 0.95), rgba(18, 22, 20, 0.95));
-      border: 1px solid var(--border); color: var(--text);
-      font-size: 13px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between;
-      transition: transform 0.14s ease, border-color 0.16s ease;
-    }
-    .profile-action-btn:hover { border-color: color-mix(in srgb, var(--profile-color) 55%, transparent); }
-    .profile-action-btn:active { transform: scale(0.96); }
     .medal-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .medal-pill {
       padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
@@ -608,14 +579,67 @@
       transition: transform 0.14s ease, border-color 0.14s ease;
     }
     .color-swatch.active { border-color: #ffffff; transform: scale(1.07); box-shadow: 0 0 16px rgba(255,255,255,0.28); }
-    .donate-cta-card {
-      margin-top: 12px; padding: 16px; border-radius: 20px; cursor: pointer;
-      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(20, 24, 22, 0.96));
-      border: 1px solid rgba(245, 185, 66, 0.38);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      transition: transform 0.15s ease;
+
+    /* Amigos & Chat de Natal */
+    .friend-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 18px; margin-top: 10px;
+      background: linear-gradient(180deg, rgba(26, 33, 30, 0.94), rgba(16, 20, 18, 0.94));
+      border: 1px solid var(--border);
     }
-    .donate-cta-card:active { transform: scale(0.97); }
+    .friend-avatar {
+      width: 44px; height: 44px; border-radius: 999px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 900; font-size: 14px;
+      background: radial-gradient(circle at 30% 25%, #234736, #111916);
+      border: 2px solid var(--accent-green); color: var(--accent-green);
+    }
+    .xmas-chat-wrap {
+      display: flex; flex-direction: column; height: calc(100vh - 135px);
+      border-radius: 24px; overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(224, 82, 82, 0.22), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(110, 231, 168, 0.16), transparent 50%),
+        linear-gradient(180deg, #16221d, #0b110e);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.65);
+    }
+    .xmas-chat-header {
+      padding: 12px 14px;
+      display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(90deg, rgba(138, 28, 36, 0.55), rgba(20, 56, 39, 0.55));
+      border-bottom: 1px solid rgba(245, 185, 66, 0.28);
+    }
+    .xmas-chat-msgs {
+      flex: 1; overflow-y: auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .xmas-msg {
+      max-width: 78%; padding: 10px 13px; border-radius: 16px;
+      font-size: 13px; line-height: 1.45; word-break: break-word;
+    }
+    .xmas-msg.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #c93b3b, #8f1d24);
+      color: #fff; border-bottom-right-radius: 4px;
+      box-shadow: 0 6px 16px rgba(201, 59, 59, 0.3);
+    }
+    .xmas-msg.them {
+      align-self: flex-start;
+      background: linear-gradient(135deg, #1b4d37, #112e21);
+      color: #eef8f2; border: 1px solid rgba(110, 231, 168, 0.25);
+      border-bottom-left-radius: 4px;
+    }
+    .xmas-msg-time { font-size: 10px; opacity: 0.72; margin-top: 4px; text-align: right; }
+    .xmas-chat-bar {
+      display: flex; gap: 8px; padding: 10px 12px;
+      background: rgba(12, 17, 15, 0.94);
+      border-top: 1px solid rgba(245, 185, 66, 0.24);
+    }
+    .xmas-chat-input {
+      flex: 1; padding: 11px 14px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14); background: #141a17;
+      color: var(--text); font-size: 13px; outline: none;
+    }
 
     /* Search result animations */
     .search-result-item { cursor: pointer; animation: fadeSlideUp 0.25s cubic-bezier(.22,.61,.36,1) both; }
@@ -968,8 +992,7 @@
 
     <!-- TAB: AMIGOS -->
     <main id="tab-amigos" class="hidden section">
-      <div class="section-head"><div class="section-title">Amigos</div></div>
-      <p class="brand-sub">Nenhum amigo adicionado ainda.</p>
+      <div id="friendsContent"></div>
     </main>
 
     <!-- TAB: PERFIL -->
@@ -1228,6 +1251,9 @@
     const PROOFS_KEY = "moz_ports_proofs_v1";
     const ACTIVE_ACC_KEY = "moz_ports_active_account_v1";
     const ACCOUNT_CREATED_KEY = "moz_ports_account_created_v1";
+    const FRIENDS_KEY = "moz_ports_friends_v1";
+    const FRIEND_REQS_KEY = "moz_ports_friend_requests_v1";
+    const FRIEND_CHATS_KEY = "moz_ports_friend_chats_v1";
     const ADMIN_PASS = "Rodri2012";
     const ADMIN_AUTH_KEY = "moz_ports_admin_auth_v1";
 
@@ -1287,6 +1313,24 @@
     }
     function saveProofs() { try { localStorage.setItem(PROOFS_KEY, JSON.stringify(PROOFS)); } catch (e) {} }
 
+    function loadFriends() {
+      const f = readJson(FRIENDS_KEY, []);
+      return Array.isArray(f) ? f : [];
+    }
+    function saveFriends() { try { localStorage.setItem(FRIENDS_KEY, JSON.stringify(FRIENDS)); } catch (e) {} }
+
+    function loadFriendRequests() {
+      const r = readJson(FRIEND_REQS_KEY, []);
+      return Array.isArray(r) ? r : [];
+    }
+    function saveFriendRequests() { try { localStorage.setItem(FRIEND_REQS_KEY, JSON.stringify(FRIEND_REQUESTS)); } catch (e) {} }
+
+    function loadFriendChats() {
+      const c = readJson(FRIEND_CHATS_KEY, {});
+      return c && typeof c === "object" ? c : {};
+    }
+    function saveFriendChats() { try { localStorage.setItem(FRIEND_CHATS_KEY, JSON.stringify(FRIEND_CHATS)); } catch (e) {} }
+
     function getPayNumber() {
       return localStorage.getItem(PAY_NUM_KEY) || DEFAULT_PAY_NUMBER;
     }
@@ -1299,6 +1343,9 @@
     let MEDALS = loadMedals();
     let ACCOUNTS = loadAccounts();
     let PROOFS = loadProofs();
+    let FRIENDS = loadFriends();
+    let FRIEND_REQUESTS = loadFriendRequests();
+    let FRIEND_CHATS = loadFriendChats();
     let activeAccountId = localStorage.getItem(ACTIVE_ACC_KEY) || ACCOUNTS[0].id;
     let selectedAdmFile = null;
     let selectedProofDataUrl = "";
@@ -1449,6 +1496,18 @@
           PROOFS = record.proofs;
           saveProofs();
         }
+        if (Array.isArray(record.friends)) {
+          FRIENDS = record.friends;
+          saveFriends();
+        }
+        if (Array.isArray(record.friendRequests)) {
+          FRIEND_REQUESTS = record.friendRequests;
+          saveFriendRequests();
+        }
+        if (record.friendChats && typeof record.friendChats === "object") {
+          FRIEND_CHATS = record.friendChats;
+          saveFriendChats();
+        }
         if (record.payNumber) {
           setPayNumber(record.payNumber);
         }
@@ -1466,6 +1525,9 @@
       saveMedals();
       saveAccounts();
       saveProofs();
+      saveFriends();
+      saveFriendRequests();
+      saveFriendChats();
       const ticker = document.getElementById("tickerText").textContent;
       try { localStorage.setItem(TICKER_KEY, ticker); } catch (e) {}
 
@@ -1483,6 +1545,9 @@
             games: GAMES,
             accounts: ACCOUNTS,
             proofs: PROOFS,
+            friends: FRIENDS,
+            friendRequests: FRIEND_REQUESTS,
+            friendChats: FRIEND_CHATS,
             payNumber: getPayNumber()
           })
         });
@@ -1738,6 +1803,259 @@
       }).join("");
     }
 
+    function getFriendPairKey(a, b) {
+      return [a, b].sort().join("__");
+    }
+
+    function areFriends(myId, otherId) {
+      return FRIENDS.some(f => (f.a === myId && f.b === otherId) || (f.a === otherId && f.b === myId));
+    }
+
+    function getFriendRequestStatus(myId, otherId) {
+      const sent = FRIEND_REQUESTS.find(r => r.fromId === myId && r.toId === otherId && r.status === "pending");
+      if (sent) return "sent";
+      const recv = FRIEND_REQUESTS.find(r => r.fromId === otherId && r.toId === myId && r.status === "pending");
+      if (recv) return "received";
+      return "none";
+    }
+
+    function sendFriendRequest(targetId) {
+      const me = getActiveAccount();
+      if (!me || me.id === targetId) return;
+      if (areFriends(me.id, targetId)) return alert("Vocês já são amigos!");
+      const existing = FRIEND_REQUESTS.find(r =>
+        r.status === "pending" &&
+        ((r.fromId === me.id && r.toId === targetId) || (r.fromId === targetId && r.toId === me.id))
+      );
+      if (existing) return alert("Pedido de amizade já pendente.");
+
+      FRIEND_REQUESTS.unshift({
+        id: "freq-" + Date.now(),
+        fromId: me.id,
+        toId: targetId,
+        status: "pending",
+        createdAt: new Date().toLocaleString("pt-BR")
+      });
+      syncToJsonBin();
+      renderFriendsTab();
+      openAccountFriendModal(targetId);
+      alert("Pedido de amizade enviado!");
+    }
+
+    function acceptFriendRequest(reqId) {
+      const req = FRIEND_REQUESTS.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = "accepted";
+      if (!areFriends(req.fromId, req.toId)) {
+        FRIENDS.push({ a: req.fromId, b: req.toId, since: new Date().toLocaleDateString("pt-BR") });
+      }
+      const pairKey = getFriendPairKey(req.fromId, req.toId);
+      if (!Array.isArray(FRIEND_CHATS[pairKey]) || !FRIEND_CHATS[pairKey].length) {
+        FRIEND_CHATS[pairKey] = [
+          {
+            senderId: req.fromId,
+            text: "🎄 Feliz Natal! Agora somos amigos no Moz ports.",
+            time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+          }
+        ];
+      }
+      syncToJsonBin();
+      renderFriendsTab();
+    }
+
+    function rejectFriendRequest(reqId) {
+      const req = FRIEND_REQUESTS.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = "rejected";
+      syncToJsonBin();
+      renderFriendsTab();
+    }
+
+    function openAccountFriendModal(accId) {
+      const acc = ACCOUNTS.find(a => a.id === accId);
+      if (!acc) return;
+      const me = getActiveAccount();
+      const isMe = me.id === acc.id;
+      const isFriend = !isMe && areFriends(me.id, acc.id);
+      const reqStatus = isMe ? "self" : getFriendRequestStatus(me.id, acc.id);
+      const initials = (acc.name || "MP").trim().slice(0, 2).toUpperCase();
+      const medals = Array.isArray(acc.medals) ? acc.medals : [];
+
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Perfil da conta";
+      document.getElementById("modalContent").innerHTML = `
+        <div class="plan-card" style="text-align:center">
+          <div class="friend-avatar" style="width:66px;height:66px;font-size:22px;margin:0 auto 10px;border-color:${acc.profileColor || "#6ee7a8"};color:${acc.profileColor || "#6ee7a8"}">${initials}</div>
+          <div style="font-size:20px;font-weight:900">${acc.name}</div>
+          <div class="brand-sub" style="margin-top:4px">${isPlanActive(acc) ? acc.planName : "Sem plano ativo"}${acc.device ? ` · ${acc.device}` : ""}</div>
+          ${medals.length ? `<div class="medal-list" style="justify-content:center;margin-top:10px">${medals.map(m => `<span class="medal-pill">🏅 ${m}</span>`).join("")}</div>` : ""}
+          <div style="margin-top:16px">
+            ${isMe
+              ? `<span class="badge-count">Esta é a sua conta</span>`
+              : isFriend
+                ? `<button class="btn-gold" style="width:100%" onclick="closeGameModal();openChristmasChat('${acc.id}')">🎄 Abrir chat de Natal</button>`
+                : reqStatus === "sent"
+                  ? `<button class="btn-dark" style="width:100%" disabled>Pedido enviado (aguardando aceitar)</button>`
+                  : reqStatus === "received"
+                    ? `<button class="btn-gold" style="width:100%" onclick="document.querySelector('.nav-btn[data-nav=\"amigos\"]').click();closeGameModal()">Ver pedido na aba Amigos</button>`
+                    : `<button class="btn-gold" style="width:100%" onclick="sendFriendRequest('${acc.id}')">Enviar pedido de amizade</button>`
+            }
+          </div>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function openChristmasChat(friendId) {
+      const friend = ACCOUNTS.find(a => a.id === friendId);
+      const me = getActiveAccount();
+      if (!friend || !me) return;
+
+      closeGameModal();
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("fullpage-open", "open");
+
+      const pairKey = getFriendPairKey(me.id, friend.id);
+      const msgs = Array.isArray(FRIEND_CHATS[pairKey]) ? FRIEND_CHATS[pairKey] : [];
+      const initials = (friend.name || "AM").trim().slice(0, 2).toUpperCase();
+
+      document.getElementById("modalContent").innerHTML = `
+        <div class="xmas-chat-wrap">
+          <div class="xmas-chat-header">
+            <button class="gp-back" style="width:36px;height:36px;font-size:17px" onclick="closeGameModal()" aria-label="Voltar">←</button>
+            <div class="friend-avatar" style="width:38px;height:38px;font-size:13px">${initials}</div>
+            <div style="min-width:0">
+              <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🎄 ${friend.name}</div>
+              <div class="brand-sub">Chat de Natal · Amigos</div>
+            </div>
+          </div>
+          <div class="xmas-chat-msgs" id="xmasChatMsgs">
+            ${msgs.length ? msgs.map(m => {
+              const isMine = m.senderId === me.id;
+              return `
+                <div class="xmas-msg ${isMine ? "me" : "them"}">
+                  <div>${m.text.replace(/</g, "&lt;")}</div>
+                  <div class="xmas-msg-time">${m.time || ""}</div>
+                </div>
+              `;
+            }).join("") : `<div class="brand-sub" style="text-align:center;margin:auto">✨ Comece a conversa de Natal com ${friend.name}!</div>`}
+          </div>
+          <form class="xmas-chat-bar" onsubmit="event.preventDefault();sendChristmasMessage('${friend.id}')">
+            <input class="xmas-chat-input" id="xmasChatInput" placeholder="Escreva uma mensagem de Natal..." autocomplete="off">
+            <button type="submit" class="btn-gold" style="padding:10px 16px;font-size:13px">Enviar</button>
+          </form>
+        </div>
+      `;
+      const listEl = document.getElementById("xmasChatMsgs");
+      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function sendChristmasMessage(friendId) {
+      const input = document.getElementById("xmasChatInput");
+      const text = (input ? input.value : "").trim();
+      if (!text) return;
+      const me = getActiveAccount();
+      const pairKey = getFriendPairKey(me.id, friendId);
+      if (!Array.isArray(FRIEND_CHATS[pairKey])) FRIEND_CHATS[pairKey] = [];
+      FRIEND_CHATS[pairKey].push({
+        senderId: me.id,
+        text,
+        time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      });
+      input.value = "";
+      syncToJsonBin();
+      openChristmasChat(friendId);
+    }
+
+    function renderFriendsTab() {
+      const box = document.getElementById("friendsContent");
+      if (!box) return;
+      const me = getActiveAccount();
+
+      const receivedReqs = FRIEND_REQUESTS.filter(r => r.toId === me.id && r.status === "pending");
+      const sentReqs = FRIEND_REQUESTS.filter(r => r.fromId === me.id && r.status === "pending");
+      const friendIds = FRIENDS
+        .filter(f => f.a === me.id || f.b === me.id)
+        .map(f => (f.a === me.id ? f.b : f.a));
+      const friendAccounts = ACCOUNTS.filter(a => friendIds.includes(a.id));
+      const discoverAccounts = ACCOUNTS.filter(a => a.id !== "acc-convidado" && a.id !== me.id && !friendIds.includes(a.id));
+
+      box.innerHTML = `
+        <div class="section-head">
+          <div class="section-title">Amigos <span class="badge-count">${friendAccounts.length}</span></div>
+        </div>
+
+        ${receivedReqs.length ? `
+          <div class="section-head"><div class="section-title" style="font-size:15px">Pedidos recebidos <span class="badge-count">${receivedReqs.length}</span></div></div>
+          ${receivedReqs.map(req => {
+            const fromAcc = ACCOUNTS.find(a => a.id === req.fromId) || { name: "Jogador" };
+            return `
+              <div class="friend-card">
+                <div>
+                  <strong>${fromAcc.name}</strong>
+                  <div class="brand-sub">Quer ser seu amigo · ${req.createdAt || ""}</div>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn-gold" style="padding:7px 12px;font-size:12px" onclick="acceptFriendRequest('${req.id}')">Aceitar</button>
+                  <button class="btn-dark" style="padding:7px 10px;font-size:12px;color:var(--danger)" onclick="rejectFriendRequest('${req.id}')">Recusar</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        ` : ""}
+
+        ${friendAccounts.length ? friendAccounts.map(f => {
+          const initials = (f.name || "AM").trim().slice(0, 2).toUpperCase();
+          return `
+            <div class="friend-card">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer" onclick="openAccountFriendModal('${f.id}')">
+                <div class="friend-avatar">${initials}</div>
+                <div style="min-width:0">
+                  <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</strong>
+                  <div class="brand-sub">🎄 Amigo · Chat de Natal disponível</div>
+                </div>
+              </div>
+              <button class="btn-gold" style="padding:8px 13px;font-size:12px;flex-shrink:0" onclick="openChristmasChat('${f.id}')">Chat</button>
+            </div>
+          `;
+        }).join("") : `<p class="brand-sub" style="margin-bottom:14px">Nenhum amigo adicionado ainda.</p>`}
+
+        ${sentReqs.length ? `
+          <div class="section-head" style="margin-top:16px"><div class="section-title" style="font-size:15px">Pedidos enviados</div></div>
+          ${sentReqs.map(req => {
+            const toAcc = ACCOUNTS.find(a => a.id === req.toId) || { name: "Jogador" };
+            return `
+              <div class="friend-card">
+                <div><strong>${toAcc.name}</strong><div class="brand-sub">Aguardando aceitar</div></div>
+                <span class="badge-count">Pendente</span>
+              </div>
+            `;
+          }).join("")}
+        ` : ""}
+
+        <div class="section-head" style="margin-top:18px">
+          <div class="section-title" style="font-size:15px">Contas para pedir amizade</div>
+        </div>
+        ${discoverAccounts.length ? discoverAccounts.map(acc => {
+          const initials = (acc.name || "MP").trim().slice(0, 2).toUpperCase();
+          const st = getFriendRequestStatus(me.id, acc.id);
+          return `
+            <div class="friend-card" onclick="openAccountFriendModal('${acc.id}')" style="cursor:pointer">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <div class="friend-avatar" style="border-color:${acc.profileColor || "#6ee7a8"};color:${acc.profileColor || "#6ee7a8"}">${initials}</div>
+                <div style="min-width:0">
+                  <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${acc.name}</strong>
+                  <div class="brand-sub">${isPlanActive(acc) ? acc.planName : "Conta"}</div>
+                </div>
+              </div>
+              <span class="badge-count">${st === "sent" ? "Enviado" : "Ver conta"}</span>
+            </div>
+          `;
+        }).join("") : `<p class="brand-sub">Nenhuma outra conta cadastrada no momento.</p>`}
+      `;
+    }
+
     function renderProfile() {
       applyProfileTheme();
       const acc = getActiveAccount();
@@ -1869,7 +2187,7 @@
             <div class="prof-menu-ic" style="color:var(--accent-green)">👥</div>
             <div>
               <div class="prof-menu-title">Contas (${realAccountsCount})</div>
-              <div class="prof-menu-sub">Alternar ou gerenciar contas cadastradas</div>
+              <div class="prof-menu-sub">Ver contas e enviar pedido de amizade</div>
             </div>
             <span class="prof-menu-arr">›</span>
           </button>
@@ -1900,15 +2218,17 @@
           <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
           <div>
             <div style="font-size:20px;font-weight:900">Contas</div>
-            <div class="brand-sub">Contas de pessoas reais cadastradas no Moz ports</div>
+            <div class="brand-sub">Toque em uma conta para enviar pedido de amizade</div>
           </div>
         </div>
         ${realAccounts.length ? realAccounts.map(acc => {
           const isCurrent = acc.id === activeAcc.id;
           const color = acc.profileColor || "#6ee7a8";
           const medals = Array.isArray(acc.medals) ? acc.medals : [];
+          const isFriend = !isCurrent && areFriends(activeAcc.id, acc.id);
+          const reqStatus = isCurrent ? "self" : getFriendRequestStatus(activeAcc.id, acc.id);
           return `
-            <div class="adm-item" style="border-color:${isCurrent ? color : "var(--border)"}">
+            <div class="adm-item" style="border-color:${isCurrent ? color : "var(--border)"};cursor:pointer" onclick="openAccountFriendModal('${acc.id}')">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                 <div style="display:flex;align-items:center;gap:10px;min-width:0">
                   <span style="width:14px;height:14px;border-radius:999px;background:${color};flex-shrink:0"></span>
@@ -1917,9 +2237,7 @@
                     <div class="brand-sub">${isPlanActive(acc) ? acc.planName : "Sem plano ativo"}${acc.phone ? ` · ${acc.phone}` : ""}</div>
                   </div>
                 </div>
-                <button class="${isCurrent ? "btn-dark" : "btn-gold"}" style="padding:8px 12px;font-size:12px;flex-shrink:0" onclick="switchActiveAccount('${acc.id}')">
-                  ${isCurrent ? "Atual" : "Entrar"}
-                </button>
+                <span class="badge-count">${isCurrent ? "Sua conta" : isFriend ? "Amigos" : reqStatus === "sent" ? "Pendente" : "Pedir amizade"}</span>
               </div>
               ${medals.length ? `<div class="medal-list">${medals.map(m => `<span class="medal-pill">🏅 ${m}</span>`).join("")}</div>` : ""}
             </div>
@@ -1930,14 +2248,6 @@
           </div>
         `}
       `;
-    }
-
-    function switchActiveAccount(accId) {
-      if (!ACCOUNTS.some(a => a.id === accId)) return;
-      activeAccountId = accId;
-      try { localStorage.setItem(ACTIVE_ACC_KEY, accId); } catch (e) {}
-      refreshAllViews();
-      openAccountsModal();
     }
 
     function openCustomizeProfileModal() {
@@ -3155,6 +3465,7 @@
       renderHomeSections();
       renderLibrary();
       renderDonors();
+      renderFriendsTab();
       renderProfile();
     }
 
@@ -3241,6 +3552,7 @@
         document.querySelectorAll("main").forEach(m => m.classList.add("hidden"));
         document.getElementById("tab-" + target).classList.remove("hidden");
         document.querySelectorAll(".nav-btn").forEach(n => n.classList.toggle("active", n.dataset.nav === target));
+        if (target === "amigos") renderFriendsTab();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
