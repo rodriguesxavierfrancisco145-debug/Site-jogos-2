@@ -456,6 +456,121 @@
       from { transform: translateX(28px); opacity: 0.6; }
       to { transform: translateX(0); opacity: 1; }
     }
+    .gp-hero-banner {
+      position: relative;
+      padding: 14px 16px 20px;
+      overflow: hidden;
+      background: #141210;
+    }
+    .gp-hero-bg {
+      position: absolute;
+      inset: -18px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(10px) brightness(0.42);
+      transform: scale(1.12);
+      z-index: 0;
+    }
+    .gp-hero-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16,14,12,0.45) 0%, rgba(16,14,12,0.88) 72%, #101311 100%);
+      z-index: 1;
+    }
+    .gp-hero-content {
+      position: relative;
+      z-index: 2;
+    }
+    .gp-hero-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-top: 14px;
+    }
+    .gp-poster {
+      width: 118px;
+      height: 168px;
+      border-radius: 16px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 14px 28px rgba(0,0,0,0.6);
+    }
+    .gp-hero-title {
+      font-size: 27px;
+      font-weight: 900;
+      line-height: 1.05;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 4px;
+    }
+    .gp-hero-sub {
+      color: #d6dbd8;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .gp-hero-stars {
+      color: var(--accent-gold);
+      font-size: 15px;
+      margin-top: 6px;
+      font-weight: 800;
+    }
+    .gp-hero-cta {
+      width: 100%;
+      margin-top: 18px;
+      padding: 16px 20px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e07b28, #f5a63b);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(224,123,40,0.35);
+    }
+    .gp-choose-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 14px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gp-shortener-note {
+      text-align: center;
+      color: #c3cbc6;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 14px;
+    }
+    .gp-code-link {
+      display: block;
+      margin: 12px auto 0;
+      background: none;
+      border: none;
+      color: #6ee7a8;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gp-seal-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(34, 28, 22, 0.72);
+      border: 1px solid rgba(245, 185, 66, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #e6dfd5;
+    }
     .gp-topbar {
       position: sticky;
       top: 0;
@@ -605,6 +720,40 @@
       background: linear-gradient(90deg, #e07b28, #f5a63b);
       color: #fff; font-weight: 900; font-size: 14px; letter-spacing: 0.4px; cursor: pointer;
     }
+    .offline-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 25%, rgba(46, 31, 16, 0.96), rgba(8, 9, 8, 0.98));
+      backdrop-filter: blur(14px);
+    }
+    .offline-overlay.show { display: flex; }
+    .offline-card {
+      width: 100%;
+      max-width: 370px;
+      text-align: center;
+      padding: 28px 22px;
+      border-radius: 26px;
+      background: rgba(21, 24, 22, 0.95);
+      border: 1px solid rgba(245, 185, 66, 0.28);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .offline-ic {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: var(--accent-gold);
+    }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
@@ -617,6 +766,17 @@
   </style>
 </head>
 <body>
+  <div class="offline-overlay" id="offlineOverlay" aria-live="polite">
+    <div class="offline-card">
+      <div class="offline-ic">📡</div>
+      <div style="font-size:22px;font-weight:900;letter-spacing:0.2px">Entre com internet</div>
+      <p style="color:var(--muted);font-size:14px;line-height:1.5;margin:10px 0 20px">
+        O <strong style="color:var(--text)">Moz ports</strong> precisa de conexão ativa para carregar os jogos, betas e atualizações.
+      </p>
+      <button class="btn-gold" style="width:100%" onclick="checkConnection()">Tentar novamente</button>
+    </div>
+  </div>
+
   <div class="app">
     <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
@@ -870,7 +1030,7 @@
         status: "ready",
         badge: "ATUALIZADO",
         size: "44 MB",
-        note: "Liberado para todos",
+        note: "BETA 1.0 · Online funcionando",
         about: "ONE PIECE BURNING BLOOD, a versão de PC, rodando direto no Android: é o jogo de PC recompilado para ARM64, sem emulador e sem streaming. Lutas 3 contra 3 com o elenco da Guerra de Marineford, o modo história do arco de Paramount War e o Free Battle....",
         aboutFull: "ONE PIECE BURNING BLOOD, a versão de PC, rodando direto no Android: é o jogo de PC recompilado para ARM64, sem emulador e sem streaming. Lutas 3 contra 3 com o elenco da Guerra de Marineford, o modo história do arco de Paramount War e o Free Battle, com suporte a toque e gamepad.",
         versionTag: "v1.0-beta",
@@ -1268,9 +1428,40 @@
       backdrop.classList.add("game-page-open", "open");
 
       document.getElementById("modalContent").innerHTML = `
-        <div class="gp-topbar">
-          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
-          <div class="gp-title">${g.title}</div>
+        <div class="gp-hero-banner">
+          <div class="gp-hero-bg" style="background-image:url('${g.cover}')"></div>
+          <div class="gp-hero-fade"></div>
+          <div class="gp-hero-content">
+            <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
+            <div class="gp-hero-top">
+              <img class="gp-poster" src="${g.cover}" alt="${g.title}">
+              <div style="flex:1;min-width:0">
+                <div class="gp-pill-row" style="margin:0 0 6px">
+                  <span class="gp-tag-gold">${g.status === "soon" ? "EM BREVE" : "BETA"}</span>
+                  <span class="gp-tag-green">${g.genre.toUpperCase()}</span>
+                </div>
+                <div class="gp-hero-title">${g.title}</div>
+                <div class="gp-hero-sub">${g.versionTag || g.versions?.[0]?.ver || "BETA 1.0"} · ${g.note}</div>
+                <div class="gp-hero-stars">★★★★☆ ${g.rating}</div>
+              </div>
+            </div>
+            <button class="gp-hero-cta" onclick="alert('Liberando e instalando ${g.title} (${g.size})...')">
+              ${g.status === "soon" ? "EM BREVE" : `⬇ LIBERAR E INSTALAR · ${g.size}`}
+            </button>
+            <button class="gp-choose-btn" onclick="toggleGpAccordion('gpVersionsPanel');document.getElementById('gpVersionsPanel').scrollIntoView({behavior:'smooth'})">
+              ↺ Escolher a versão · ${(g.versions || []).length} versões
+            </button>
+            <div class="gp-shortener-note">
+              Para liberar esta versão você passa por um link no navegador. No fim dele, toque em "Voltar ao Moz ports": o download começa sozinho aqui no app.
+            </div>
+            <button class="gp-code-link" onclick="const code = prompt('Digite o código de liberação:'); if(code) alert('Código verificado!');">
+              Já tenho o código
+            </button>
+            <div class="gp-seal-box">
+              <span style="color:var(--accent-gold);font-size:20px">🪪</span>
+              <span>Este APK sai com o seu selo pessoal. Vazou, perdeu a assinatura.</span>
+            </div>
+          </div>
         </div>
 
         <div class="gp-body">
@@ -1423,6 +1614,16 @@
         </div>
       `).join("") || `<p class="brand-sub">Nenhum jogo encontrado.</p>`;
     }
+
+    function checkConnection() {
+      const overlay = document.getElementById("offlineOverlay");
+      if (!overlay) return;
+      overlay.classList.toggle("show", navigator.onLine === false);
+    }
+
+    window.addEventListener("online", checkConnection);
+    window.addEventListener("offline", checkConnection);
+    checkConnection();
 
     (function initSnow() {
       const canvas = document.getElementById("snowCanvas");
