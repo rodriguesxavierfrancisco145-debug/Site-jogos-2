@@ -48,6 +48,33 @@
       box-shadow: 0 0 80px rgba(0, 0, 0, 0.85);
     }
 
+    /* Animação da capa do jogo no fundo ao clicar no carrossel */
+    #carouselBgAnim {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px) saturate(1.25) brightness(0.45);
+      transition: opacity 0.45s ease;
+    }
+    #carouselBgAnim.active {
+      opacity: 0.72;
+      animation: carouselBgReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes carouselBgReveal {
+      0% { opacity: 0; transform: translateX(-50%) scale(1.14); }
+      100% { opacity: 0.72; transform: translateX(-50%) scale(1.03); }
+    }
+
     /* Snow canvas background */
     #snowCanvas {
       position: fixed;
@@ -62,7 +89,7 @@
       opacity: 0.72;
     }
 
-    .app > *:not(#snowCanvas) {
+    .app > *:not(#snowCanvas):not(#carouselBgAnim) {
       position: relative;
       z-index: 2;
     }
@@ -819,6 +846,7 @@
   </div>
 
   <div class="app">
+    <div id="carouselBgAnim" aria-hidden="true"></div>
     <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
     <header class="topbar">
@@ -1179,6 +1207,9 @@
         amount: "0 MT",
         expiresAt: 0,
         status: "free",
+        xp: 0,
+        downloadsCount: 0,
+        bugsCount: 0,
         permissions: {
           canDownload: true,
           canReview: true,
@@ -1241,7 +1272,10 @@
             email: acc.email || "",
             medals: Array.isArray(acc.medals) ? acc.medals : [],
             profileColor: acc.profileColor || "#6ee7a8",
-            device: acc.device || ""
+            device: acc.device || "",
+            xp: Number(acc.xp || 0),
+            downloadsCount: Number(acc.downloadsCount || 0),
+            bugsCount: Number(acc.bugsCount || 0)
           }))
         : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
     }
@@ -1269,6 +1303,20 @@
     let selectedAdmFile = null;
     let selectedProofDataUrl = "";
     let selectedProofName = "";
+    let carouselBgTimer = null;
+
+    function triggerCarouselBgAnim(coverUrl) {
+      const bg = document.getElementById("carouselBgAnim");
+      if (!bg || !coverUrl) return;
+      bg.style.backgroundImage = `url('${coverUrl}')`;
+      bg.classList.remove("active");
+      void bg.offsetWidth;
+      bg.classList.add("active");
+      clearTimeout(carouselBgTimer);
+      carouselBgTimer = setTimeout(() => {
+        bg.classList.remove("active");
+      }, 2400);
+    }
 
     function getActiveAccount() {
       return ACCOUNTS.find(a => a.id === activeAccountId) || ACCOUNTS[0];
@@ -1314,7 +1362,24 @@
       if (!canUserDownload()) {
         return alert("Download bloqueado para esta conta pelo painel de ADM.");
       }
+      if (acc) {
+        acc.downloadsCount = Number(acc.downloadsCount || 0) + 1;
+        acc.xp = Number(acc.xp || 0) + 10;
+        syncToJsonBin();
+        renderProfile();
+      }
       alert(`Baixando ${gameTitle} (${sizeLabel})...`);
+    }
+
+    function reportBugAndGainXp() {
+      const acc = getActiveAccount();
+      if (acc) {
+        acc.bugsCount = Number(acc.bugsCount || 0) + 1;
+        acc.xp = Number(acc.xp || 0) + 15;
+        syncToJsonBin();
+        renderProfile();
+      }
+      alert("Abrir formulário de relato de bug com log e foto (+15 XP)");
     }
 
     function buildDonorsList() {
@@ -1373,7 +1438,10 @@
             email: acc.email || "",
             medals: Array.isArray(acc.medals) ? acc.medals : [],
             profileColor: acc.profileColor || "#6ee7a8",
-            device: acc.device || ""
+            device: acc.device || "",
+            xp: Number(acc.xp || 0),
+            downloadsCount: Number(acc.downloadsCount || 0),
+            bugsCount: Number(acc.bugsCount || 0)
           }));
           saveAccounts();
         }
@@ -1431,6 +1499,8 @@
     let activeAdminTab = "accounts";
 
     function animateAndOpenGame(el, id) {
+      const g = GAMES.find(x => x.id === id);
+      if (g) triggerCarouselBgAnim(g.cover);
       if (el) {
         el.classList.add("is-pressed");
         setTimeout(() => el.classList.remove("is-pressed"), 180);
@@ -1681,9 +1751,10 @@
       GAMES.forEach(g => {
         totalReviews += (g.reviews || []).filter(r => r.name && r.name.toLowerCase() === (acc.name || "").toLowerCase()).length;
       });
-      const xp = Math.min(100, (active ? 35 : 14) + medals.length * 20 + totalReviews * 15);
+      const xp = Number(acc.xp || 0);
       const level = 1 + Math.floor(xp / 100);
-      const xpToNext = Math.max(0, 100 - xp);
+      const xpBarPct = Math.min(100, xp % 100);
+      const xpToNext = 100 - (xp % 100);
 
       document.getElementById("profileCard").innerHTML = `
         <div class="prof-hero-card">
@@ -1710,7 +1781,7 @@
               <span>Nível ${level}</span>
               <span style="color:var(--profile-color)">${xp}/100 XP</span>
             </div>
-            <div class="prof-xp-bar"><div class="prof-xp-fill" style="width:${xp}%"></div></div>
+            <div class="prof-xp-bar"><div class="prof-xp-fill" style="width:${xpBarPct}%"></div></div>
             <div class="brand-sub">Faltam ${xpToNext} XP para o nível ${level + 1}</div>
           </div>
         </div>
@@ -1728,7 +1799,7 @@
           </div>
           <div class="prof-stat-box">
             <div style="color:#f59e0b;font-size:13px">🐞</div>
-            <div class="prof-stat-val">0</div>
+            <div class="prof-stat-val">${acc.bugsCount || 0}</div>
             <div class="prof-stat-lbl">Bugs</div>
           </div>
           <div class="prof-stat-box">
@@ -1943,6 +2014,9 @@
           amount: "0 MT",
           expiresAt: 0,
           status: "free",
+          xp: 0,
+          downloadsCount: 0,
+          bugsCount: 0,
           permissions: { canDownload: true, canReview: true, betaAccess: false, suspended: false }
         };
         ACCOUNTS.push(newAcc);
@@ -1988,6 +2062,9 @@
         amount: "0 MT",
         expiresAt: 0,
         status: "free",
+        xp: 0,
+        downloadsCount: 0,
+        bugsCount: 0,
         permissions: { canDownload: true, canReview: true, betaAccess: false, suspended: false }
       };
       ACCOUNTS.push(newAcc);
@@ -2086,6 +2163,9 @@
           amount,
           expiresAt: 0,
           status: "pending",
+          xp: 0,
+          downloadsCount: 0,
+          bugsCount: 0,
           permissions: { canDownload: true, canReview: true, betaAccess: false, suspended: false }
         };
         ACCOUNTS.push(acc);
@@ -2235,6 +2315,9 @@
           amount: plan.price,
           expiresAt: 0,
           status: "pending",
+          xp: 0,
+          downloadsCount: 0,
+          bugsCount: 0,
           permissions: {
             canDownload: true,
             canReview: true,
@@ -2282,6 +2365,7 @@
     function openGameModal(id) {
       const g = GAMES.find(x => x.id === id);
       if (!g) return;
+      triggerCarouselBgAnim(g.cover);
 
       const shots = [
         g.cover,
@@ -2444,7 +2528,7 @@
 
           <button class="gp-ghost-btn" onclick="alert('Sem mais avaliações para carregar.')">Ver todas as avaliações</button>
 
-          <div class="gp-bug-row" onclick="alert('Abrir formulário de relato de bug com log e foto')">
+          <div class="gp-bug-row" onclick="reportBugAndGainXp()">
             <div style="display:flex;align-items:center;gap:12px">
               <span style="color:var(--accent-gold);font-size:20px">🐞</span>
               <div>
@@ -2507,7 +2591,11 @@
         reply: ""
       });
       g.ratingCount = `${Number(String(g.ratingCount || "0").replace(/\D/g, "")) + 1} avaliações`;
+      if (acc) {
+        acc.xp = Number(acc.xp || 0) + 20;
+      }
       syncToJsonBin();
+      renderProfile();
       openGameModal(gameId);
     }
 
