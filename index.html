@@ -19,6 +19,7 @@
       --accent-gold-2: #df831c;
       --nav-active: #5a2328;
       --danger: #e05252;
+      --profile-color: #6ee7a8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -372,6 +373,57 @@
       border: 1px solid var(--border); margin-top: 10px; font-size: 14px;
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
+
+    /* Profile additions */
+    .profile-banner {
+      border-radius: 22px; padding: 18px 16px;
+      background:
+        radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--profile-color) 28%, transparent), transparent 60%),
+        linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid color-mix(in srgb, var(--profile-color) 42%, rgba(255,255,255,0.09));
+      box-shadow: 0 14px 32px rgba(0,0,0,0.42);
+    }
+    .profile-top { display: flex; align-items: center; gap: 14px; }
+    .profile-avatar {
+      width: 60px; height: 60px; border-radius: 999px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 900; font-size: 18px;
+      color: #0b0d0c;
+      background: var(--profile-color);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--profile-color) 45%, transparent);
+    }
+    .profile-actions-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px;
+    }
+    .profile-action-btn {
+      padding: 12px 14px; border-radius: 16px;
+      background: linear-gradient(180deg, rgba(28, 34, 31, 0.95), rgba(18, 22, 20, 0.95));
+      border: 1px solid var(--border); color: var(--text);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .profile-action-btn:hover { border-color: color-mix(in srgb, var(--profile-color) 55%, transparent); }
+    .profile-action-btn:active { transform: scale(0.96); }
+    .medal-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .medal-pill {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(245, 185, 66, 0.12); border: 1px solid rgba(245, 185, 66, 0.35);
+      color: var(--accent-gold);
+    }
+    .color-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 12px 0 16px; }
+    .color-swatch {
+      height: 40px; border-radius: 13px; border: 2px solid transparent; cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .color-swatch.active { border-color: #ffffff; transform: scale(1.07); box-shadow: 0 0 16px rgba(255,255,255,0.28); }
+    .donate-cta-card {
+      margin-top: 12px; padding: 16px; border-radius: 20px; cursor: pointer;
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(20, 24, 22, 0.96));
+      border: 1px solid rgba(245, 185, 66, 0.38);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      transition: transform 0.15s ease;
+    }
+    .donate-cta-card:active { transform: scale(0.97); }
 
     /* Search result animations */
     .search-result-item { cursor: pointer; animation: fadeSlideUp 0.25s cubic-bezier(.22,.61,.36,1) both; }
@@ -907,12 +959,33 @@
       { id: "p-mes", name: "Apoiador Mensal", price: "150 MT", period: "mês", durationDays: 30, perks: "Acesso antecipado às betas, selo VIP, downloads liberados e prioridade em pedidos por 30 dias." }
     ];
 
+    const MEDAL_PRESETS = [
+      "Fundador",
+      "Apoiador VIP",
+      "Caçador de Bugs",
+      "Veterano Beta",
+      "Top Doador",
+      "Pioneiro Moz"
+    ];
+
+    const PROFILE_COLORS = [
+      { label: "Verde", hex: "#6ee7a8" },
+      { label: "Ouro", hex: "#f5b942" },
+      { label: "Vermelho", hex: "#e05252" },
+      { label: "Azul", hex: "#38bdf8" },
+      { label: "Roxo", hex: "#a855f7" },
+      { label: "Rosa", hex: "#f472b6" }
+    ];
+
     const DEFAULT_PAY_NUMBER = "84 000 0000 (M-Pesa / e-Mola)";
     const DEFAULT_ACCOUNTS = [
       {
         id: "acc-convidado",
         name: "Convidado",
         phone: "",
+        device: "",
+        profileColor: "#6ee7a8",
+        medals: [],
         planId: "",
         planName: "Sem plano",
         amount: "0 MT",
@@ -966,7 +1039,14 @@
 
     function loadAccounts() {
       const a = readJson(ACCOUNTS_KEY, DEFAULT_ACCOUNTS);
-      return Array.isArray(a) && a.length ? a : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      return Array.isArray(a) && a.length
+        ? a.map(acc => ({
+            ...acc,
+            medals: Array.isArray(acc.medals) ? acc.medals : [],
+            profileColor: acc.profileColor || "#6ee7a8",
+            device: acc.device || ""
+          }))
+        : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
     }
     function saveAccounts() { try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(ACCOUNTS)); } catch (e) {} }
 
@@ -994,6 +1074,18 @@
 
     function getActiveAccount() {
       return ACCOUNTS.find(a => a.id === activeAccountId) || ACCOUNTS[0];
+    }
+
+    function applyProfileTheme() {
+      const acc = getActiveAccount();
+      const color = acc?.profileColor || "#6ee7a8";
+      document.documentElement.style.setProperty("--profile-color", color);
+      const pill = document.getElementById("goProfile");
+      if (pill) {
+        pill.textContent = (acc?.name || "MP").trim().slice(0, 2).toUpperCase();
+        pill.style.borderColor = color;
+        pill.style.color = color;
+      }
     }
 
     function isPlanActive(acc) {
@@ -1074,7 +1166,12 @@
           savePlans();
         }
         if (Array.isArray(record.accounts) && record.accounts.length) {
-          ACCOUNTS = record.accounts;
+          ACCOUNTS = record.accounts.map(acc => ({
+            ...acc,
+            medals: Array.isArray(acc.medals) ? acc.medals : [],
+            profileColor: acc.profileColor || "#6ee7a8",
+            device: acc.device || ""
+          }));
           saveAccounts();
         }
         if (Array.isArray(record.proofs)) {
@@ -1367,27 +1464,307 @@
     }
 
     function renderProfile() {
+      applyProfileTheme();
       const acc = getActiveAccount();
       const active = isPlanActive(acc);
       const expLabel = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString("pt-BR") : "Sem prazo";
+      const initials = (acc.name || "MP").trim().slice(0, 2).toUpperCase();
+      const medals = Array.isArray(acc.medals) ? acc.medals : [];
+      const realAccountsCount = ACCOUNTS.filter(a => a.id !== "acc-convidado").length;
+
       document.getElementById("profileCard").innerHTML = `
-        <div class="donor-row">
+        <div class="profile-banner">
+          <div class="profile-top">
+            <div class="profile-avatar">${initials}</div>
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:18px">${acc.name}</strong>
+                <span class="badge-count">${acc.permissions?.suspended ? "Suspensa" : active ? "Apoiador" : "Convidado"}</span>
+              </div>
+              <div class="brand-sub" style="margin-top:3px">${active ? `${acc.planName} · válido até ${expLabel}` : "Sem plano ativo"}</div>
+              ${acc.device ? `<div class="brand-sub" style="margin-top:2px">📱 ${acc.device}</div>` : ""}
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="brand-sub" style="font-weight:700">Medalhas</div>
+            <div class="medal-list">
+              ${medals.length
+                ? medals.map(m => `<span class="medal-pill">🏅 ${m}</span>`).join("")
+                : `<span class="brand-sub">Nenhuma medalha atribuída pelo ADM ainda.</span>`
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-actions-grid">
+          <button class="profile-action-btn" onclick="openAccountsModal()">
+            <span>Contas (${realAccountsCount})</span>
+            <span>›</span>
+          </button>
+          <button class="profile-action-btn" onclick="openCustomizeProfileModal()">
+            <span>Personalizar</span>
+            <span>›</span>
+          </button>
+          <button class="profile-action-btn" style="grid-column:1/-1" onclick="openEditProfileModal()">
+            <span>Editar perfil</span>
+            <span>›</span>
+          </button>
+        </div>
+
+        <div class="donate-cta-card" onclick="openDonationPromptModal()">
           <div>
-            <strong>${acc.name}</strong>
-            <div class="brand-sub">${active ? `${acc.planName} · válido até ${expLabel}` : "Sem plano ativo"}</div>
+            <strong style="font-size:15px">Doar</strong>
+            <div class="brand-sub" style="margin-top:2px">Doar qualquer valor para apoiar o Moz ports</div>
           </div>
-          <span class="badge-count">${acc.permissions?.suspended ? "Suspensa" : active ? "Apoiador" : "Convidado"}</span>
+          <span class="btn-gold" style="flex:0 0 auto;padding:10px 16px;font-size:13px">Doar</span>
         </div>
-        <div class="adm-item" style="margin-top:10px">
-          <div class="brand-sub">Permissões da conta (controladas no ADM)</div>
-          <div class="brand-sub" style="margin-top:6px">
-            • Baixar jogos: <strong>${canUserDownload() ? "Permitido" : "Bloqueado"}</strong><br>
-            • Avaliar jogos: <strong>${canUserReview() ? "Permitido" : "Bloqueado"}</strong><br>
-            • Acesso a betas: <strong>${acc.permissions?.betaAccess ? "Liberado" : "Padrão"}</strong>
-          </div>
-        </div>
-        <button class="btn-gold" style="width:100%;margin-top:12px" onclick="openSupporterPlansPage()">Ver / trocar plano</button>
       `;
+    }
+
+    function openAccountsModal() {
+      closeGameModal();
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("fullpage-open", "open");
+
+      const realAccounts = ACCOUNTS.filter(a => a.id !== "acc-convidado");
+      const activeAcc = getActiveAccount();
+
+      document.getElementById("modalContent").innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
+          <div>
+            <div style="font-size:20px;font-weight:900">Contas</div>
+            <div class="brand-sub">Contas de pessoas reais cadastradas no Moz ports</div>
+          </div>
+        </div>
+        ${realAccounts.length ? realAccounts.map(acc => {
+          const isCurrent = acc.id === activeAcc.id;
+          const color = acc.profileColor || "#6ee7a8";
+          const medals = Array.isArray(acc.medals) ? acc.medals : [];
+          return `
+            <div class="adm-item" style="border-color:${isCurrent ? color : "var(--border)"}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                  <span style="width:14px;height:14px;border-radius:999px;background:${color};flex-shrink:0"></span>
+                  <div style="min-width:0">
+                    <strong style="display:block">${acc.name}</strong>
+                    <div class="brand-sub">${isPlanActive(acc) ? acc.planName : "Sem plano ativo"}${acc.phone ? ` · ${acc.phone}` : ""}</div>
+                  </div>
+                </div>
+                <button class="${isCurrent ? "btn-dark" : "btn-gold"}" style="padding:8px 12px;font-size:12px;flex-shrink:0" onclick="switchActiveAccount('${acc.id}')">
+                  ${isCurrent ? "Atual" : "Entrar"}
+                </button>
+              </div>
+              ${medals.length ? `<div class="medal-list">${medals.map(m => `<span class="medal-pill">🏅 ${m}</span>`).join("")}</div>` : ""}
+            </div>
+          `;
+        }).join("") : `
+          <div class="adm-item">
+            <div class="brand-sub">Ainda não há contas de pessoas reais registradas. Quando alguém enviar comprovativo ou for adicionado no ADM, aparece aqui.</div>
+          </div>
+        `}
+      `;
+    }
+
+    function switchActiveAccount(accId) {
+      if (!ACCOUNTS.some(a => a.id === accId)) return;
+      activeAccountId = accId;
+      try { localStorage.setItem(ACTIVE_ACC_KEY, accId); } catch (e) {}
+      refreshAllViews();
+      openAccountsModal();
+    }
+
+    function openCustomizeProfileModal() {
+      const acc = getActiveAccount();
+      const currentColor = acc.profileColor || "#6ee7a8";
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Personalizar perfil";
+      document.getElementById("modalContent").innerHTML = `
+        <div class="brand-sub" style="margin-bottom:6px">Escolha a cor do seu perfil</div>
+        <div class="color-grid">
+          ${PROFILE_COLORS.map(c => `
+            <button type="button"
+              class="color-swatch ${currentColor.toLowerCase() === c.hex.toLowerCase() ? "active" : ""}"
+              style="background:${c.hex}"
+              title="${c.label}"
+              onclick="selectProfileColor('${c.hex}', this)">
+            </button>
+          `).join("")}
+        </div>
+        <input class="adm-field" id="customProfileHex" value="${currentColor}" placeholder="#6ee7a8">
+        <button class="btn-gold" style="width:100%" onclick="saveProfileColor()">Salvar cor do perfil</button>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function selectProfileColor(hex, el) {
+      const input = document.getElementById("customProfileHex");
+      if (input) input.value = hex;
+      document.querySelectorAll(".color-swatch").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+
+    function saveProfileColor() {
+      const input = document.getElementById("customProfileHex");
+      const hex = (input ? input.value : "").trim() || "#6ee7a8";
+      const acc = getActiveAccount();
+      acc.profileColor = hex;
+      syncToJsonBin();
+      renderProfile();
+      closeGameModal();
+    }
+
+    function openEditProfileModal() {
+      const acc = getActiveAccount();
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Editar perfil";
+      document.getElementById("modalContent").innerHTML = `
+        <input class="adm-field" id="editAccName" placeholder="Seu nome" value="${(acc.name || "").replace(/"/g, "&quot;")}">
+        <input class="adm-field" id="editAccPhone" placeholder="Telefone (ex: 84 123 4567)" value="${(acc.phone || "").replace(/"/g, "&quot;")}">
+        <input class="adm-field" id="editAccDevice" placeholder="Aparelho (ex: Galaxy A16)" value="${(acc.device || "").replace(/"/g, "&quot;")}">
+        <button class="btn-gold" style="width:100%" onclick="saveProfileEdit()">Salvar alterações</button>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function saveProfileEdit() {
+      const name = (document.getElementById("editAccName").value || "").trim();
+      if (!name) return alert("Digite seu nome.");
+      const phone = (document.getElementById("editAccPhone").value || "").trim();
+      const device = (document.getElementById("editAccDevice").value || "").trim();
+      const acc = getActiveAccount();
+
+      if (acc.id === "acc-convidado") {
+        const newAcc = {
+          id: "acc-" + Date.now(),
+          name,
+          phone,
+          device,
+          profileColor: acc.profileColor || "#6ee7a8",
+          medals: Array.isArray(acc.medals) ? [...acc.medals] : [],
+          planId: "",
+          planName: "Sem plano",
+          amount: "0 MT",
+          expiresAt: 0,
+          status: "free",
+          permissions: { canDownload: true, canReview: true, betaAccess: false, suspended: false }
+        };
+        ACCOUNTS.push(newAcc);
+        activeAccountId = newAcc.id;
+        try { localStorage.setItem(ACTIVE_ACC_KEY, newAcc.id); } catch (e) {}
+      } else {
+        acc.name = name;
+        acc.phone = phone;
+        acc.device = device;
+      }
+
+      syncToJsonBin();
+      renderProfile();
+      closeGameModal();
+    }
+
+    function openDonationPromptModal() {
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Doar";
+      document.getElementById("modalContent").innerHTML = `
+        <div class="plan-card" style="text-align:center">
+          <div style="font-size:20px;font-weight:900;margin-bottom:8px">Doar qualquer valor</div>
+          <p class="brand-sub" style="margin-bottom:16px">Toque abaixo para abrir a janela de pagamento e enviar seu comprovativo.</p>
+          <button class="btn-gold" style="width:100%" onclick="openDonationPaymentWindow()">Doar qualquer valor</button>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function openDonationPaymentWindow() {
+      const acc = getActiveAccount();
+      selectedProofDataUrl = "";
+      selectedProofName = "";
+      const payNum = getPayNumber();
+
+      closeGameModal();
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("fullpage-open", "open");
+      document.getElementById("modalContent").innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
+          <div>
+            <div style="font-size:20px;font-weight:900">Sistema de pagamento</div>
+            <div class="brand-sub">Doação livre · qualquer valor</div>
+          </div>
+        </div>
+
+        <div class="pay-box">
+          <div class="brand-sub">Mande qualquer valor para o número do ADM:</div>
+          <div class="pay-number">
+            <span>${payNum}</span>
+            <button class="btn-dark" style="padding:6px 12px;font-size:12px" onclick="navigator.clipboard?.writeText('${payNum.replace(/'/g, "\\'")}');alert('Número copiado!')">Copiar</button>
+          </div>
+        </div>
+
+        <input class="adm-field" id="donationAmount" placeholder="Valor que você doou (ex: 50 MT)">
+        <input class="adm-field" id="donationName" placeholder="Seu nome na conta" value="${acc.id === "acc-convidado" ? "" : acc.name}">
+        <input class="adm-field" id="donationRef" placeholder="Código / referência ou texto do comprovativo">
+
+        <input type="file" id="donationProofFile" accept="image/*" class="hidden" onchange="handleProofFile(this)">
+        <button type="button" class="btn-dark" style="width:100%;margin-bottom:8px;border-radius:12px" onclick="document.getElementById('donationProofFile').click()">Colocar comprovativo (foto)</button>
+        <div id="payProofLabel" class="brand-sub" style="margin-bottom:12px">Nenhum arquivo de comprovativo anexado</div>
+
+        <button class="btn-gold" style="width:100%" onclick="submitDonationProof()">Enviar comprovativo de doação</button>
+      `;
+    }
+
+    function submitDonationProof() {
+      const amount = (document.getElementById("donationAmount").value || "Doação livre").trim();
+      const name = (document.getElementById("donationName").value || getActiveAccount().name || "Apoiador").trim();
+      const ref = (document.getElementById("donationRef").value || "").trim();
+      if (!ref && !selectedProofDataUrl) return alert("Coloque o comprovativo (foto ou código).");
+
+      let acc = ACCOUNTS.find(a => a.name.toLowerCase() === name.toLowerCase());
+      if (!acc) {
+        acc = {
+          id: "acc-" + Date.now(),
+          name,
+          phone: "",
+          device: "",
+          profileColor: "#6ee7a8",
+          medals: [],
+          planId: "doacao",
+          planName: "Doação",
+          amount,
+          expiresAt: 0,
+          status: "pending",
+          permissions: { canDownload: true, canReview: true, betaAccess: false, suspended: false }
+        };
+        ACCOUNTS.push(acc);
+      }
+
+      activeAccountId = acc.id;
+      try { localStorage.setItem(ACTIVE_ACC_KEY, acc.id); } catch (e) {}
+
+      PROOFS.unshift({
+        id: "prf-" + Date.now(),
+        accountId: acc.id,
+        accountName: name,
+        phone: acc.phone || "",
+        planId: "doacao",
+        planName: "Doação livre",
+        price: amount,
+        durationDays: 30,
+        ref,
+        fileName: selectedProofName,
+        proofImage: selectedProofDataUrl,
+        status: "pending",
+        createdAt: new Date().toLocaleString("pt-BR")
+      });
+
+      syncToJsonBin();
+      renderProfile();
+      closeGameModal();
+      alert("Comprovativo de doação enviado para o ADM!");
     }
 
     function closeGameModal() {
@@ -1500,6 +1877,9 @@
           id: "acc-" + Date.now(),
           name,
           phone,
+          device: "",
+          profileColor: "#6ee7a8",
+          medals: [],
           planId: "",
           planName: "Pendente",
           amount: plan.price,
@@ -1925,6 +2305,33 @@
       renderAdminTabBody();
     }
 
+    function admToggleMedal(accId, medal) {
+      const acc = ACCOUNTS.find(a => a.id === accId);
+      if (!acc) return;
+      acc.medals = Array.isArray(acc.medals) ? acc.medals : [];
+      if (acc.medals.includes(medal)) {
+        acc.medals = acc.medals.filter(m => m !== medal);
+      } else {
+        acc.medals.push(medal);
+      }
+      syncToJsonBin();
+      refreshAllViews();
+      renderAdminTabBody();
+    }
+
+    function admAddCustomMedal(accId) {
+      const input = document.getElementById(`medal_custom_${accId}`);
+      const medal = (input ? input.value : "").trim();
+      if (!medal) return;
+      const acc = ACCOUNTS.find(a => a.id === accId);
+      if (!acc) return;
+      acc.medals = Array.isArray(acc.medals) ? acc.medals : [];
+      if (!acc.medals.includes(medal)) acc.medals.push(medal);
+      syncToJsonBin();
+      refreshAllViews();
+      renderAdminTabBody();
+    }
+
     function renderAdminTabBody() {
       const box = document.getElementById("adminTabBody");
       if (!box) return;
@@ -1955,6 +2362,7 @@
           const p = acc.permissions || { canDownload: true, canReview: true, betaAccess: false, suspended: false };
           const active = isPlanActive(acc);
           const exp = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString("pt-BR") : "Sem prazo";
+          const medals = Array.isArray(acc.medals) ? acc.medals : [];
           return `
             <div class="adm-item">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -1982,6 +2390,19 @@
                   <strong style="color:${p.suspended ? "var(--danger)" : "var(--muted)"}">${p.suspended ? "SIM" : "NÃO"}</strong>
                 </button>
               </div>
+              <div style="margin-top:10px">
+                <div class="brand-sub" style="margin-bottom:6px">Medalhas da conta</div>
+                <div class="medal-list">
+                  ${MEDAL_PRESETS.map(m => {
+                    const has = medals.includes(m);
+                    return `<button type="button" class="chip ${has ? "active" : ""}" style="padding:5px 10px;font-size:11px" onclick="admToggleMedal('${acc.id}','${m.replace(/'/g, "\\'")}')">${has ? "✓ " : ""}${m}</button>`;
+                  }).join("")}
+                </div>
+                <div style="display:flex;gap:6px;margin-top:8px">
+                  <input class="adm-field" style="margin-bottom:0" id="medal_custom_${acc.id}" placeholder="Medalha personalizada...">
+                  <button type="button" class="btn-dark" style="padding:0 12px;font-size:12px;border-radius:12px" onclick="admAddCustomMedal('${acc.id}')">Dar</button>
+                </div>
+              </div>
               <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
                 <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}',7)">+7 dias</button>
                 <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}',30)">+30 dias</button>
@@ -1994,7 +2415,7 @@
         box.innerHTML = `
           <div class="section-head"><div class="section-title">Comprovativos</div></div>
           ${proofsHtml}
-          <div class="section-head" style="margin-top:16px"><div class="section-title">Contas e permissões</div></div>
+          <div class="section-head" style="margin-top:16px"><div class="section-title">Contas, medalhas e permissões</div></div>
           ${accsHtml}
         `;
       } else if (activeAdminTab === "add") {
