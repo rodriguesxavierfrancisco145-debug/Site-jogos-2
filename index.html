@@ -603,8 +603,9 @@
       background: radial-gradient(circle at 30% 25%, #234736, #111916);
       border: 2.5px solid var(--profile-color);
       display: grid; place-items: center; font-weight: 900; font-size: 26px; color: #f5f7f6;
-      z-index: 1;
+      z-index: 1; overflow: hidden;
     }
+    .prof-avatar-big img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .prof-lvl-pill {
       margin-top: -12px; z-index: 2; position: relative;
       display: inline-block; padding: 3px 12px; border-radius: 999px;
@@ -1460,6 +1461,7 @@
         phone: "",
         device: "",
         profileColor: "#6ee7a8",
+        profileAvatarUrl: "",
         profileBgType: "none",
         profileBgUrl: "",
         medals: [],
@@ -1557,7 +1559,8 @@
             email: acc.email || "",
             medals: Array.isArray(acc.medals) ? acc.medals : [],
             profileColor: acc.profileColor || "#6ee7a8",
-            profileBgType: acc.profileBgType || "none",
+            profileAvatarUrl: acc.profileAvatarUrl || "",
+            profileBgType: acc.profileBgType === "animated" ? "image" : (acc.profileBgType || "none"),
             profileBgUrl: acc.profileBgUrl || "",
             device: acc.device || "",
             xp: Number(acc.xp || 0),
@@ -1653,6 +1656,7 @@
     let selectedProofName = "";
     let customBgTypeDraft = "none";
     let customBgUrlDraft = "";
+    let customAvatarUrlDraft = "";
 
     function applyCarouselBg(coverUrl) {
       const bg = document.getElementById("carouselBgAnim");
@@ -1879,7 +1883,8 @@
             email: acc.email || "",
             medals: Array.isArray(acc.medals) ? acc.medals : [],
             profileColor: acc.profileColor || "#6ee7a8",
-            profileBgType: acc.profileBgType || "none",
+            profileAvatarUrl: acc.profileAvatarUrl || "",
+            profileBgType: acc.profileBgType === "animated" ? "image" : (acc.profileBgType || "none"),
             profileBgUrl: acc.profileBgUrl || "",
             device: acc.device || "",
             xp: Number(acc.xp || 0),
@@ -2466,7 +2471,7 @@
       document.getElementById("modalTitle").textContent = "Perfil da conta";
       document.getElementById("modalContent").innerHTML = `
         <div class="plan-card" style="text-align:center">
-          <div class="friend-avatar" style="width:66px;height:66px;font-size:22px;margin:0 auto 10px;border-color:${acc.profileColor || "#6ee7a8"};color:${acc.profileColor || "#6ee7a8"}">${initials}</div>
+          <div class="friend-avatar" style="width:66px;height:66px;font-size:22px;margin:0 auto 10px;border-color:${acc.profileColor || "#6ee7a8"};color:${acc.profileColor || "#6ee7a8"}">${acc.profileAvatarUrl ? `<img src="${acc.profileAvatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:999px">` : initials}</div>
           <div style="font-size:20px;font-weight:900">${acc.name}</div>
           <div class="brand-sub" style="margin-top:4px">${isPlanActive(acc) ? acc.planName : "Sem plano ativo"}${acc.device ? ` · ${acc.device}` : ""}</div>
           ${medals.length ? `<div class="medal-list" style="justify-content:center;margin-top:10px">${medals.map(m => `<span class="medal-pill">🏅 ${m}</span>`).join("")}</div>` : ""}
@@ -2660,10 +2665,12 @@
       const xpToNext = 100 - (xp % 100);
 
       const bgMediaHtml = (active && acc.profileBgUrl)
-        ? (acc.profileBgType === "animated"
-          ? `<video class="prof-bg-media" src="${acc.profileBgUrl}" autoplay loop muted playsinline></video>`
-          : `<img class="prof-bg-media" src="${acc.profileBgUrl}" alt="Fundo do perfil">`)
+        ? `<img class="prof-bg-media" src="${acc.profileBgUrl}" alt="Fundo do perfil">`
         : "";
+
+      const avatarInnerHtml = acc.profileAvatarUrl
+        ? `<img src="${acc.profileAvatarUrl}" alt="${acc.name}">`
+        : initials;
 
       document.getElementById("profileCard").innerHTML = `
         <div class="prof-hero-card">
@@ -2671,7 +2678,7 @@
           <button class="prof-gear-btn" title="Contas" onclick="openAccountsModal()">⚙</button>
           <div class="prof-ring-wrap">
             <div class="prof-ring-arc"></div>
-            <div class="prof-avatar-big">${initials}</div>
+            <div class="prof-avatar-big">${avatarInnerHtml}</div>
           </div>
           <div class="prof-lvl-pill">Nível ${level}</div>
           <div class="prof-name">${acc.name}</div>
@@ -2755,7 +2762,7 @@
             <div class="prof-menu-ic" style="color:#a855f7">💎</div>
             <div>
               <div class="prof-menu-title">Personalizar perfil</div>
-              <div class="prof-menu-sub">Perfil animado ou só imagem, tema e moldura</div>
+              <div class="prof-menu-sub">Foto, nome, aparelho, fundo e cor</div>
             </div>
             <span class="prof-menu-arr">›</span>
           </button>
@@ -2872,7 +2879,7 @@
             <div style="font-size:34px;margin-bottom:10px">🔒</div>
             <div style="font-size:21px;font-weight:900;margin-bottom:8px">Você precisa ser um apoiador</div>
             <p class="brand-sub" style="margin-bottom:18px;line-height:1.5">
-              Para colocar perfil animado, só imagem ou personalizar seu perfil, tenha um plano de apoiador ativo.
+              Para personalizar seu perfil, tenha um plano de apoiador ativo.
             </p>
             <button class="btn-gold" style="width:100%" onclick="openSupporterPlansPage()">VIRAR APOIADOR</button>
           </div>
@@ -2881,30 +2888,40 @@
       }
 
       const currentColor = acc.profileColor || "#6ee7a8";
-      customBgTypeDraft = acc.profileBgType || "none";
+      customBgTypeDraft = acc.profileBgType === "animated" ? "image" : (acc.profileBgType || "none");
       customBgUrlDraft = acc.profileBgUrl || "";
+      customAvatarUrlDraft = acc.profileAvatarUrl || "";
 
       document.getElementById("modalContent").innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
           <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
           <div>
             <div style="font-size:20px;font-weight:900">Personalizar perfil</div>
-            <div class="brand-sub">Escolha entre perfil animado ou só imagem</div>
+            <div class="brand-sub">Personalize seu perfil, foto, nome, fundo e cor</div>
           </div>
         </div>
 
         <div class="plan-card">
-          <strong style="display:block;margin-bottom:10px">Modo do perfil</strong>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
-            <button type="button" class="chip ${customBgTypeDraft === "animated" ? "active" : ""}" id="bgTypeAnimatedBtn" onclick="setCustomBgType('animated')">Perfil animado</button>
-            <button type="button" class="chip ${customBgTypeDraft === "image" ? "active" : ""}" id="bgTypeImageBtn" onclick="setCustomBgType('image')">Só imagem</button>
+          <strong style="display:block;margin-bottom:10px">Dados do perfil</strong>
+          <input class="adm-field" id="customProfName" placeholder="Nome de exibição" value="${(acc.name || "").replace(/"/g, "&quot;")}">
+          <input class="adm-field" id="customProfDevice" placeholder="Aparelho (ex: Galaxy A16)" value="${(acc.device || "").replace(/"/g, "&quot;")}">
+          <input class="adm-field" id="customAvatarUrlInput" placeholder="URL da foto de perfil (opcional)" value="${(customAvatarUrlDraft || "").replace(/"/g, "&quot;")}" oninput="customAvatarUrlDraft = this.value.trim()">
+          <input type="file" id="customAvatarFileInput" accept="image/*" class="hidden" onchange="handleCustomAvatarFile(this)">
+          <button type="button" class="btn-dark" style="width:100%" onclick="document.getElementById('customAvatarFileInput').click()">Escolher foto de perfil</button>
+          <div id="customAvatarFileLabel" class="brand-sub" style="margin-top:8px">${customAvatarUrlDraft ? "Foto de perfil selecionada" : "Sem foto de perfil (usa iniciais)"}</div>
+        </div>
+
+        <div class="plan-card">
+          <strong style="display:block;margin-bottom:10px">Fundo do perfil</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+            <button type="button" class="chip ${customBgTypeDraft === "image" ? "active" : ""}" id="bgTypeImageBtn" onclick="setCustomBgType('image')">Com imagem</button>
             <button type="button" class="chip ${customBgTypeDraft === "none" ? "active" : ""}" id="bgTypeNoneBtn" onclick="setCustomBgType('none')">Sem fundo</button>
           </div>
 
-          <input class="adm-field" id="customBgUrlInput" placeholder="${customBgTypeDraft === "animated" ? "URL do vídeo/GIF animado" : "URL da imagem"}" value="${(customBgUrlDraft || "").replace(/"/g, "&quot;")}" oninput="customBgUrlDraft = this.value.trim()">
-          <input type="file" id="customBgFileInput" accept="${customBgTypeDraft === "animated" ? "video/*,image/*" : "image/*"}" class="hidden" onchange="handleCustomBgFile(this)">
-          <button type="button" class="btn-dark" style="width:100%" onclick="document.getElementById('customBgFileInput').click()">${customBgTypeDraft === "animated" ? "Escolher vídeo/GIF animado" : "Escolher imagem do aparelho"}</button>
-          <div id="customBgFileLabel" class="brand-sub" style="margin-top:8px">${customBgUrlDraft ? (customBgTypeDraft === "animated" ? "Modo: Perfil animado" : "Modo: Só imagem") : "Nenhum arquivo escolhido"}</div>
+          <input class="adm-field" id="customBgUrlInput" placeholder="URL da imagem de fundo" value="${(customBgUrlDraft || "").replace(/"/g, "&quot;")}" oninput="customBgUrlDraft = this.value.trim()">
+          <input type="file" id="customBgFileInput" accept="image/*" class="hidden" onchange="handleCustomBgFile(this)">
+          <button type="button" class="btn-dark" style="width:100%" onclick="document.getElementById('customBgFileInput').click()">Escolher imagem de fundo</button>
+          <div id="customBgFileLabel" class="brand-sub" style="margin-top:8px">${customBgUrlDraft ? "Fundo com imagem selecionado" : "Nenhum fundo selecionado"}</div>
         </div>
 
         <div class="plan-card">
@@ -2926,45 +2943,47 @@
       `;
     }
 
+    function handleCustomAvatarFile(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        customAvatarUrlDraft = String(reader.result || "");
+        const inp = document.getElementById("customAvatarUrlInput");
+        if (inp) inp.value = customAvatarUrlDraft;
+        const lbl = document.getElementById("customAvatarFileLabel");
+        if (lbl) lbl.textContent = `Foto: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function setCustomBgType(type) {
       customBgTypeDraft = type;
-      document.getElementById("bgTypeAnimatedBtn")?.classList.toggle("active", type === "animated");
       document.getElementById("bgTypeImageBtn")?.classList.toggle("active", type === "image");
       document.getElementById("bgTypeNoneBtn")?.classList.toggle("active", type === "none");
       const inp = document.getElementById("customBgUrlInput");
-      const fileInp = document.getElementById("customBgFileInput");
-      const pickBtn = fileInp?.nextElementSibling;
       const lbl = document.getElementById("customBgFileLabel");
       if (type === "none") {
         customBgUrlDraft = "";
-        if (inp) { inp.value = ""; inp.placeholder = "URL da imagem"; }
+        if (inp) { inp.value = ""; inp.placeholder = "URL da imagem de fundo"; }
         if (lbl) lbl.textContent = "Sem fundo selecionado";
-      } else if (type === "animated") {
-        if (inp) inp.placeholder = "URL do vídeo/GIF animado";
-        if (fileInp) fileInp.accept = "video/*,image/*";
-        if (pickBtn) pickBtn.textContent = "Escolher vídeo/GIF animado";
-        if (lbl) lbl.textContent = customBgUrlDraft ? "Modo: Perfil animado" : "Nenhum arquivo escolhido";
       } else {
-        if (inp) inp.placeholder = "URL da imagem";
-        if (fileInp) fileInp.accept = "image/*";
-        if (pickBtn) pickBtn.textContent = "Escolher imagem do aparelho";
-        if (lbl) lbl.textContent = customBgUrlDraft ? "Modo: Só imagem" : "Nenhum arquivo escolhido";
+        if (inp) inp.placeholder = "URL da imagem de fundo";
+        if (lbl) lbl.textContent = customBgUrlDraft ? "Fundo com imagem selecionado" : "Nenhum fundo selecionado";
       }
     }
 
     function handleCustomBgFile(input) {
       const file = input && input.files && input.files[0];
       if (!file) return;
-      if (customBgTypeDraft === "none") {
-        setCustomBgType(file.type.startsWith("video/") ? "animated" : "image");
-      }
+      setCustomBgType("image");
       const reader = new FileReader();
       reader.onload = () => {
         customBgUrlDraft = String(reader.result || "");
         const inp = document.getElementById("customBgUrlInput");
         if (inp) inp.value = customBgUrlDraft;
         const lbl = document.getElementById("customBgFileLabel");
-        if (lbl) lbl.textContent = `${customBgTypeDraft === "animated" ? "Animado" : "Imagem"}: ${file.name}`;
+        if (lbl) lbl.textContent = `Imagem: ${file.name}`;
       };
       reader.readAsDataURL(file);
     }
@@ -2981,10 +3000,18 @@
       if (!isPlanActive(acc)) {
         return alert("Apenas apoiadores podem personalizar o perfil.");
       }
+      const nameInput = document.getElementById("customProfName");
+      const devInput = document.getElementById("customProfDevice");
+      const avInput = document.getElementById("customAvatarUrlInput");
       const hexInput = document.getElementById("customProfileHex");
       const urlInput = document.getElementById("customBgUrlInput");
+
+      const newName = (nameInput ? nameInput.value : "").trim();
+      if (newName) acc.name = newName;
+      if (devInput) acc.device = devInput.value.trim();
+      acc.profileAvatarUrl = (avInput ? avInput.value.trim() : customAvatarUrlDraft) || "";
       acc.profileColor = (hexInput ? hexInput.value : "").trim() || "#6ee7a8";
-      acc.profileBgType = customBgTypeDraft || "none";
+      acc.profileBgType = customBgTypeDraft === "none" ? "none" : "image";
       acc.profileBgUrl = customBgTypeDraft === "none" ? "" : (urlInput ? urlInput.value.trim() : customBgUrlDraft);
       syncToJsonBin();
       renderProfile();
@@ -3023,6 +3050,7 @@
           phone,
           device,
           profileColor: acc.profileColor || "#6ee7a8",
+          profileAvatarUrl: acc.profileAvatarUrl || "",
           profileBgType: "none",
           profileBgUrl: "",
           medals: Array.isArray(acc.medals) ? [...acc.medals] : [],
@@ -3073,6 +3101,7 @@
         phone,
         device: "",
         profileColor: "#6ee7a8",
+        profileAvatarUrl: "",
         profileBgType: "none",
         profileBgUrl: "",
         medals: [],
@@ -3176,6 +3205,7 @@
           phone: "",
           device: "",
           profileColor: "#6ee7a8",
+          profileAvatarUrl: "",
           profileBgType: "none",
           profileBgUrl: "",
           medals: [],
@@ -3330,6 +3360,7 @@
           phone,
           device: "",
           profileColor: "#6ee7a8",
+          profileAvatarUrl: "",
           profileBgType: "none",
           profileBgUrl: "",
           medals: [],
@@ -3624,6 +3655,7 @@
     }
 
     function openAdminPanel(tab = activeAdminTab) {
+      if (tab === "plans") tab = "accounts";
       activeAdminTab = tab;
       closeGameModal();
       const backdrop = document.getElementById("modalBackdrop");
@@ -3662,7 +3694,6 @@
           <button class="chip ${tab === "medals" ? "active" : ""}" onclick="openAdminPanel('medals')">Medalhas (${MEDALS.length})</button>
           <button class="chip ${tab === "poll" ? "active" : ""}" onclick="openAdminPanel('poll')">Sondagem</button>
           <button class="chip ${tab === "add" ? "active" : ""}" onclick="openAdminPanel('add')">+ Novo jogo</button>
-          <button class="chip ${tab === "plans" ? "active" : ""}" onclick="openAdminPanel('plans')">Planos (${PLANS.length})</button>
           <button class="chip ${tab === "reviews" ? "active" : ""}" onclick="openAdminPanel('reviews')">Avaliações</button>
           <button class="chip ${tab === "games" ? "active" : ""}" onclick="openAdminPanel('games')">Jogos (${GAMES.length})</button>
           <button class="chip ${tab === "extra" ? "active" : ""}" onclick="openAdminPanel('extra')">Mais</button>
@@ -4067,28 +4098,23 @@
               </div>
               <div class="perm-grid">
                 <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canDownload')">
-                  <span>Pode baixar</span>
-                  <strong style="color:${p.canDownload ? "var(--accent-green)" : "var(--danger)"}">${p.canDownload ? "SIM" : "NÃO"}</strong>
+                  <span>Pode baixar</span><strong>${p.canDownload ? "SIM" : "NÃO"}</strong>
                 </button>
                 <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canReview')">
-                  <span>Pode avaliar</span>
-                  <strong style="color:${p.canReview ? "var(--accent-green)" : "var(--danger)"}">${p.canReview ? "SIM" : "NÃO"}</strong>
+                  <span>Pode avaliar</span><strong>${p.canReview ? "SIM" : "NÃO"}</strong>
                 </button>
                 <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canChat')">
-                  <span>Pode usar o chat</span>
-                  <strong style="color:${p.canChat !== false ? "var(--accent-green)" : "var(--danger)"}">${p.canChat !== false ? "SIM" : "NÃO"}</strong>
+                  <span>Pode usar chat</span><strong>${p.canChat ? "SIM" : "NÃO"}</strong>
                 </button>
                 <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','betaAccess')">
-                  <span>Acesso Beta</span>
-                  <strong style="color:${p.betaAccess ? "var(--accent-gold)" : "var(--muted)"}">${p.betaAccess ? "SIM" : "NÃO"}</strong>
+                  <span>Acesso Beta</span><strong>${p.betaAccess ? "SIM" : "NÃO"}</strong>
                 </button>
-                <button type="button" class="perm-toggle" style="grid-column:span 2" onclick="admToggleAccountPerm('${acc.id}','suspended')">
-                  <span>Suspender conta</span>
-                  <strong style="color:${p.suspended ? "var(--danger)" : "var(--accent-green)"}">${p.suspended ? "SUSPENSA" : "ATIVA"}</strong>
+                <button type="button" class="perm-toggle" style="grid-column:span 2;color:${p.suspended ? "var(--danger)" : "var(--text)"}" onclick="admToggleAccountPerm('${acc.id}','suspended')">
+                  <span>Status da conta</span><strong>${p.suspended ? "SUSPENSA" : "ATIVA"}</strong>
                 </button>
               </div>
               <div style="margin-top:10px">
-                <div class="brand-sub" style="margin-bottom:6px">Medalhas desta conta:</div>
+                <div class="brand-sub" style="margin-bottom:6px">Medalhas da conta:</div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   ${MEDALS.map(m => {
                     const has = medals.includes(m);
@@ -4096,10 +4122,10 @@
                   }).join("")}
                 </div>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-                <button type="button" class="btn-dark" style="padding:6px 10px;font-size:11px" onclick="admExtendAccount('${acc.id}',7)">+7 dias</button>
-                <button type="button" class="btn-dark" style="padding:6px 10px;font-size:11px" onclick="admExtendAccount('${acc.id}',30)">+30 dias</button>
-                <button type="button" class="btn-dark" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="admRevokePlan('${acc.id}')">Remover plano</button>
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}',7)">+7 dias</button>
+                <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}',30)">+30 dias</button>
+                <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admRevokePlan('${acc.id}')">Tirar plano</button>
               </div>
             </div>
           `;
@@ -4108,7 +4134,7 @@
         box.innerHTML = `
           <div class="section-head"><div class="section-title">Comprovativos recebidos</div></div>
           ${proofsHtml}
-          <div class="section-head" style="margin-top:18px"><div class="section-title">Contas & Permissões</div></div>
+          <div class="section-head" style="margin-top:16px"><div class="section-title">Contas, planos e permissões</div></div>
           ${accsHtml}
         `;
       } else if (activeAdminTab === "add") {
@@ -4123,107 +4149,62 @@
             </select>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <input class="adm-field" id="admSize" placeholder="Tamanho (ex: 1.4 GB)">
+            <input class="adm-field" id="admSize" placeholder="Tamanho (ex: 1.5 GB)">
             <input class="adm-field" id="admVersion" placeholder="Versão (ex: v1.0)">
           </div>
-          <input class="adm-field" id="admDownloadUrl" placeholder="Link de download (opcional, ex: https://...)">
-          <input class="adm-field" id="admCover" placeholder="URL da capa (opcional)">
-          <input class="adm-field" id="admNote" placeholder="Subtítulo curto">
+          <input class="adm-field" id="admDownloadUrl" placeholder="Link de download (ex: https://...)">
+          <input class="adm-field" id="admCover" placeholder="URL da capa (ou deixe vazio)">
+          <input type="file" id="admGameFile" class="hidden" onchange="handleAdmFilePicked(this)">
+          <button type="button" class="btn-dark" style="width:100%;margin-bottom:6px;border-radius:12px" onclick="document.getElementById('admGameFile').click()">Escolher arquivo do jogo</button>
+          <div id="admFileName" class="brand-sub" style="margin-bottom:10px">${selectedAdmFile ? `${selectedAdmFile.name} (${(selectedAdmFile.size / (1024 * 1024)).toFixed(1)} MB)` : "Nenhum arquivo escolhido"}</div>
+          <input class="adm-field" id="admNote" placeholder="Subtítulo curto (ex: Online funcionando)">
           <textarea class="adm-field" id="admAbout" rows="2" placeholder="Descrição do jogo..."></textarea>
-          <input type="file" id="admFileInput" class="hidden" onchange="handleAdmFilePicked(this)">
-          <button type="button" class="btn-dark" style="width:100%;margin-bottom:8px;border-radius:12px" onclick="document.getElementById('admFileInput').click()">Escolher arquivo do jogo (APK/ZIP)</button>
-          <div id="admFileName" class="brand-sub" style="margin-bottom:10px">Nenhum arquivo escolhido</div>
-          <button class="btn-gold" style="width:100%" onclick="admCreateGame()">Adicionar jogo</button>
-        `;
-      } else if (activeAdminTab === "plans") {
-        box.innerHTML = `
-          <div class="plan-card">
-            <strong style="display:block;margin-bottom:8px">Número de pagamento do ADM</strong>
-            <input class="adm-field" id="admPayNumberInput" value="${getPayNumber().replace(/"/g, "&quot;")}" placeholder="Ex: 84 123 4567 (M-Pesa)">
-            <button class="btn-gold" style="width:100%" onclick="admSavePayNumber()">Salvar número de pagamento</button>
-          </div>
-          <div class="plan-card">
-            <strong style="display:block;margin-bottom:8px">Criar / editar plano de apoiador</strong>
-            <input class="adm-field" id="admPlanName" placeholder="Nome do plano (ex: Apoiador Semanal)">
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-              <input class="adm-field" id="admPlanPrice" placeholder="Preço (ex: 20 MT)">
-              <input class="adm-field" id="admPlanPeriod" placeholder="Período (semana/mês)">
-              <input class="adm-field" id="admPlanDays" type="number" placeholder="Dias (ex: 7 ou 30)">
-            </div>
-            <input class="adm-field" id="admPlanPerks" placeholder="Benefícios do plano">
-            <button class="btn-gold" style="width:100%" onclick="admAddPlan()">Salvar plano</button>
-          </div>
-          ${PLANS.map((p, idx) => `
-            <div class="adm-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <div>
-                <strong>${p.name}</strong> <span style="color:var(--accent-gold)">${p.price}</span>
-                <div class="brand-sub">por ${p.period} (${p.durationDays || 30} dias) · ${p.perks}</div>
-              </div>
-              <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeletePlan(${idx})">Excluir</button>
-            </div>
-          `).join("")}
+          <button class="btn-gold" style="width:100%" onclick="admAddGame()">Publicar jogo</button>
         `;
       } else if (activeAdminTab === "reviews") {
-        const allReviews = [];
-        GAMES.forEach(g => (g.reviews || []).forEach((r, idx) => allReviews.push({ gameId: g.id, gameTitle: g.title, idx, r })));
-        box.innerHTML = allReviews.length ? allReviews.map(item => `
+        const items = [];
+        GAMES.forEach(g => (g.reviews || []).forEach((r, idx) => items.push({ g, r, idx })));
+        box.innerHTML = items.length ? items.map(({ g, r, idx }) => `
           <div class="adm-item">
-            <div style="display:flex;justify-content:space-between"><strong>${item.r.name}</strong><span class="brand-sub">${item.gameTitle}</span></div>
-            <div style="color:var(--accent-gold);font-size:12px">${"★".repeat(item.r.stars)}</div>
-            <p style="font-size:13px;margin:6px 0">${item.r.text}</p>
-            <input class="adm-field" id="reply_${item.gameId}_${item.idx}" placeholder="Responder como desenvolvedor..." value="${(item.r.reply || "").replace(/"/g, "&quot;")}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${r.name}</strong>
+              <span class="badge-count">${g.title}</span>
+            </div>
+            <p style="font-size:13px;margin:6px 0">${r.text}</p>
+            <textarea class="adm-field" id="rep_${g.id}_${idx}" rows="2" placeholder="Resposta do desenvolvedor...">${r.reply || ""}</textarea>
             <div style="display:flex;gap:8px">
-              <button class="btn-gold" style="padding:7px 12px;font-size:12px" onclick="admSaveReply('${item.gameId}',${item.idx})">Salvar resposta</button>
-              <button class="btn-dark" style="padding:7px 12px;font-size:12px;color:var(--danger)" onclick="admDeleteReview('${item.gameId}',${item.idx})">Excluir</button>
+              <button class="btn-gold" style="padding:8px 12px;font-size:12px" onclick="admSaveReply('${g.id}',${idx})">Salvar resposta</button>
+              <button class="btn-dark" style="padding:8px 12px;font-size:12px;color:var(--danger)" onclick="admDeleteReview('${g.id}',${idx})">Excluir</button>
             </div>
           </div>
-        `).join("") : `<p class="brand-sub">Nenhuma avaliação ainda.</p>`;
+        `).join("") : `<p class="brand-sub">Nenhuma avaliação cadastrada.</p>`;
       } else if (activeAdminTab === "games") {
-        box.innerHTML = GAMES.map((g, i) => `
+        box.innerHTML = GAMES.map(g => `
           <div class="adm-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.size} · ${g.status}</div></div>
+            <div>
+              <strong>${g.title}</strong>
+              <div class="brand-sub">${g.genre} · ${g.size} · ${g.badge}</div>
+            </div>
             <div style="display:flex;gap:6px">
               <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admOpenEditGame('${g.id}')">Editar</button>
-              <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteGame(${i})">Excluir</button>
+              <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteGame('${g.id}')">Excluir</button>
             </div>
           </div>
         `).join("");
       } else {
         box.innerHTML = `
-          <input class="adm-field" id="admTicker" placeholder="Texto do aviso no topo" value="${document.getElementById("tickerText").textContent.replace(/"/g, "&quot;")}">
-          <button class="btn-gold" style="width:100%;margin-bottom:10px" onclick="admSaveTicker()">Atualizar aviso</button>
-          <button class="btn-dark" style="width:100%;color:var(--danger)" onclick="admResetGames()">Restaurar catálogo padrão</button>
+          <label class="brand-sub">Número para pagamento (M-Pesa / e-Mola)</label>
+          <input class="adm-field" id="admPayNumber" value="${getPayNumber()}">
+          <button class="btn-dark" style="width:100%;margin-bottom:14px" onclick="admSavePayNumber()">Salvar número de pagamento</button>
+          <label class="brand-sub">Texto do aviso no topo (ticker)</label>
+          <input class="adm-field" id="admTicker" value="${document.getElementById("tickerText").textContent}">
+          <button class="btn-gold" style="width:100%;margin-bottom:10px" onclick="admSaveTicker()">Salvar aviso</button>
+          <button class="btn-dark" style="width:100%;color:var(--danger)" onclick="admResetAll()">Restaurar jogos padrão</button>
         `;
       }
     }
 
-    function admSavePayNumber() {
-      const val = (document.getElementById("admPayNumberInput").value || "").trim();
-      if (!val) return alert("Digite o número de pagamento.");
-      setPayNumber(val);
-      syncToJsonBin();
-      alert("Número de pagamento atualizado!");
-    }
-
-    function admAddPlan() {
-      const name = (document.getElementById("admPlanName").value || "").trim();
-      const price = (document.getElementById("admPlanPrice").value || "").trim();
-      const period = (document.getElementById("admPlanPeriod").value || "mês").trim();
-      const durationDays = Math.max(1, Number(document.getElementById("admPlanDays").value || (period.includes("sem") ? 7 : 30)));
-      const perks = (document.getElementById("admPlanPerks").value || "Benefícios de apoiador").trim();
-      if (!name || !price) return alert("Preencha nome e preço do plano.");
-      PLANS.push({ id: "p-" + Date.now(), name, price, period, durationDays, perks });
-      syncToJsonBin();
-      openAdminPanel("plans");
-    }
-
-    function admDeletePlan(idx) {
-      PLANS.splice(idx, 1);
-      syncToJsonBin();
-      openAdminPanel("plans");
-    }
-
-    function admCreateGame() {
+    function admAddGame() {
       const title = document.getElementById("admTitle").value.trim();
       if (!title) return alert("Digite o nome do jogo.");
       const genre = document.getElementById("admGenre").value;
@@ -4232,27 +4213,29 @@
       const ver = document.getElementById("admVersion").value.trim() || "v1.0";
       const downloadUrl = document.getElementById("admDownloadUrl").value.trim();
       const cover = document.getElementById("admCover").value.trim() || "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80";
-      const note = document.getElementById("admNote").value.trim() || (selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Adicionado pelo ADM");
-      const about = document.getElementById("admAbout").value.trim() || "Port publicado pelo painel de ADM.";
+      const note = document.getElementById("admNote").value.trim() || "Adicionado pelo ADM";
+      const about = document.getElementById("admAbout").value.trim() || note;
+      const fileNote = selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Pacote atual";
+
       GAMES.unshift({
         id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now(),
-        title, genre, rating: "5.0", ratingCount: "0 avaliações", status,
+        title, genre, rating: "—", ratingCount: "0 avaliações", status,
         badge: status === "soon" ? "EM BREVE" : status === "beta" ? `BETA · ${ver}` : "PRONTO",
-        size, downloadUrl, note, about,
-        versions: [{ ver, size, note: selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Build atual" }],
+        size, downloadUrl, note, about, versionTag: ver,
+        versions: [{ ver, size, note: fileNote }],
         reviews: [], cover
       });
       selectedAdmFile = null;
       syncToJsonBin();
       refreshAllViews();
-      alert("Jogo adicionado!");
+      alert("Jogo publicado!");
       openAdminPanel("games");
     }
 
     function admSaveReply(gameId, idx) {
       const g = GAMES.find(x => x.id === gameId);
       if (!g || !g.reviews[idx]) return;
-      g.reviews[idx].reply = document.getElementById(`reply_${gameId}_${idx}`).value.trim();
+      g.reviews[idx].reply = document.getElementById(`rep_${gameId}_${idx}`).value.trim();
       syncToJsonBin();
       alert("Resposta salva!");
     }
@@ -4262,14 +4245,23 @@
       if (!g) return;
       g.reviews.splice(idx, 1);
       syncToJsonBin();
-      openAdminPanel("reviews");
+      renderAdminTabBody();
     }
 
-    function admDeleteGame(i) {
-      GAMES.splice(i, 1);
+    function admDeleteGame(gameId) {
+      if (GAMES.length <= 1) return alert("Mantenha ao menos 1 jogo.");
+      GAMES = GAMES.filter(g => g.id !== gameId);
       syncToJsonBin();
       refreshAllViews();
       openAdminPanel("games");
+    }
+
+    function admSavePayNumber() {
+      const num = document.getElementById("admPayNumber").value.trim();
+      if (!num) return alert("Digite o número.");
+      setPayNumber(num);
+      syncToJsonBin();
+      alert("Número de pagamento atualizado!");
     }
 
     function admSaveTicker() {
@@ -4280,16 +4272,16 @@
       alert("Aviso atualizado!");
     }
 
-    function admResetGames() {
-      if (!confirm("Restaurar jogos padrão?")) return;
+    function admResetAll() {
+      if (!confirm("Restaurar lista inicial de jogos?")) return;
       GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
-      heroIndex = 0;
       syncToJsonBin();
       refreshAllViews();
       openAdminPanel("games");
     }
 
     function refreshAllViews() {
+      applyProfileTheme();
       renderHero();
       renderHomeSections();
       renderLibrary();
@@ -4298,24 +4290,34 @@
       renderProfile();
     }
 
-    document.querySelectorAll(".nav-btn, .link-btn[data-nav]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.nav;
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === target));
-        document.querySelectorAll("main").forEach(m => {
-          const isTarget = m.id === `tab-${target}`;
-          m.classList.toggle("hidden", !isTarget);
-          if (isTarget) {
-            m.classList.add("tab-entering");
-            requestAnimationFrame(() => requestAnimationFrame(() => m.classList.remove("tab-entering")));
-          }
-        });
-        if (target === "amigos") renderFriendsTab();
-        if (target === "perfil") renderProfile();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const tabs = ["inicio", "biblioteca", "apoiadores", "amigos", "perfil"];
+    function switchTab(target) {
+      navButtons.forEach(b => b.classList.toggle("active", b.dataset.nav === target));
+      tabs.forEach(t => {
+        const el = document.getElementById("tab-" + t);
+        if (!el) return;
+        const isTarget = t === target;
+        el.classList.toggle("hidden", !isTarget);
+        if (isTarget) {
+          el.classList.remove("tab-entering");
+          void el.offsetWidth;
+          el.classList.add("tab-entering");
+          requestAnimationFrame(() => el.classList.remove("tab-entering"));
+        }
       });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    navButtons.forEach(b => b.addEventListener("click", () => switchTab(b.dataset.nav)));
+    document.querySelectorAll("[data-nav]").forEach(el => {
+      if (!el.classList.contains("nav-btn")) {
+        el.addEventListener("click", () => switchTab(el.dataset.nav));
+      }
     });
+    document.getElementById("goProfile").addEventListener("click", () => switchTab("perfil"));
+    document.getElementById("openAdminBrand").addEventListener("click", () => openAdminPanel("accounts"));
 
+    const backdrop = document.getElementById("modalBackdrop");
     function openSearch() {
       closeGameModal();
       document.getElementById("modalTitle").textContent = "Buscar jogos";
@@ -4323,71 +4325,74 @@
         <input class="search-input" id="searchInput" placeholder="Digite o nome do jogo..." autofocus>
         <div id="searchResults"></div>
       `;
-      document.getElementById("modalBackdrop").classList.add("open");
+      backdrop.classList.add("open");
       const input = document.getElementById("searchInput");
-      const renderResults = () => {
-        const q = input.value.trim().toLowerCase();
-        const matches = GAMES.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q));
+      const renderResults = (q = "") => {
+        const term = q.trim().toLowerCase();
+        const matches = GAMES.filter(g => g.title.toLowerCase().includes(term) || g.genre.toLowerCase().includes(term));
         document.getElementById("searchResults").innerHTML = matches.map((g, i) => `
           <div class="donor-row search-result-item" style="animation-delay:${i * 35}ms" onclick="openGameModal('${g.id}')">
-            <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.size}</div></div>
-            <span class="badge-count">${g.badge.split(" ")[0]}</span>
+            <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.badge}</div></div>
+            <span style="color:var(--accent-gold)">★ ${g.rating}</span>
           </div>
         `).join("") || `<p class="brand-sub">Nenhum jogo encontrado.</p>`;
       };
-      input.addEventListener("input", renderResults);
+      input.addEventListener("input", e => renderResults(e.target.value));
       renderResults();
     }
 
-    document.getElementById("openSearch").onclick = openSearch;
-    document.getElementById("inlineSearchBtn").onclick = openSearch;
-    document.getElementById("openDevice").onclick = () => alert("Dispositivo: Android · Armazenamento disponível");
-    document.getElementById("goProfile").onclick = () => document.querySelector('.nav-btn[data-nav="perfil"]').click();
-    document.getElementById("openAdminBrand").onclick = () => openAdminPanel("accounts");
-    document.getElementById("showAllLib").onclick = openSearch;
-    document.getElementById("closeModal").onclick = closeGameModal;
-    document.getElementById("modalBackdrop").onclick = e => { if (e.target.id === "modalBackdrop") closeGameModal(); };
+    document.getElementById("openSearch").addEventListener("click", openSearch);
+    document.getElementById("inlineSearchBtn").addEventListener("click", openSearch);
+    document.getElementById("closeModal").addEventListener("click", closeGameModal);
+    backdrop.addEventListener("click", e => { if (e.target === backdrop) closeGameModal(); });
+    document.getElementById("openDevice").addEventListener("click", () => {
+      const dev = getActiveAccount()?.device || "Android ARM64 · 4 GB RAM";
+      alert(`Dispositivo: ${dev} · Suporte a toque e gamepad`);
+    });
+    document.getElementById("showAllLib").addEventListener("click", openSearch);
 
     const offlineOverlay = document.getElementById("offlineOverlay");
-    function checkConnection() {
-      if (navigator.onLine) offlineOverlay.classList.remove("show");
-      else offlineOverlay.classList.add("show");
+    function updateOnlineStatus() {
+      if (navigator.onLine) {
+        offlineOverlay.classList.remove("show");
+        loadFromJsonBin();
+      } else {
+        offlineOverlay.classList.add("show");
+      }
     }
-    window.addEventListener("online", checkConnection);
-    window.addEventListener("offline", checkConnection);
-    checkConnection();
+    function checkConnection() {
+      updateOnlineStatus();
+    }
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
 
     const canvas = document.getElementById("snowCanvas");
     const ctx = canvas.getContext("2d");
-    let flakes = [];
-    function resizeSnow() {
-      canvas.width = canvas.offsetWidth || 460;
-      canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 34 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: 1.2 + Math.random() * 2.4,
-        s: 0.5 + Math.random() * 1.1,
-        d: (Math.random() - 0.5) * 0.5
-      }));
-    }
+    const flakes = Array.from({ length: 34 }, () => ({
+      x: Math.random() * 460,
+      y: Math.random() * 900,
+      r: 1 + Math.random() * 2.2,
+      s: 0.4 + Math.random() * 0.9
+    }));
     function drawSnow() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
       for (const f of flakes) {
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-        f.y += f.s; f.x += f.d;
-        if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.s;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
       }
       requestAnimationFrame(drawSnow);
     }
-    window.addEventListener("resize", resizeSnow);
-    resizeSnow();
+    canvas.width = 460;
+    canvas.height = window.innerHeight;
     drawSnow();
 
     refreshAllViews();
-    loadFromJsonBin();
     checkFirstDayWelcome();
+    updateOnlineStatus();
   </script>
 </body>
 </html>
