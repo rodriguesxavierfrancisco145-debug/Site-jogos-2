@@ -85,8 +85,7 @@
       flex-shrink: 0;
       display: grid;
       place-items: center;
-      font-size: 13px;
-      font-weight: 900;
+      font-size: 18px;
       background: linear-gradient(135deg, rgba(245, 185, 66, 0.24), rgba(110, 231, 168, 0.2));
       border: 1px solid rgba(245, 185, 66, 0.35);
     }
@@ -524,7 +523,7 @@
     .sup-perk-row:last-child { border-bottom: none; }
     .sup-perk-ic {
       width: 40px; height: 40px; border-radius: 999px; flex-shrink: 0;
-      display: grid; place-items: center; font-size: 12px; font-weight: 900;
+      display: grid; place-items: center; font-size: 18px;
     }
     .sup-poll-box {
       padding: 18px 16px; border-radius: 24px;
@@ -548,7 +547,7 @@
     .sup-poll-top { display: flex; align-items: center; gap: 12px; }
     .sup-poll-thumb {
       width: 52px; height: 68px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
-      background: rgba(255,255,255,0.06); display: grid; place-items: center; font-size: 12px; font-weight: 800;
+      background: rgba(255,255,255,0.06); display: grid; place-items: center; font-size: 22px;
     }
     .sup-poll-bar {
       height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1);
@@ -667,7 +666,7 @@
     .prof-medal-disc {
       width: 58px; height: 58px; border-radius: 999px;
       background: radial-gradient(circle at 30% 25%, #f7c65a, #8d5c14);
-      border: 2px solid var(--accent-gold); display: grid; place-items: center; font-size: 13px; font-weight: 900;
+      border: 2px solid var(--accent-gold); display: grid; place-items: center; font-size: 22px;
       box-shadow: 0 0 18px rgba(245, 185, 66, 0.25);
     }
 
@@ -690,7 +689,7 @@
     }
     .prof-menu-ic {
       width: 38px; height: 38px; border-radius: 999px; flex-shrink: 0;
-      display: grid; place-items: center; font-size: 13px; font-weight: 800;
+      display: grid; place-items: center; font-size: 18px;
       background: rgba(255,255,255,0.07);
     }
     .prof-menu-title { font-size: 15px; font-weight: 800; }
@@ -952,7 +951,7 @@
     .gp-link { background: none; border: none; color: #6ee7a8; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
     .gp-feature-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px; }
     .gp-feature-row:last-child { border-bottom: none; }
-    .gp-feature-ic { width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.07); display: grid; place-items: center; flex-shrink: 0; color: var(--accent-green); font-size: 14px; }
+    .gp-feature-ic { width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.07); display: grid; place-items: center; flex-shrink: 0; color: var(--accent-green); font-size: 16px; }
     .gp-notes-box { background: linear-gradient(180deg, rgba(22, 54, 41, 0.65), rgba(16, 38, 29, 0.55)); border: 1px solid rgba(110, 231, 168, 0.25); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
     .gp-notes-box p { display: flex; gap: 10px; font-size: 13px; line-height: 1.5; margin-bottom: 10px; color: #d7e2dc; }
     .gp-notes-box p:last-child { margin-bottom: 0; }
@@ -982,7 +981,7 @@
     .offline-overlay { position: fixed; inset: 0; z-index: 100000; display: none; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 50% 25%, rgba(46, 31, 16, 0.96), rgba(8, 9, 8, 0.98)); backdrop-filter: blur(14px); }
     .offline-overlay.show { display: flex; }
     .offline-card { width: 100%; max-width: 370px; text-align: center; padding: 28px 22px; border-radius: 26px; background: rgba(21, 24, 22, 0.95); border: 1px solid rgba(245, 185, 66, 0.28); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); }
-    .offline-ic { width: 66px; height: 66px; margin: 0 auto 16px; border-radius: 22px; display: grid; place-items: center; font-size: 16px; font-weight: 900; background: rgba(245, 185, 66, 0.14); border: 1px solid rgba(245, 185, 66, 0.35); color: var(--accent-gold); }
+    .offline-ic { width: 66px; height: 66px; margin: 0 auto 16px; border-radius: 22px; display: grid; place-items: center; font-size: 30px; background: rgba(245, 185, 66, 0.14); border: 1px solid rgba(245, 185, 66, 0.35); }
 
     .adm-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .adm-field { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 9px; outline: none; }
@@ -1014,7 +1013,7 @@
 </head>
 <body>
   <div class="friend-toast" id="friendToast" role="status" aria-live="polite">
-    <div class="friend-toast-ic">MP</div>
+    <div class="friend-toast-ic">🎄</div>
     <div style="min-width:0">
       <div class="friend-toast-title" id="friendToastTitle">O pedido de amizade já foi enviado!</div>
       <div class="friend-toast-sub" id="friendToastSub">Aguardando a resposta do jogador.</div>
@@ -1023,7 +1022,7 @@
 
   <div class="welcome-backdrop" id="welcomeModal" aria-live="polite">
     <div class="welcome-card">
-      <div class="welcome-badge">BEM-VINDO AO MOZ PORTS</div>
+      <div class="welcome-badge">🎄 BEM-VINDO AO MOZ PORTS</div>
       <div class="welcome-title">Crie uma conta para poder baixar jogos, personalizar o perfil e virar um apoiador</div>
       <p class="welcome-sub">
         É obrigatório criar uma conta para usar o app. Preencha seu nome, Gmail e número para liberar o acesso.
@@ -1034,7 +1033,7 @@
 
   <div class="signup-fullscreen" id="mandatorySignupScreen" aria-live="polite">
     <div class="signup-box">
-      <div class="welcome-badge">CADASTRO OBRIGATÓRIO</div>
+      <div class="welcome-badge">✨ CADASTRO OBRIGATÓRIO</div>
       <div style="font-size:24px;font-weight:900;margin-bottom:6px">Criar conta</div>
       <div class="brand-sub" style="margin-bottom:18px">Preencha os campos abaixo para entrar no Moz ports.</div>
       <input class="adm-field" id="signupName" placeholder="Seu nome completo">
@@ -1047,7 +1046,7 @@
 
   <div class="offline-overlay" id="offlineOverlay" aria-live="polite">
     <div class="offline-card">
-      <div class="offline-ic">OFF</div>
+      <div class="offline-ic">📡</div>
       <div style="font-size:22px;font-weight:900;letter-spacing:0.2px">Entre com internet</div>
       <p style="color:var(--muted);font-size:14px;line-height:1.5;margin:10px 0 20px">
         O <strong style="color:var(--text)">Moz ports</strong> precisa de conexão ativa para carregar os jogos, betas e atualizações.
@@ -1067,7 +1066,7 @@
         </div>
         <div>
           <div class="brand-title">MOZ <span>PORTS</span></div>
-          <div class="brand-sub">Boas festas</div>
+          <div class="brand-sub">Boas festas 🎄</div>
         </div>
       </div>
       <div class="top-actions">
@@ -1100,15 +1099,15 @@
         <p class="hero-meta" id="heroMeta"></p>
         <div class="btn-row">
           <button class="btn-gold" id="heroPrimaryBtn"></button>
-          <button class="btn-dark" id="heroSecondaryBtn">i Ver jogo</button>
+          <button class="btn-dark" id="heroSecondaryBtn">ⓘ Ver jogo</button>
         </div>
-        <div class="ticker"><span id="tickerText">ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!</span></div>
+        <div class="ticker">🎄 <span id="tickerText">ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!</span></div>
       </section>
 
       <section class="section">
         <div class="section-head">
           <div class="section-title">Continuar jogando</div>
-          <button class="link-btn" data-nav="biblioteca">Biblioteca -></button>
+          <button class="link-btn" data-nav="biblioteca">Biblioteca →</button>
         </div>
         <div class="continue-card" id="continueCard"></div>
       </section>
@@ -1116,13 +1115,13 @@
       <section class="section">
         <div class="section-head">
           <div class="section-title">Apoiadores <span class="badge-count" style="font-weight:400;margin-left:6px">Quem mantém o Moz ports vivo</span></div>
-          <button class="link-btn" data-nav="apoiadores">Ver todos -></button>
+          <button class="link-btn" data-nav="apoiadores">Ver todos →</button>
         </div>
         <div class="h-scroll" id="homeDonors"></div>
         <div style="margin-top:12px;padding:16px;border-radius:20px;background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border)">
           <div style="font-weight:800;font-size:16px">Faça parte dos apoiadores</div>
           <p style="color:var(--muted);font-size:13px;margin:6px 0 12px">Jogue as versões beta antes de todo mundo, entre no chat e apareça aqui.</p>
-          <button class="btn-gold" style="width:100%" onclick="openSupporterPlansPage()">QUERO APOIAR</button>
+          <button class="btn-gold" style="width:100%" onclick="openSupporterPlansPage()">⭐ QUERO APOIAR</button>
         </div>
       </section>
 
@@ -1136,7 +1135,7 @@
       <section class="section">
         <div class="section-head">
           <div class="section-title">Disponíveis agora <span class="badge-count" id="availCount">25</span></div>
-          <button class="link-btn" id="inlineSearchBtn">Buscar -></button>
+          <button class="link-btn" id="inlineSearchBtn">Buscar →</button>
         </div>
         <div class="chips" id="genreChips"></div>
         <div class="grid-2" id="availGrid"></div>
@@ -1148,7 +1147,7 @@
       <div class="lib-hero" id="libHero"></div>
       <div class="section-head">
         <div class="section-title">Prontos para baixar <span class="badge-count">24</span></div>
-        <button class="link-btn" id="showAllLib">Ver todos -></button>
+        <button class="link-btn" id="showAllLib">Ver todos →</button>
       </div>
       <div class="h-scroll" id="libList"></div>
     </main>
@@ -1163,8 +1162,8 @@
         <p style="color:var(--muted);font-size:13px;margin-top:8px">
           Cada jogo daqui existe porque alguém apoiou. Entre para o grupo e jogue as betas antes de todo mundo.
         </p>
-        <button class="btn-gold" style="width:100%;margin-top:14px" onclick="openSupporterPlansPage()">VIRAR APOIADOR</button>
-        <button class="sup-action-btn" style="margin-top:10px" onclick="openSupportersChat()">Chat de apoiadores</button>
+        <button class="btn-gold" style="width:100%;margin-top:14px" onclick="openSupporterPlansPage()">⭐ VIRAR APOIADOR</button>
+        <button class="sup-action-btn" style="margin-top:10px" onclick="openSupportersChat()">💬 Chat de apoiadores</button>
       </div>
 
       <div class="section-head">
@@ -1183,28 +1182,28 @@
       <div class="sup-sec-title">O que você ganha</div>
       <div class="sup-perks-card">
         <div class="sup-perk-row">
-          <div class="sup-perk-ic" style="background:rgba(224,82,82,0.22);color:#ff8a8a">BETA</div>
+          <div class="sup-perk-ic" style="background:rgba(224,82,82,0.22);color:#ff8a8a">🔥</div>
           <div>
             <div style="font-weight:800;font-size:15px">Acesso antecipado às betas</div>
             <div class="brand-sub">Jogue as versões beta e alpha antes de todo mundo.</div>
           </div>
         </div>
         <div class="sup-perk-row">
-          <div class="sup-perk-ic" style="background:rgba(46,158,108,0.22);color:var(--accent-green)">CHAT</div>
+          <div class="sup-perk-ic" style="background:rgba(46,158,108,0.22);color:var(--accent-green)">💬</div>
           <div>
             <div style="font-weight:800;font-size:15px">Chat exclusivo com fotos</div>
             <div class="brand-sub">Converse direto com outros apoiadores.</div>
           </div>
         </div>
         <div class="sup-perk-row">
-          <div class="sup-perk-ic" style="background:rgba(245,185,66,0.2);color:var(--accent-gold)">VOTO</div>
+          <div class="sup-perk-ic" style="background:rgba(245,185,66,0.2);color:var(--accent-gold)">🗳️</div>
           <div>
             <div style="font-weight:800;font-size:15px">Vote no próximo acesso antecipado</div>
             <div class="brand-sub">Ajude a escolher qual jogo sai primeiro.</div>
           </div>
         </div>
         <div class="sup-perk-row">
-          <div class="sup-perk-ic" style="background:rgba(245,185,66,0.2);color:var(--accent-gold)">VIP</div>
+          <div class="sup-perk-ic" style="background:rgba(245,185,66,0.2);color:var(--accent-gold)">👑</div>
           <div>
             <div style="font-weight:800;font-size:15px">Ícone Shadow ao lado do nome</div>
             <div class="brand-sub">Apareça diferente em todo o Hub.</div>
@@ -1214,8 +1213,8 @@
 
       <div style="margin-top:16px" id="supporterPollBox"></div>
 
-      <button class="sup-action-btn" onclick="openSupporterPlansPage()">Dar apoio de presente</button>
-      <button class="sup-action-btn" onclick="openDonationPromptModal()">Doar qualquer valor</button>
+      <button class="sup-action-btn" onclick="openSupporterPlansPage()">🎁 Dar apoio de presente</button>
+      <button class="sup-action-btn" onclick="openDonationPromptModal()">💝 Doar qualquer valor</button>
     </main>
 
     <!-- TAB: AMIGOS -->
@@ -1258,7 +1257,7 @@
     <div class="modal">
       <div id="modalHeaderBar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <strong id="modalTitle">Buscar jogos</strong>
-        <button class="icon-btn" id="closeModal">X</button>
+        <button class="icon-btn" id="closeModal">✕</button>
       </div>
       <div id="modalContent"></div>
     </div>
@@ -1368,11 +1367,11 @@
           "\"Quit Game\" na tela de título agora fecha o jogo de verdade. O Pirate Flag Battle e o ranking (Leaderboards) não funcionam, dependiam dos servidores oficiais."
         ],
         highlights: [
-          { icon: "PC", text: "Versão de PC" },
-          { icon: "MP", text: "Online: crie uma sala e lute com os amigos" },
-          { icon: "DL", text: "Jogo baixa dentro do app (cerca de 3,1 GB)" },
-          { icon: "PAD", text: "Controle no toque e no gamepad" },
-          { icon: "BETA", text: "BETA: mande seu log pelo launcher" }
+          { icon: "🖥️", text: "Versão de PC" },
+          { icon: "👥", text: "Online: crie uma sala e lute com os amigos" },
+          { icon: "📦", text: "Jogo baixa dentro do app (cerca de 3,1 GB)" },
+          { icon: "🎮", text: "Controle no toque e no gamepad" },
+          { icon: "🧪", text: "BETA: mande seu log pelo launcher" }
         ],
         notices: [
           "Na primeira vez o jogo prepara os shaders antes de abrir, com uma barra na tela. Pode levar até 10 minutos: deixe o jogo aberto.",
@@ -1749,13 +1748,13 @@
       const me = getActiveAccount();
       if (!canAccessSupportersChat()) {
         closeGameModal();
-        document.getElementById("modalTitle").textContent = "Chat de apoiadores";
+        document.getElementById("modalTitle").textContent = "💬 Chat de apoiadores";
         document.getElementById("modalContent").innerHTML = `
           <div class="plan-card" style="text-align:center">
-            <div style="font-size:20px;font-weight:900;margin-bottom:8px;color:var(--accent-gold)">VIP</div>
+            <div style="font-size:38px;margin-bottom:8px">👑</div>
             <div style="font-size:19px;font-weight:900;margin-bottom:6px">Apenas para apoiadores</div>
             <p class="brand-sub" style="margin-bottom:14px">Só quem paga um plano ativo pode acessar o chat de apoiadores.</p>
-            <button class="btn-gold" style="width:100%" onclick="openSupporterPlansPage()">VIRAR APOIADOR</button>
+            <button class="btn-gold" style="width:100%" onclick="openSupporterPlansPage()">⭐ VIRAR APOIADOR</button>
           </div>
         `;
         document.getElementById("modalBackdrop").classList.add("open");
@@ -1771,10 +1770,10 @@
       document.getElementById("modalContent").innerHTML = `
         <div class="xmas-chat-wrap">
           <div class="xmas-chat-header">
-            <button class="gp-back" style="width:36px;height:36px;font-size:17px" onclick="closeGameModal()" aria-label="Voltar"><</button>
-            <div class="friend-avatar" style="width:38px;height:38px;font-size:13px;border-color:var(--accent-gold);color:var(--accent-gold)">VIP</div>
+            <button class="gp-back" style="width:36px;height:36px;font-size:17px" onclick="closeGameModal()" aria-label="Voltar">←</button>
+            <div class="friend-avatar" style="width:38px;height:38px;font-size:16px;border-color:var(--accent-gold);color:var(--accent-gold)">👑</div>
             <div style="min-width:0">
-              <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Chat de apoiadores</div>
+              <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💬 Chat de apoiadores</div>
               <div class="brand-sub">${chatAllowed ? "Exclusivo para quem apoia" : "Chat bloqueado pelo ADM"}</div>
             </div>
           </div>
@@ -1783,7 +1782,7 @@
               const isMine = m.senderId === me.id;
               return `
                 <div class="xmas-msg ${isMine ? "me" : "them"}">
-                  ${!isMine ? `<div style="font-size:11px;font-weight:800;color:var(--accent-gold);margin-bottom:2px">${(m.senderName || "Apoiador").replace(/</g, "&lt;")}</div>` : ""}
+                  ${!isMine ? `<div style="font-size:11px;font-weight:800;color:var(--accent-gold);margin-bottom:2px">👑 ${(m.senderName || "Apoiador").replace(/</g, "&lt;")}</div>` : ""}
                   <div>${(m.text || "").replace(/</g, "&lt;")}</div>
                   <div class="xmas-msg-time">${m.time || ""}</div>
                 </div>
@@ -2072,7 +2071,7 @@
 
       const dlBlocked = !canUserDownload();
       document.getElementById("heroPrimaryBtn").textContent =
-        isSoon ? "Em breve" : dlBlocked ? "Download bloqueado" : `BAIXAR · ${g.size}`;
+        isSoon ? "⏳ Em breve" : dlBlocked ? "🔒 Download bloqueado" : `⬇ BAIXAR · ${g.size}`;
       document.getElementById("heroPrimaryBtn").onclick = () =>
         isSoon ? openGameModal(g.id) : guardDownload(g.title, g.size, g.downloadUrl);
       document.getElementById("heroSecondaryBtn").onclick = () => openGameModal(g.id);
@@ -2120,9 +2119,7 @@
             <button class="icon-btn" onclick="event.stopPropagation();alert('Launcher aberto')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
             </button>
-            <button class="play-circle" onclick="event.stopPropagation();openGameModal('${dbfz.id}')">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            </button>
+            <button class="play-circle" onclick="event.stopPropagation();openGameModal('${dbfz.id}')">▶</button>
           </div>
         </div>
       `;
@@ -2193,7 +2190,7 @@
           <h2 style="font-size:24px;font-weight:900;margin:4px 0">${dbfz.title}</h2>
           <div style="color:var(--muted);font-size:13px">${dbfz.note}</div>
           <div class="btn-row">
-            <button class="btn-gold" onclick="openGameModal('${dbfz.id}')">JOGAR</button>
+            <button class="btn-gold" onclick="openGameModal('${dbfz.id}')">▶ JOGAR</button>
             <button class="btn-dark" onclick="alert('Configurações do Launcher')">Launcher</button>
           </div>
         </div>
@@ -2316,7 +2313,7 @@
             <div class="rank-bar">2</div>
           </div>
           <div class="first">
-            <div style="font-size:12px;font-weight:800;color:var(--accent-gold);margin-bottom:4px">TOP 1</div>
+            <div style="font-size:12px;font-weight:800;color:var(--accent-gold);margin-bottom:4px">👑 TOP 1</div>
             <div class="donor-ring">${renderAvatarContent(first.avatarUrl, first.tag, first.name)}</div>
             <div style="font-size:13px;font-weight:800">${first.name}</div>
             <div style="font-size:13px;color:var(--accent-gold);font-weight:700">${first.amount}</div>
@@ -2389,8 +2386,8 @@
         pollBox.innerHTML = `
           <div class="sup-poll-box">
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <div class="sup-poll-kicker">VOTAÇÃO ABERTA</div>
-              <span style="color:var(--muted);font-size:12px">POLL</span>
+              <div class="sup-poll-kicker">🗳️ VOTAÇÃO ABERTA</div>
+              <span style="color:var(--muted);font-size:12px">📊 POLL</span>
             </div>
             <div style="font-size:21px;font-weight:900;line-height:1.2;margin-bottom:6px">Qual o próximo jogo de acesso antecipado?</div>
             ${options.map(opt => {
@@ -2402,7 +2399,7 @@
                   <div class="sup-poll-top">
                     ${opt.cover
                       ? `<img class="sup-poll-thumb" src="${opt.cover}" alt="${opt.title}">`
-                      : `<div class="sup-poll-thumb">GAME</div>`
+                      : `<div class="sup-poll-thumb">🎮</div>`
                     }
                     <div style="flex:1;min-width:0">
                       <div style="font-weight:800;font-size:15px">${opt.title}</div>
@@ -2446,7 +2443,7 @@
         ((r.fromId === me.id && r.toId === targetId) || (r.fromId === targetId && r.toId === me.id))
       );
       if (existing) {
-        showFriendToast("O pedido de amizade já foi enviado!", `Aguardando ${targetName} responder.`);
+        showFriendToast("🎄 O pedido de amizade já foi enviado!", `Aguardando ${targetName} responder.`);
         return;
       }
 
@@ -2460,7 +2457,7 @@
       syncToJsonBin();
       renderFriendsTab();
       openAccountFriendModal(targetId);
-      showFriendToast("Pedido de amizade enviado!", `Seu convite já foi enviado para ${targetName}.`);
+      showFriendToast("🎄 Pedido de amizade enviado!", `Seu convite já foi enviado para ${targetName}.`);
     }
 
     function acceptFriendRequest(reqId) {
@@ -2475,7 +2472,7 @@
         FRIEND_CHATS[pairKey] = [
           {
             senderId: req.fromId,
-            text: "Boas festas! Agora somos amigos no Moz ports.",
+            text: "🎄 Boas festas! Agora somos amigos no Moz ports.",
             time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
           }
         ];
@@ -2508,18 +2505,18 @@
         <div class="plan-card" style="text-align:center">
           <div class="friend-avatar" style="width:66px;height:66px;font-size:22px;margin:0 auto 10px;border-color:${acc.profileColor || "#6ee7a8"};color:${acc.profileColor || "#6ee7a8"}">${renderAvatarContent(acc.profileAvatarUrl, initials, acc.name)}</div>
           <div style="font-size:20px;font-weight:900">${acc.name}</div>
-          <div class="brand-sub" style="margin-top:4px">${isPlanActive(acc) ? acc.planName : "Sem plano ativo"}${acc.device ? ` · ${acc.device}` : ""}</div>
-          ${medals.length ? `<div class="medal-list" style="justify-content:center;margin-top:10px">${medals.map(m => `<span class="medal-pill">${m}</span>`).join("")}</div>` : ""}
+          <div class="brand-sub" style="margin-top:4px">${isPlanActive(acc) ? `👑 ${acc.planName}` : "Sem plano ativo"}${acc.device ? ` · ${acc.device}` : ""}</div>
+          ${medals.length ? `<div class="medal-list" style="justify-content:center;margin-top:10px">${medals.map(m => `<span class="medal-pill">🏅 ${m}</span>`).join("")}</div>` : ""}
           <div style="margin-top:16px">
             ${isMe
               ? `<span class="badge-count">Esta é a sua conta</span>`
               : isFriend
-                ? `<button class="btn-gold" style="width:100%" onclick="closeGameModal();openChristmasChat('${acc.id}')">Abrir chat de Natal</button>`
+                ? `<button class="btn-gold" style="width:100%" onclick="closeGameModal();openChristmasChat('${acc.id}')">🎄 Abrir chat de Natal</button>`
                 : reqStatus === "sent"
-                  ? `<button class="btn-dark" style="width:100%" disabled>Pedido enviado (aguardando aceitar)</button>`
+                  ? `<button class="btn-dark" style="width:100%" disabled>⏳ Pedido enviado (aguardando aceitar)</button>`
                   : reqStatus === "received"
                     ? `<button class="btn-gold" style="width:100%" onclick="document.querySelector('.nav-btn[data-nav=\"amigos\"]').click();closeGameModal()">Ver pedido na aba Amigos</button>`
-                    : `<button class="btn-gold" style="width:100%" onclick="sendFriendRequest('${acc.id}')">Enviar pedido de amizade</button>`
+                    : `<button class="btn-gold" style="width:100%" onclick="sendFriendRequest('${acc.id}')">➕ Enviar pedido de amizade</button>`
             }
           </div>
         </div>
@@ -2545,10 +2542,10 @@
       document.getElementById("modalContent").innerHTML = `
         <div class="xmas-chat-wrap">
           <div class="xmas-chat-header">
-            <button class="gp-back" style="width:36px;height:36px;font-size:17px" onclick="closeGameModal()" aria-label="Voltar"><</button>
+            <button class="gp-back" style="width:36px;height:36px;font-size:17px" onclick="closeGameModal()" aria-label="Voltar">←</button>
             <div class="friend-avatar" style="width:38px;height:38px;font-size:13px">${renderAvatarContent(friend.profileAvatarUrl, initials, friend.name)}</div>
             <div style="min-width:0">
-              <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${friend.name}</div>
+              <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🎄 ${friend.name}</div>
               <div class="brand-sub">${chatAllowed ? "Chat de Natal · Amigos" : "Chat bloqueado pelo ADM"}</div>
             </div>
           </div>
@@ -2561,7 +2558,7 @@
                   <div class="xmas-msg-time">${m.time || ""}</div>
                 </div>
               `;
-            }).join("") : `<div class="brand-sub" style="text-align:center;margin:auto">Comece a conversa de Natal com ${friend.name}!</div>`}
+            }).join("") : `<div class="brand-sub" style="text-align:center;margin:auto">🎅 Comece a conversa de Natal com ${friend.name}!</div>`}
           </div>
           <form class="xmas-chat-bar" onsubmit="event.preventDefault();sendChristmasMessage('${friend.id}')">
             <input class="xmas-chat-input" id="xmasChatInput" placeholder="${chatAllowed ? "Escreva uma mensagem de Natal..." : "Chat bloqueado para sua conta"}" ${chatAllowed ? "" : "disabled"} autocomplete="off">
@@ -2638,10 +2635,10 @@
                 <div class="friend-avatar">${renderAvatarContent(f.profileAvatarUrl, initials, f.name)}</div>
                 <div style="min-width:0">
                   <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</strong>
-                  <div class="brand-sub">Amigo · Chat de Natal disponível</div>
+                  <div class="brand-sub">Amigo · Chat de Natal disponível 🎄</div>
                 </div>
               </div>
-              <button class="btn-gold" style="padding:8px 13px;font-size:12px;flex-shrink:0" onclick="openChristmasChat('${f.id}')">Chat</button>
+              <button class="btn-gold" style="padding:8px 13px;font-size:12px;flex-shrink:0" onclick="openChristmasChat('${f.id}')">💬 Chat</button>
             </div>
           `;
         }).join("") : `<p class="brand-sub" style="margin-bottom:14px">Nenhum amigo adicionado ainda.</p>`}
@@ -2653,7 +2650,7 @@
             return `
               <div class="friend-card">
                 <div><strong>${toAcc.name}</strong><div class="brand-sub">Aguardando aceitar</div></div>
-                <span class="badge-count">Pendente</span>
+                <span class="badge-count">⏳ Pendente</span>
               </div>
             `;
           }).join("")}
@@ -2671,7 +2668,7 @@
                 <div class="friend-avatar" style="border-color:${acc.profileColor || "#6ee7a8"};color:${acc.profileColor || "#6ee7a8"}">${renderAvatarContent(acc.profileAvatarUrl, initials, acc.name)}</div>
                 <div style="min-width:0">
                   <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${acc.name}</strong>
-                  <div class="brand-sub">${isPlanActive(acc) ? acc.planName : "Conta"}</div>
+                  <div class="brand-sub">${isPlanActive(acc) ? `👑 ${acc.planName}` : "Conta"}</div>
                 </div>
               </div>
               <span class="badge-count">${st === "sent" ? "Enviado" : "Ver conta"}</span>
@@ -2708,27 +2705,27 @@
       document.getElementById("profileCard").innerHTML = `
         <div class="prof-hero-card">
           ${bgMediaHtml}
-          <button class="prof-gear-btn" title="Contas" onclick="openAccountsModal()">CFG</button>
+          <button class="prof-gear-btn" title="Contas" onclick="openAccountsModal()">⚙️</button>
           <div class="prof-ring-wrap">
             <div class="prof-ring-arc"></div>
             <div class="prof-avatar-big">${avatarInnerHtml}</div>
           </div>
-          <div class="prof-lvl-pill">Nível ${level}</div>
+          <div class="prof-lvl-pill">⚡ Nível ${level}</div>
           <div class="prof-name">${acc.name}</div>
           <div class="prof-handle">${handle}</div>
           <div class="prof-meta-row">
-            <span class="prof-badge-free">${acc.permissions?.suspended ? "Suspensa" : active ? acc.planName : "Gratuito"}</span>
-            <span>Desde dez. de 2026</span>
+            <span class="prof-badge-free">${acc.permissions?.suspended ? "🚫 Suspensa" : active ? `👑 ${acc.planName}` : "🆓 Gratuito"}</span>
+            <span>📅 Desde dez. de 2026</span>
           </div>
 
           <div class="prof-btn-row">
-            <button class="prof-btn-edit" onclick="openEditProfileModal()">EDITAR</button>
-            <button class="prof-btn-custom" onclick="openCustomizeProfileModal()">Personalizar</button>
+            <button class="prof-btn-edit" onclick="openEditProfileModal()">✏️ EDITAR</button>
+            <button class="prof-btn-custom" onclick="openCustomizeProfileModal()">✨ Personalizar</button>
           </div>
 
           <div class="prof-xp-card">
             <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800">
-              <span>Nível ${level}</span>
+              <span>⚡ Nível ${level}</span>
               <span style="color:var(--profile-color)">${xp}/100 XP</span>
             </div>
             <div class="prof-xp-bar"><div class="prof-xp-fill" style="width:${xpBarPct}%"></div></div>
@@ -2738,22 +2735,22 @@
 
         <div class="prof-stats-grid">
           <div class="prof-stat-box">
-            <div style="color:var(--accent-gold);font-size:11px;font-weight:800">AVAL</div>
+            <div style="color:var(--accent-gold);font-size:15px">★</div>
             <div class="prof-stat-val">${totalReviews}</div>
             <div class="prof-stat-lbl">Avaliações</div>
           </div>
           <div class="prof-stat-box">
-            <div style="color:#38bdf8;font-size:11px;font-weight:800">DL</div>
+            <div style="color:#38bdf8;font-size:15px">⬇</div>
             <div class="prof-stat-val">${acc.downloadsCount || 0}</div>
             <div class="prof-stat-lbl">Downloads</div>
           </div>
           <div class="prof-stat-box">
-            <div style="color:#f59e0b;font-size:11px;font-weight:800">BUG</div>
+            <div style="color:#f59e0b;font-size:15px">🐞</div>
             <div class="prof-stat-val">${acc.bugsCount || 0}</div>
             <div class="prof-stat-lbl">Bugs</div>
           </div>
           <div class="prof-stat-box">
-            <div style="color:var(--accent-green);font-size:11px;font-weight:800">FIX</div>
+            <div style="color:var(--accent-green);font-size:15px">✔</div>
             <div class="prof-stat-val">0</div>
             <div class="prof-stat-lbl">Corrigidos</div>
           </div>
@@ -2764,7 +2761,7 @@
           ${medals.length
             ? medals.map(m => `
               <div class="prof-medal-item">
-                <div class="prof-medal-disc">MED</div>
+                <div class="prof-medal-disc">🏅</div>
                 <span style="font-size:12px;font-weight:700">${m}</span>
               </div>
             `).join("")
@@ -2774,68 +2771,68 @@
 
         <div class="prof-sec-label">Sua conta</div>
         <button class="prof-menu-row vip-highlight" onclick="openSupporterPlansPage()">
-          <div class="prof-menu-ic" style="background:rgba(245,185,66,0.18);color:var(--accent-gold)">VIP</div>
+          <div class="prof-menu-ic" style="background:rgba(245,185,66,0.18);color:var(--accent-gold)">👑</div>
           <div>
             <div class="prof-menu-title">${active ? `${acc.planName} ativo` : "Virar apoiador"}</div>
             <div class="prof-menu-sub">Assine para jogar as versões beta e alpha antes de todo mundo.</div>
           </div>
-          <span class="prof-menu-arr">></span>
+          <span class="prof-menu-arr">›</span>
         </button>
 
         <div class="prof-menu-group">
           <button class="prof-menu-row" onclick="openSupportersChat()">
-            <div class="prof-menu-ic" style="color:var(--accent-green)">CHAT</div>
+            <div class="prof-menu-ic" style="color:var(--accent-green)">💬</div>
             <div>
               <div class="prof-menu-title">Chat de apoiadores</div>
               <div class="prof-menu-sub">${active ? "Acesso liberado" : "Só para quem paga"}</div>
             </div>
-            <span class="prof-menu-arr">></span>
+            <span class="prof-menu-arr">›</span>
           </button>
           <button class="prof-menu-row" onclick="openCustomizeProfileModal()">
-            <div class="prof-menu-ic" style="color:#a855f7">TEMA</div>
+            <div class="prof-menu-ic" style="color:#a855f7">🎨</div>
             <div>
               <div class="prof-menu-title">Personalizar perfil</div>
               <div class="prof-menu-sub">Foto, nome, aparelho, fundo e cor</div>
             </div>
-            <span class="prof-menu-arr">></span>
+            <span class="prof-menu-arr">›</span>
           </button>
           <button class="prof-menu-row" onclick="alert('Ícone Shadow disponível para apoiadores.')">
-            <div class="prof-menu-ic" style="color:#38bdf8">SHD</div>
+            <div class="prof-menu-ic" style="color:#38bdf8">👑</div>
             <div>
               <div class="prof-menu-title">Ícone Shadow</div>
               <div class="prof-menu-sub">Só para apoiadores</div>
             </div>
-            <span class="prof-menu-arr">></span>
+            <span class="prof-menu-arr">›</span>
           </button>
           <button class="prof-menu-row" onclick="openSupporterPlansPage()">
-            <div class="prof-menu-ic" style="color:var(--accent-gold)">GIFT</div>
+            <div class="prof-menu-ic" style="color:var(--accent-gold)">🎁</div>
             <div>
               <div class="prof-menu-title">Dar apoio de presente</div>
               <div class="prof-menu-sub">Um mês de Apoiador para um amigo</div>
             </div>
-            <span class="prof-menu-arr">></span>
+            <span class="prof-menu-arr">›</span>
           </button>
           <button class="prof-menu-row" onclick="openDonationPromptModal()">
-            <div class="prof-menu-ic" style="color:#f59e0b">DOAR</div>
+            <div class="prof-menu-ic" style="color:#f59e0b">💝</div>
             <div>
               <div class="prof-menu-title">Doar</div>
               <div class="prof-menu-sub">Qualquer valor ajuda o projeto</div>
             </div>
-            <span class="prof-menu-arr">></span>
+            <span class="prof-menu-arr">›</span>
           </button>
           <button class="prof-menu-row" onclick="openAccountsModal()">
-            <div class="prof-menu-ic" style="color:var(--accent-green)">ACC</div>
+            <div class="prof-menu-ic" style="color:var(--accent-green)">👥</div>
             <div>
               <div class="prof-menu-title">Contas (${realAccountsCount})</div>
               <div class="prof-menu-sub">Ver contas e enviar pedido de amizade</div>
             </div>
-            <span class="prof-menu-arr">></span>
+            <span class="prof-menu-arr">›</span>
           </button>
         </div>
 
         <div class="prof-sec-label">Avaliações</div>
         <div class="prof-medals-card" style="display:flex;align-items:center;gap:12px">
-          <div style="width:42px;height:42px;border-radius:14px;background:rgba(224,82,82,0.18);display:grid;place-items:center;font-size:12px;font-weight:900">REV</div>
+          <div style="width:42px;height:42px;border-radius:14px;background:rgba(224,82,82,0.18);display:grid;place-items:center;font-size:18px">💬</div>
           <div>
             <div style="font-size:14px;font-weight:800">${totalReviews ? `Você fez ${totalReviews} avaliação(ões).` : "Você ainda não avaliou nenhum jogo."}</div>
             <div class="brand-sub">Avalie um jogo na loja e ganhe XP.</div>
@@ -2855,7 +2852,7 @@
 
       document.getElementById("modalContent").innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar"><</button>
+          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
           <div>
             <div style="font-size:20px;font-weight:900">Contas</div>
             <div class="brand-sub">Toque em uma conta para enviar pedido de amizade</div>
@@ -2875,12 +2872,12 @@
                   <div class="friend-avatar" style="width:36px;height:36px;font-size:12px;border-color:${color};color:${color}">${renderAvatarContent(acc.profileAvatarUrl, initials, acc.name)}</div>
                   <div style="min-width:0">
                     <strong style="display:block">${acc.name}</strong>
-                    <div class="brand-sub">${isPlanActive(acc) ? acc.planName : "Sem plano ativo"}${acc.phone ? ` · ${acc.phone}` : ""}</div>
+                    <div class="brand-sub">${isPlanActive(acc) ? `👑 ${acc.planName}` : "Sem plano ativo"}${acc.phone ? ` · ${acc.phone}` : ""}</div>
                   </div>
                 </div>
                 <span class="badge-count">${isCurrent ? "Sua conta" : isFriend ? "Amigos" : reqStatus === "sent" ? "Pendente" : "Pedir amizade"}</span>
               </div>
-              ${medals.length ? `<div class="medal-list">${medals.map(m => `<span class="medal-pill">${m}</span>`).join("")}</div>` : ""}
+              ${medals.length ? `<div class="medal-list">${medals.map(m => `<span class="medal-pill">🏅 ${m}</span>`).join("")}</div>` : ""}
             </div>
           `;
         }).join("") : `
@@ -2903,19 +2900,19 @@
       if (!isSupporter) {
         document.getElementById("modalContent").innerHTML = `
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-            <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar"><</button>
+            <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
             <div>
               <div style="font-size:20px;font-weight:900">Personalizar perfil</div>
               <div class="brand-sub">Exclusivo para apoiadores</div>
             </div>
           </div>
           <div class="plan-card" style="text-align:center;padding:24px 18px">
-            <div style="font-size:20px;font-weight:900;margin-bottom:10px;color:var(--accent-gold)">VIP</div>
+            <div style="font-size:44px;margin-bottom:10px">👑</div>
             <div style="font-size:21px;font-weight:900;margin-bottom:8px">Você precisa ser um apoiador</div>
             <p class="brand-sub" style="margin-bottom:18px;line-height:1.5">
               Para personalizar seu perfil, tenha um plano de apoiador ativo.
             </p>
-            <button class="btn-gold" style="width:100%" onclick="openSupporterPlansPage()">VIRAR APOIADOR</button>
+            <button class="btn-gold" style="width:100%" onclick="openSupporterPlansPage()">⭐ VIRAR APOIADOR</button>
           </div>
         `;
         return;
@@ -2928,7 +2925,7 @@
 
       document.getElementById("modalContent").innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar"><</button>
+          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
           <div>
             <div style="font-size:20px;font-weight:900">Personalizar perfil</div>
             <div class="brand-sub">Personalize seu perfil, foto, nome, fundo e cor</div>
@@ -2941,20 +2938,20 @@
           <input class="adm-field" id="customProfDevice" placeholder="Aparelho (ex: Galaxy A16)" value="${(acc.device || "").replace(/"/g, "&quot;")}">
           <input class="adm-field" id="customAvatarUrlInput" placeholder="URL da foto de perfil (opcional)" value="${(customAvatarUrlDraft || "").replace(/"/g, "&quot;")}" oninput="customAvatarUrlDraft = this.value.trim()">
           <input type="file" id="customAvatarFileInput" accept="image/*" class="hidden" onchange="handleCustomAvatarFile(this)">
-          <button type="button" class="btn-dark" style="width:100%" onclick="document.getElementById('customAvatarFileInput').click()">Escolher foto de perfil</button>
+          <button type="button" class="btn-dark" style="width:100%" onclick="document.getElementById('customAvatarFileInput').click()">📷 Escolher foto de perfil</button>
           <div id="customAvatarFileLabel" class="brand-sub" style="margin-top:8px">${customAvatarUrlDraft ? "Foto de perfil selecionada" : "Sem foto de perfil (usa iniciais)"}</div>
         </div>
 
         <div class="plan-card">
           <strong style="display:block;margin-bottom:10px">Fundo do perfil</strong>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
-            <button type="button" class="chip ${customBgTypeDraft === "image" ? "active" : ""}" id="bgTypeImageBtn" onclick="setCustomBgType('image')">Com imagem</button>
-            <button type="button" class="chip ${customBgTypeDraft === "none" ? "active" : ""}" id="bgTypeNoneBtn" onclick="setCustomBgType('none')">Sem fundo</button>
+            <button type="button" class="chip ${customBgTypeDraft === "image" ? "active" : ""}" id="bgTypeImageBtn" onclick="setCustomBgType('image')">🖼️ Com imagem</button>
+            <button type="button" class="chip ${customBgTypeDraft === "none" ? "active" : ""}" id="bgTypeNoneBtn" onclick="setCustomBgType('none')">🚫 Sem fundo</button>
           </div>
 
           <input class="adm-field" id="customBgUrlInput" placeholder="URL da imagem de fundo" value="${(customBgUrlDraft || "").replace(/"/g, "&quot;")}" oninput="customBgUrlDraft = this.value.trim()">
           <input type="file" id="customBgFileInput" accept="image/*" class="hidden" onchange="handleCustomBgFile(this)">
-          <button type="button" class="btn-dark" style="width:100%" onclick="document.getElementById('customBgFileInput').click()">Escolher imagem de fundo</button>
+          <button type="button" class="btn-dark" style="width:100%" onclick="document.getElementById('customBgFileInput').click()">📁 Escolher imagem de fundo</button>
           <div id="customBgFileLabel" class="brand-sub" style="margin-top:8px">${customBgUrlDraft ? "Fundo com imagem selecionado" : "Nenhum fundo selecionado"}</div>
         </div>
 
@@ -3186,9 +3183,10 @@
 
     function openDonationPromptModal() {
       closeGameModal();
-      document.getElementById("modalTitle").textContent = "Doar";
+      document.getElementById("modalTitle").textContent = "💝 Doar";
       document.getElementById("modalContent").innerHTML = `
         <div class="plan-card" style="text-align:center">
+          <div style="font-size:38px;margin-bottom:8px">💝</div>
           <div style="font-size:20px;font-weight:900;margin-bottom:8px">Doar qualquer valor</div>
           <p class="brand-sub" style="margin-bottom:16px">Toque abaixo para abrir a janela de pagamento e enviar seu comprovativo.</p>
           <button class="btn-gold" style="width:100%" onclick="openDonationPaymentWindow()">Doar qualquer valor</button>
@@ -3209,7 +3207,7 @@
       backdrop.classList.add("fullpage-open", "open");
       document.getElementById("modalContent").innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar"><</button>
+          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
           <div>
             <div style="font-size:20px;font-weight:900">Sistema de pagamento</div>
             <div class="brand-sub">Doação livre · qualquer valor</div>
@@ -3229,7 +3227,7 @@
         <input class="adm-field" id="donationRef" placeholder="Código / referência ou texto do comprovativo">
 
         <input type="file" id="donationProofFile" accept="image/*" class="hidden" onchange="handleProofFile(this)">
-        <button type="button" class="btn-dark" style="width:100%;margin-bottom:8px;border-radius:12px" onclick="document.getElementById('donationProofFile').click()">Colocar comprovativo (foto)</button>
+        <button type="button" class="btn-dark" style="width:100%;margin-bottom:8px;border-radius:12px" onclick="document.getElementById('donationProofFile').click()">📎 Colocar comprovativo (foto)</button>
         <div id="payProofLabel" class="brand-sub" style="margin-bottom:12px">Nenhum arquivo de comprovativo anexado</div>
 
         <button class="btn-gold" style="width:100%" onclick="submitDonationProof()">Enviar comprovativo de doação</button>
@@ -3306,7 +3304,7 @@
       backdrop.classList.add("fullpage-open", "open");
       document.getElementById("modalContent").innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar"><</button>
+          <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
           <div>
             <div style="font-size:20px;font-weight:900">Planos de Apoiador</div>
             <div class="brand-sub">Escolha um pacote (semana ou mês) para enviar o comprovativo</div>
@@ -3344,7 +3342,7 @@
       backdrop.classList.add("fullpage-open", "open");
       document.getElementById("modalContent").innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-          <button class="gp-back" onclick="openSupporterPlansPage()" aria-label="Voltar"><</button>
+          <button class="gp-back" onclick="openSupporterPlansPage()" aria-label="Voltar">←</button>
           <div>
             <div style="font-size:20px;font-weight:900">Enviar comprovativo</div>
             <div class="brand-sub">${plan.name} · ${plan.price} (${days} dias)</div>
@@ -3364,7 +3362,7 @@
         <input class="adm-field" id="payRef" placeholder="Código / referência ou texto do comprovativo">
 
         <input type="file" id="payProofFile" accept="image/*" class="hidden" onchange="handleProofFile(this)">
-        <button type="button" class="btn-dark" style="width:100%;margin-bottom:8px;border-radius:12px" onclick="document.getElementById('payProofFile').click()">Colocar comprovativo (foto)</button>
+        <button type="button" class="btn-dark" style="width:100%;margin-bottom:8px;border-radius:12px" onclick="document.getElementById('payProofFile').click()">📎 Colocar comprovativo (foto)</button>
         <div id="payProofLabel" class="brand-sub" style="margin-bottom:12px">Nenhum arquivo de comprovativo anexado</div>
 
         <button class="btn-gold" style="width:100%" onclick="submitPaymentProof('${plan.id}')">Enviar para aprovação do ADM</button>
@@ -3478,9 +3476,9 @@
         "Suporte a controles na tela e gamepad externo."
       ];
       const highlights = g.highlights || [
-        { icon: "PC", text: "Versão de PC" },
-        { icon: "PAD", text: "Controle no toque e no gamepad" },
-        { icon: "DL", text: `Tamanho do pacote: ${g.size}` }
+        { icon: "🖥️", text: "Versão de PC" },
+        { icon: "🎮", text: "Controle no toque e no gamepad" },
+        { icon: "📦", text: `Tamanho do pacote: ${g.size}` }
       ];
       const notices = g.notices || [
         "Na primeira vez o jogo prepara os shaders antes de abrir.",
@@ -3495,7 +3493,7 @@
             <strong>${v.ver}</strong>
             <div class="brand-sub">${v.note}</div>
           </div>
-          <button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="guardDownload('${g.title.replace(/'/g, "\\'")}', '${v.ver} · ${v.size}', '${(g.downloadUrl || "").replace(/'/g, "\\'")}')">${dlAllowed ? v.size : "Bloqueado"}</button>
+          <button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="guardDownload('${g.title.replace(/'/g, "\\'")}', '${v.ver} · ${v.size}', '${(g.downloadUrl || "").replace(/'/g, "\\'")}')">${dlAllowed ? v.size : "🔒"}</button>
         </div>
       `).join("");
 
@@ -3503,19 +3501,19 @@
       document.getElementById("modalHeaderBar").style.display = "none";
       backdrop.classList.add("game-page-open", "open");
 
-      const ctaText = g.status === "soon" ? "EM BREVE" : dlAllowed ? `BAIXAR · ${g.size}` : "DOWNLOAD BLOQUEADO";
+      const ctaText = g.status === "soon" ? "⏳ EM BREVE" : dlAllowed ? `⬇ BAIXAR · ${g.size}` : "🔒 DOWNLOAD BLOQUEADO";
 
       document.getElementById("modalContent").innerHTML = `
         <div class="gp-hero-banner">
           <div class="gp-hero-bg" style="background-image:url('${g.cover}')"></div>
           <div class="gp-hero-fade"></div>
           <div class="gp-hero-content">
-            <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar"><</button>
+            <button class="gp-back" onclick="closeGameModal()" aria-label="Voltar">←</button>
             <div class="gp-hero-top">
               <img class="gp-poster" src="${g.cover}" alt="${g.title}">
               <div style="flex:1;min-width:0">
                 <div class="gp-pill-row" style="margin:0 0 6px">
-                  <span class="gp-tag-gold">${g.status === "soon" ? "EM BREVE" : "BETA"}</span>
+                  <span class="gp-tag-gold">${g.status === "soon" ? "⏳ EM BREVE" : "🧪 BETA"}</span>
                   <span class="gp-tag-green">${g.genre.toUpperCase()}</span>
                 </div>
                 <div class="gp-hero-title">${g.title}</div>
@@ -3528,7 +3526,7 @@
               Escolher a versão · ${(g.versions || []).length} versões
             </button>
             <div class="gp-seal-box">
-              <span style="color:var(--accent-gold);font-size:12px;font-weight:900">ID</span>
+              <span style="color:var(--accent-gold);font-size:18px">🪪</span>
               <span>Este APK sai com o seu selo pessoal. Vazou, perdeu a assinatura.</span>
             </div>
           </div>
@@ -3565,18 +3563,18 @@
           </div>
 
           <div class="gp-notes-box">
-            ${notices.map(n => `<p><span style="color:#6ee7a8;font-weight:900">i</span><span>${n}</span></p>`).join("")}
+            ${notices.map(n => `<p><span style="color:#6ee7a8;font-weight:900">ⓘ</span><span>${n}</span></p>`).join("")}
           </div>
 
           <button class="gp-accordion" onclick="toggleGpAccordion('gpVersionsPanel')">
             <span>Todas as versões (${(g.versions || []).length})</span>
-            <span>v</span>
+            <span>▾</span>
           </button>
           <div class="gp-accordion-panel" id="gpVersionsPanel">${versionsHtml}</div>
 
           <button class="gp-accordion" onclick="toggleGpAccordion('gpInfoPanel')">
             <span>Informações</span>
-            <span>v</span>
+            <span>▾</span>
           </button>
           <div class="gp-accordion-panel" id="gpInfoPanel">
             <div class="gp-card">
@@ -3631,13 +3629,13 @@
 
           <div class="gp-bug-row" onclick="reportBugAndGainXp()">
             <div style="display:flex;align-items:center;gap:12px">
-              <span style="color:var(--accent-gold);font-size:12px;font-weight:900">BUG</span>
+              <span style="color:var(--accent-gold);font-size:18px">🐞</span>
               <div>
                 <strong>Encontrou um problema?</strong>
                 <div class="brand-sub">Relatar bug, com log e foto</div>
               </div>
             </div>
-            <span style="color:var(--muted);font-size:20px">></span>
+            <span style="color:var(--muted);font-size:20px">›</span>
           </div>
         </div>
 
@@ -3712,8 +3710,8 @@
       if (!authed) {
         document.getElementById("modalContent").innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
-            <strong>Painel de ADM · Moz ports</strong>
-            <button class="icon-btn" onclick="closeGameModal()">X</button>
+            <strong>🔐 Painel de ADM · Moz ports</strong>
+            <button class="icon-btn" onclick="closeGameModal()">✕</button>
           </div>
           <div class="plan-card" style="margin-top:32px">
             <div style="font-size:20px;font-weight:900;margin-bottom:6px">Acesso restrito</div>
@@ -3729,16 +3727,16 @@
       const pendingCount = PROOFS.filter(p => p.status === "pending").length;
       document.getElementById("modalContent").innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-          <strong>Painel de ADM · Moz ports</strong>
+          <strong>🔐 Painel de ADM · Moz ports</strong>
           <div style="display:flex;gap:8px">
             <button class="btn-dark" style="padding:7px 12px;font-size:12px" onclick="logoutAdmin()">Sair</button>
-            <button class="icon-btn" onclick="closeGameModal()">X</button>
+            <button class="icon-btn" onclick="closeGameModal()">✕</button>
           </div>
         </div>
         <div class="adm-tabs">
           <button class="chip ${tab === "accounts" ? "active" : ""}" onclick="openAdminPanel('accounts')">Contas & Pag. (${pendingCount})</button>
           <button class="chip ${tab === "medals" ? "active" : ""}" onclick="openAdminPanel('medals')">Medalhas (${MEDALS.length})</button>
-          <button class="chip ${tab === "poll" ? "active" : ""}" onclick="openAdminPanel('poll')">Sondagem</button>
+          <button class="chip ${tab === "poll" ? "active" : ""}" onclick="openAdminPanel('poll')">🗳️ Sondagem</button>
           <button class="chip ${tab === "add" ? "active" : ""}" onclick="openAdminPanel('add')">+ Novo jogo</button>
           <button class="chip ${tab === "reviews" ? "active" : ""}" onclick="openAdminPanel('reviews')">Avaliações</button>
           <button class="chip ${tab === "games" ? "active" : ""}" onclick="openAdminPanel('games')">Jogos (${GAMES.length})</button>
@@ -3954,7 +3952,7 @@
       if (!box) return;
       box.innerHTML = `
         <div class="plan-card">
-          <strong style="display:block;margin-bottom:10px">Editar jogo · ${g.title}</strong>
+          <strong style="display:block;margin-bottom:10px">✏️ Editar jogo · ${g.title}</strong>
           <input class="adm-field" id="editGameTitle" placeholder="Nome do jogo" value="${(g.title || "").replace(/"/g, "&quot;")}">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <select class="adm-field" id="editGameGenre">
@@ -4019,21 +4017,21 @@
 
         box.innerHTML = `
           <div class="plan-card">
-            <strong style="display:block;margin-bottom:4px">Configurar os 3 jogos da sondagem</strong>
+            <strong style="display:block;margin-bottom:4px">🎮 Configurar os 3 jogos da sondagem</strong>
             <div class="brand-sub" style="margin-bottom:12px">Altere o nome e a imagem (URL ou foto) de cada opção.</div>
             ${POLL_GAMES.map((opt, idx) => `
               <div class="adm-item" style="margin-bottom:10px">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
                   ${opt.cover
                     ? `<img src="${opt.cover}" alt="${opt.title}" style="width:44px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0">`
-                    : `<div style="width:44px;height:56px;border-radius:10px;background:rgba(255,255,255,0.06);display:grid;place-items:center;flex-shrink:0">GAME</div>`
+                    : `<div style="width:44px;height:56px;border-radius:10px;background:rgba(255,255,255,0.06);display:grid;place-items:center;font-size:20px;flex-shrink:0">🎮</div>`
                   }
                   <strong style="font-size:13px">Opção ${idx + 1}</strong>
                 </div>
                 <input class="adm-field" id="poll_title_${idx}" placeholder="Nome do jogo ${idx + 1}" value="${(opt.title || "").replace(/"/g, "&quot;")}">
                 <input class="adm-field" id="poll_cover_${idx}" placeholder="URL da imagem do jogo ${idx + 1}" value="${(opt.cover || "").replace(/"/g, "&quot;")}">
                 <input type="file" id="poll_file_${idx}" accept="image/*" class="hidden" onchange="handlePollGameImageFile(${idx}, this)">
-                <button type="button" class="btn-dark" style="width:100%;padding:8px 12px;font-size:12px" onclick="document.getElementById('poll_file_${idx}').click()">Escolher imagem do aparelho</button>
+                <button type="button" class="btn-dark" style="width:100%;padding:8px 12px;font-size:12px" onclick="document.getElementById('poll_file_${idx}').click()">📷 Escolher imagem do aparelho</button>
               </div>
             `).join("")}
             <button class="btn-gold" style="width:100%" onclick="admSavePollGames()">Salvar sondagem</button>
@@ -4041,7 +4039,7 @@
 
           <div class="sup-poll-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <div class="sup-poll-kicker" style="margin-bottom:0">SONDAGEM EM TEMPO REAL · META ${POLL_GOAL} VOTOS (${totalVotes} TOTAL)</div>
+              <div class="sup-poll-kicker" style="margin-bottom:0">📊 SONDAGEM EM TEMPO REAL · META ${POLL_GOAL} VOTOS (${totalVotes} TOTAL)</div>
               <button type="button" class="btn-dark" style="padding:5px 10px;font-size:11px;color:var(--danger)" onclick="admClearPollVotes()">Zerar votos</button>
             </div>
             ${POLL_GAMES.map(opt => {
@@ -4053,7 +4051,7 @@
                   <div class="sup-poll-top">
                     ${opt.cover
                       ? `<img class="sup-poll-thumb" src="${opt.cover}" alt="${opt.title}">`
-                      : `<div class="sup-poll-thumb">GAME</div>`
+                      : `<div class="sup-poll-thumb">🎮</div>`
                     }
                     <div style="flex:1;min-width:0">
                       <div style="font-weight:800;font-size:15px">${opt.title}</div>
@@ -4074,19 +4072,19 @@
         const selectableAccounts = ACCOUNTS.filter(a => a.id !== "acc-convidado");
         box.innerHTML = `
           <div class="plan-card">
-            <strong style="display:block;margin-bottom:8px">Criar nova medalha</strong>
+            <strong style="display:block;margin-bottom:8px">🏅 Criar nova medalha</strong>
             <input class="adm-field" id="admNewMedalName" placeholder="Ex: Medalha de confiança, Criaste conta nos primeiros meses">
             <button class="btn-gold" style="width:100%" onclick="admCreateMedal()">Criar medalha</button>
           </div>
 
           <div class="plan-card">
-            <strong style="display:block;margin-bottom:8px">Dar medalha a uma conta</strong>
+            <strong style="display:block;margin-bottom:8px">🎁 Dar medalha a uma conta</strong>
             ${selectableAccounts.length ? `
               <select class="adm-field" id="admMedalAccountSelect">
                 ${selectableAccounts.map(a => `<option value="${a.id}">${a.name}${a.email ? ` (${a.email})` : ""}</option>`).join("")}
               </select>
               <select class="adm-field" id="admMedalSelect">
-                ${MEDALS.map(m => `<option value="${m.replace(/"/g, "&quot;")}">${m}</option>`).join("")}
+                ${MEDALS.map(m => `<option value="${m.replace(/"/g, "&quot;")}">🏅 ${m}</option>`).join("")}
               </select>
               <button class="btn-gold" style="width:100%" onclick="admGiveMedalToAccount()">Dar medalha</button>
             ` : `<div class="brand-sub">Nenhuma conta criada ainda.</div>`}
@@ -4095,7 +4093,7 @@
           <div class="section-head"><div class="section-title">Medalhas criadas</div></div>
           ${MEDALS.map((m, idx) => `
             <div class="adm-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <strong>${m}</strong>
+              <strong>🏅 ${m}</strong>
               <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteMedal(${idx})">Remover</button>
             </div>
           `).join("")}
@@ -4106,140 +4104,143 @@
             <div class="adm-item">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                 <strong>${pr.accountName}</strong>
-                <span class="badge-count">${pr.status === "approved" ? "Aprovado" : pr.status === "rejected" ? "Recusado" : "Pendente"}</span>
+                <span class="badge-count">${pr.status === "approved" ? "✅ Aprovado" : pr.status === "rejected" ? "❌ Recusado" : "⏳ Pendente"}</span>
               </div>
               <div class="brand-sub" style="margin-top:4px">${pr.planName} · ${pr.price} (${pr.durationDays || 30}d) · ${pr.createdAt}</div>
               ${pr.phone ? `<div class="brand-sub">Tel: ${pr.phone}</div>` : ""}
-              ${pr.ref ? `<div style="font-size:12px;margin-top:6px">Ref: ${pr.ref}</div>` : ""}
-              ${pr.fileName ? `<div class="brand-sub">Arquivo: ${pr.fileName}</div>` : ""}
-              ${pr.proofImage ? `<img src="${pr.proofImage}" alt="Comprovativo" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px;background:#000">` : ""}
-              ${pr.status === "pending" ? `
-                <div style="display:flex;gap:8px;margin-top:10px">
-                  <button class="btn-gold" style="padding:8px 12px;font-size:12px" onclick="admApproveProof('${pr.id}')">Aprovar plano</button>
-                  <button class="btn-dark" style="padding:8px 12px;font-size:12px;color:var(--danger)" onclick="admRejectProof('${pr.id}')">Recusar</button>
-                </div>
-              ` : ""}
+              ${pr.ref ? `<div style="font-size:12px;margin-top:4px">Ref: <strong>${pr.ref}</strong></div>` : ""}
+              ${pr.proofImage ? `<img src="${pr.proofImage}" alt="Comprovativo" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin-top:8px;background:#090b0a">` : ""}
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn-gold" style="padding:8px 12px;font-size:12px" onclick="admApproveProof('${pr.id}')">Aprovar e ativar</button>
+                <button class="btn-dark" style="padding:8px 12px;font-size:12px;color:var(--danger)" onclick="admRejectProof('${pr.id}')">Recusar</button>
+              </div>
             </div>
           `).join("")
           : `<div class="adm-item"><div class="brand-sub">Nenhum comprovativo enviado ainda.</div></div>`;
 
-        const accsHtml = ACCOUNTS.filter(a => a.id !== "acc-convidado").map(acc => {
+        const accountsHtml = ACCOUNTS.filter(a => a.id !== "acc-convidado").map(acc => {
           const active = isPlanActive(acc);
-          const perms = acc.permissions || {};
           const expLabel = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString("pt-BR") : "—";
-          const medals = Array.isArray(acc.medals) ? acc.medals : [];
+          const perms = acc.permissions || {};
+          const accMedals = Array.isArray(acc.medals) ? acc.medals : [];
           return `
             <div class="adm-item">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                 <div>
                   <strong>${acc.name}</strong>
-                  <div class="brand-sub">${active ? `${acc.planName} (até ${expLabel})` : "Sem plano ativo"}${acc.phone ? ` · ${acc.phone}` : ""}</div>
-                  ${acc.email ? `<div class="brand-sub">${acc.email}</div>` : ""}
+                  <div class="brand-sub">${acc.email ? `${acc.email} · ` : ""}${active ? `👑 ${acc.planName} (até ${expLabel})` : "Sem plano ativo"}${acc.phone ? ` · ${acc.phone}` : ""}</div>
                 </div>
-                <span class="badge-count" style="border-color:${acc.profileColor || "#6ee7a8"};color:${acc.profileColor || "#6ee7a8"}">${perms.suspended ? "Suspensa" : active ? "VIP" : "Free"}</span>
+                <span class="badge-count">${perms.suspended ? "🚫 Suspensa" : active ? "VIP" : "Free"}</span>
               </div>
 
-              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-                <select class="adm-field" id="adm_plan_sel_${acc.id}" style="margin:0;flex:1;min-width:140px;padding:8px">
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <select class="adm-field" style="width:auto;flex:1;margin:0" id="adm_plan_sel_${acc.id}">
                   ${PLANS.map(p => `<option value="${p.id}" ${acc.planId === p.id ? "selected" : ""}>${p.name} (${p.price})</option>`).join("")}
                 </select>
                 <button class="btn-gold" style="padding:8px 12px;font-size:12px" onclick="admGivePlanToAccount('${acc.id}')">Ativar plano</button>
-                <button class="btn-dark" style="padding:8px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}', 7)">+7d</button>
-                <button class="btn-dark" style="padding:8px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}', 30)">+30d</button>
-                ${active ? `<button class="btn-dark" style="padding:8px 10px;font-size:12px;color:var(--danger)" onclick="admRevokePlan('${acc.id}')">Revogar</button>` : ""}
+              </div>
+
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                <button class="btn-dark" style="padding:6px 10px;font-size:11px" onclick="admExtendAccount('${acc.id}', 7)">+7 dias</button>
+                <button class="btn-dark" style="padding:6px 10px;font-size:11px" onclick="admExtendAccount('${acc.id}', 30)">+30 dias</button>
+                <button class="btn-dark" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="admRevokePlan('${acc.id}')">Tirar plano</button>
               </div>
 
               <div style="margin-top:10px">
-                <div class="brand-sub" style="margin-bottom:6px">Medalhas da conta:</div>
+                <div class="brand-sub" style="margin-bottom:6px">Medalhas da conta (toque para dar/tirar):</div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   ${MEDALS.map(m => {
-                    const has = medals.includes(m);
-                    return `<button class="chip ${has ? "active" : ""}" style="padding:5px 10px;font-size:11px" onclick="admToggleMedal('${acc.id}', '${m.replace(/'/g, "\\'")}')">${has ? "OK " : "+ "}${m}</button>`;
+                    const has = accMedals.includes(m);
+                    return `<button type="button" class="chip ${has ? "active" : ""}" style="padding:5px 10px;font-size:11px" onclick="admToggleMedal('${acc.id}', '${m.replace(/'/g, "\\'")}')">${has ? "✓ " : ""}${m}</button>`;
                   }).join("")}
                 </div>
               </div>
 
               <div class="perm-grid">
-                <label class="perm-toggle"><span>Baixar jogos</span><input type="checkbox" ${perms.canDownload !== false ? "checked" : ""} onchange="admToggleAccountPerm('${acc.id}','canDownload')"></label>
-                <label class="perm-toggle"><span>Avaliar</span><input type="checkbox" ${perms.canReview !== false ? "checked" : ""} onchange="admToggleAccountPerm('${acc.id}','canReview')"></label>
-                <label class="perm-toggle"><span>Chat</span><input type="checkbox" ${perms.canChat !== false ? "checked" : ""} onchange="admToggleAccountPerm('${acc.id}','canChat')"></label>
-                <label class="perm-toggle"><span>Acesso Beta</span><input type="checkbox" ${perms.betaAccess ? "checked" : ""} onchange="admToggleAccountPerm('${acc.id}','betaAccess')"></label>
-                <label class="perm-toggle" style="grid-column:1/-1;color:var(--danger)"><span>Suspender conta</span><input type="checkbox" ${perms.suspended ? "checked" : ""} onchange="admToggleAccountPerm('${acc.id}','suspended')"></label>
+                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}', 'canDownload')">
+                  <span>Download</span><strong>${perms.canDownload !== false ? "ON" : "OFF"}</strong>
+                </button>
+                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}', 'canReview')">
+                  <span>Avaliar</span><strong>${perms.canReview !== false ? "ON" : "OFF"}</strong>
+                </button>
+                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}', 'canChat')">
+                  <span>Chat</span><strong>${perms.canChat !== false ? "ON" : "OFF"}</strong>
+                </button>
+                <button type="button" class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}', 'suspended')">
+                  <span>Suspender</span><strong>${perms.suspended ? "SIM" : "NÃO"}</strong>
+                </button>
               </div>
             </div>
           `;
         }).join("");
 
         box.innerHTML = `
-          <div class="section-head"><div class="section-title">Comprovativos de pagamento</div></div>
+          <div class="section-head"><div class="section-title">Comprovativos enviados</div></div>
           ${proofsHtml}
-          <div class="section-head" style="margin-top:18px"><div class="section-title">Contas & Permissões</div></div>
-          ${accsHtml || `<div class="adm-item"><div class="brand-sub">Nenhuma conta criada ainda.</div></div>`}
+          <div class="section-head" style="margin-top:16px"><div class="section-title">Contas & Permissões</div></div>
+          ${accountsHtml || `<div class="adm-item"><div class="brand-sub">Nenhuma conta criada ainda.</div></div>`}
         `;
       } else if (activeAdminTab === "add") {
         box.innerHTML = `
           <input class="adm-field" id="admTitle" placeholder="Nome do jogo">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <select class="adm-field" id="admGenre"><option>Luta</option><option>Ação</option><option>Tiro</option><option>Corrida</option></select>
-            <select class="adm-field" id="admStatus"><option value="ready">Pronto</option><option value="beta">Beta</option><option value="soon">Em breve</option></select>
+            <select class="adm-field" id="admGenre">
+              <option>Luta</option><option>Ação</option><option>Tiro</option><option>Corrida</option>
+            </select>
+            <select class="adm-field" id="admStatus">
+              <option value="ready">Pronto</option><option value="beta">Beta</option><option value="soon">Em breve</option>
+            </select>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <input class="adm-field" id="admSize" placeholder="Tamanho (ex: 1.2 GB)">
             <input class="adm-field" id="admVersion" placeholder="Versão (ex: v1.0)">
           </div>
-          <input class="adm-field" id="admDownloadUrl" placeholder="Link de download (MediaFire, Drive, etc.)">
-          <input class="adm-field" id="admCover" placeholder="URL da capa (opcional)">
+          <input class="adm-field" id="admDownloadUrl" placeholder="Link direto do jogo (opcional)">
+          <input type="file" id="admGameFile" class="hidden" onchange="handleAdmFilePicked(this)">
+          <button type="button" class="btn-dark" style="width:100%;margin-bottom:6px;border-radius:12px" onclick="document.getElementById('admGameFile').click()">📁 Escolher arquivo do jogo (APK/ZIP/7Z)</button>
+          <div id="admFileName" class="brand-sub" style="margin-bottom:10px">Nenhum arquivo escolhido</div>
+          <input class="adm-field" id="admCover" placeholder="URL da capa">
           <input class="adm-field" id="admNote" placeholder="Subtítulo curto">
           <textarea class="adm-field" id="admAbout" rows="2" placeholder="Descrição do jogo..."></textarea>
-          <input type="file" id="admGameFile" class="hidden" onchange="handleAdmFilePicked(this)">
-          <button type="button" class="btn-dark" style="width:100%;margin-bottom:8px;border-radius:12px" onclick="document.getElementById('admGameFile').click()">Escolher arquivo do jogo (APK/ZIP/7Z)</button>
-          <div id="admFileName" class="brand-sub" style="margin-bottom:10px">${selectedAdmFile ? selectedAdmFile.name : "Nenhum arquivo escolhido"}</div>
-          <button class="btn-gold" style="width:100%" onclick="admAddGame()">Salvar jogo</button>
+          <button class="btn-gold" style="width:100%" onclick="admAddGame()">Publicar jogo</button>
         `;
       } else if (activeAdminTab === "reviews") {
         const items = [];
         GAMES.forEach(g => (g.reviews || []).forEach((r, idx) => items.push({ g, r, idx })));
         box.innerHTML = items.length ? items.map(({ g, r, idx }) => `
           <div class="adm-item">
-            <strong>${g.title}</strong> · <span class="brand-sub">${r.name} (${r.stars}★)</span>
+            <strong>${r.name}</strong> <span class="brand-sub">em ${g.title} · ${"★".repeat(r.stars)}</span>
             <p style="font-size:13px;margin:6px 0">${r.text}</p>
             <input class="adm-field" id="rep_${g.id}_${idx}" placeholder="Resposta do desenvolvedor..." value="${(r.reply || "").replace(/"/g, "&quot;")}">
             <div style="display:flex;gap:8px">
-              <button class="btn-gold" style="padding:8px 12px;font-size:12px" onclick="admSaveReply('${g.id}',${idx})">Salvar resposta</button>
-              <button class="btn-dark" style="padding:8px 12px;font-size:12px;color:var(--danger)" onclick="admDeleteReview('${g.id}',${idx})">Excluir</button>
+              <button class="btn-gold" style="padding:7px 12px;font-size:12px" onclick="admSaveReply('${g.id}', ${idx})">Salvar resposta</button>
+              <button class="btn-dark" style="padding:7px 12px;font-size:12px;color:var(--danger)" onclick="admDelReview('${g.id}', ${idx})">Excluir</button>
             </div>
           </div>
         `).join("") : `<p class="brand-sub">Nenhuma avaliação.</p>`;
       } else if (activeAdminTab === "games") {
         box.innerHTML = GAMES.map(g => `
           <div class="adm-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <div style="min-width:0">
-              <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.title}</strong>
-              <span class="brand-sub">${g.genre} · ${g.badge} · ${g.size}</span>
-            </div>
-            <div style="display:flex;gap:6px;flex-shrink:0">
+            <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.size} · ${g.badge}</div></div>
+            <div style="display:flex;gap:6px">
               <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admOpenEditGame('${g.id}')">Editar</button>
-              <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteGame('${g.id}')">Excluir</button>
+              <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDelGame('${g.id}')">Excluir</button>
             </div>
           </div>
         `).join("");
       } else {
         box.innerHTML = `
-          <input class="adm-field" id="admPayNumber" placeholder="Número de pagamento (ex: 84 123 4567)" value="${getPayNumber().replace(/"/g, "&quot;")}">
-          <button class="btn-gold" style="width:100%;margin-bottom:14px" onclick="admSavePayNumber()">Salvar número de pagamento</button>
-          <input class="adm-field" id="admTicker" placeholder="Aviso do topo..." value="${document.getElementById("tickerText").textContent.replace(/"/g, "&quot;")}">
-          <button class="btn-gold" style="width:100%;margin-bottom:10px" onclick="admSaveTicker()">Atualizar aviso</button>
+          <label class="brand-sub">Texto do aviso no topo (ticker)</label>
+          <input class="adm-field" id="admTicker" value="${document.getElementById("tickerText").textContent.replace(/"/g, "&quot;")}">
+          <button class="btn-gold" style="width:100%;margin-bottom:14px" onclick="admSaveTicker()">Salvar aviso</button>
+
+          <label class="brand-sub">Número para pagamento / comprovativo (M-Pesa / e-Mola)</label>
+          <input class="adm-field" id="admPayNumber" value="${getPayNumber().replace(/"/g, "&quot;")}">
+          <button class="btn-dark" style="width:100%;margin-bottom:14px" onclick="admSavePayNumber()">Salvar número de pagamento</button>
+
           <button class="btn-dark" style="width:100%;color:var(--danger)" onclick="admResetGames()">Restaurar catálogo padrão</button>
         `;
       }
-    }
-
-    function admSavePayNumber() {
-      const val = (document.getElementById("admPayNumber").value || "").trim();
-      if (!val) return alert("Digite o número de pagamento.");
-      setPayNumber(val);
-      syncToJsonBin();
-      alert("Número de pagamento atualizado!");
     }
 
     function admAddGame() {
@@ -4249,22 +4250,22 @@
       const status = document.getElementById("admStatus").value;
       const size = document.getElementById("admSize").value.trim() || "1.2 GB";
       const ver = document.getElementById("admVersion").value.trim() || "v1.0";
-      const downloadUrl = (document.getElementById("admDownloadUrl")?.value || "").trim();
+      const downloadUrl = document.getElementById("admDownloadUrl").value.trim();
       const cover = document.getElementById("admCover").value.trim() || "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80";
-      const note = document.getElementById("admNote").value.trim() || "Adicionado pelo ADM";
+      const note = document.getElementById("admNote").value.trim() || "Novo port";
       const about = document.getElementById("admAbout").value.trim() || note;
       GAMES.unshift({
         id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now(),
-        title, genre, rating: "—", ratingCount: "0 avaliações",
-        status, badge: status === "soon" ? "EM BREVE" : status === "beta" ? `BETA · ${ver}` : "PRONTO",
+        title, genre, rating: "—", ratingCount: "0 avaliações", status,
+        badge: status === "soon" ? "EM BREVE" : status === "beta" ? `BETA · ${ver}` : "PRONTO",
         size, downloadUrl, note, about,
-        versions: [{ ver, size, note: selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Build atual" }],
+        versions: [{ ver, size, note: selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Build publicada pelo ADM" }],
         reviews: [], cover
       });
       selectedAdmFile = null;
       syncToJsonBin();
       refreshAllViews();
-      alert("Jogo adicionado!");
+      alert("Jogo publicado!");
       openAdminPanel("games");
     }
 
@@ -4276,15 +4277,15 @@
       alert("Resposta salva!");
     }
 
-    function admDeleteReview(gameId, idx) {
+    function admDelReview(gameId, idx) {
       const g = GAMES.find(x => x.id === gameId);
       if (!g) return;
       g.reviews.splice(idx, 1);
       syncToJsonBin();
-      renderAdminTabBody();
+      openAdminPanel("reviews");
     }
 
-    function admDeleteGame(gameId) {
+    function admDelGame(gameId) {
       if (!confirm("Excluir este jogo?")) return;
       GAMES = GAMES.filter(x => x.id !== gameId);
       syncToJsonBin();
@@ -4293,11 +4294,19 @@
     }
 
     function admSaveTicker() {
-      const t = document.getElementById("admTicker").value.trim();
-      if (!t) return;
-      document.getElementById("tickerText").textContent = t;
+      const txt = document.getElementById("admTicker").value.trim();
+      if (!txt) return;
+      document.getElementById("tickerText").textContent = txt;
       syncToJsonBin();
       alert("Aviso atualizado!");
+    }
+
+    function admSavePayNumber() {
+      const num = document.getElementById("admPayNumber").value.trim();
+      if (!num) return;
+      setPayNumber(num);
+      syncToJsonBin();
+      alert("Número de pagamento atualizado!");
     }
 
     function admResetGames() {
@@ -4306,29 +4315,6 @@
       syncToJsonBin();
       refreshAllViews();
       openAdminPanel("games");
-    }
-
-    function openSearchModal() {
-      closeGameModal();
-      document.getElementById("modalTitle").textContent = "Buscar jogos";
-      document.getElementById("modalContent").innerHTML = `
-        <input class="search-input" id="searchInput" placeholder="Digite o nome ou gênero..." autofocus>
-        <div id="searchResults"></div>
-      `;
-      document.getElementById("modalBackdrop").classList.add("open");
-      const input = document.getElementById("searchInput");
-      const renderResults = () => {
-        const q = input.value.toLowerCase().trim();
-        const matches = GAMES.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q));
-        document.getElementById("searchResults").innerHTML = matches.map((g, idx) => `
-          <div class="donor-row search-result-item" style="animation-delay:${Math.min(idx * 35, 240)}ms" onclick="closeGameModal();openGameModal('${g.id}')">
-            <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.badge}</div></div>
-            <span style="color:var(--accent-gold)">★ ${g.rating}</span>
-          </div>
-        `).join("") || `<p class="brand-sub">Nenhum jogo encontrado.</p>`;
-      };
-      input.addEventListener("input", renderResults);
-      renderResults();
     }
 
     function refreshAllViews() {
@@ -4340,64 +4326,105 @@
       renderProfile();
     }
 
+    let currentNav = "inicio";
+    function switchNav(target, scrollTop = true) {
+      const prevMain = document.getElementById("tab-" + currentNav);
+      const nextMain = document.getElementById("tab-" + target);
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === target));
+      document.querySelectorAll("main").forEach(m => m.classList.add("hidden"));
+      if (nextMain) {
+        nextMain.classList.remove("hidden");
+        if (prevMain !== nextMain || scrollTop) {
+          nextMain.classList.remove("tab-entering");
+          void nextMain.offsetWidth;
+          nextMain.classList.add("tab-entering");
+          requestAnimationFrame(() => nextMain.classList.remove("tab-entering"));
+        }
+      }
+      currentNav = target;
+      if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+      if (target === "amigos") renderFriendsTab();
+      if (target === "perfil") renderProfile();
+      if (target === "apoiadores") renderDonors();
+    }
+
     document.querySelectorAll("[data-nav]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const nav = btn.dataset.nav;
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
-        document.querySelectorAll("main").forEach(m => {
-          const isTarget = m.id === "tab-" + nav;
-          m.classList.toggle("hidden", !isTarget);
-          if (isTarget) {
-            m.classList.add("tab-entering");
-            requestAnimationFrame(() => requestAnimationFrame(() => m.classList.remove("tab-entering")));
-          }
-        });
-        if (nav === "amigos") renderFriendsTab();
-        if (nav === "perfil") renderProfile();
-        if (nav === "apoiadores") renderDonors();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
+      btn.addEventListener("click", () => switchNav(btn.dataset.nav, true));
     });
 
-    document.getElementById("openSearch").onclick = openSearchModal;
-    document.getElementById("inlineSearchBtn").onclick = openSearchModal;
-    document.getElementById("openDevice").onclick = () => alert("Dispositivo: Android · Modo compatibilidade ativo");
-    document.getElementById("goProfile").onclick = () => document.querySelector('.nav-btn[data-nav="perfil"]').click();
+    function openSearch() {
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Buscar jogos";
+      document.getElementById("modalContent").innerHTML = `
+        <input class="search-input" id="searchInput" placeholder="Digite o nome do jogo..." autofocus>
+        <div id="searchResults"></div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+      const input = document.getElementById("searchInput");
+      const renderResults = () => {
+        const q = input.value.trim().toLowerCase();
+        const hits = GAMES.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q));
+        document.getElementById("searchResults").innerHTML = hits.map((g, idx) => `
+          <div class="donor-row search-result-item" style="animation-delay:${idx * 35}ms" onclick="openGameModal('${g.id}')">
+            <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.badge}</div></div>
+            <span style="color:var(--accent-gold)">${g.size}</span>
+          </div>
+        `).join("") || `<p class="brand-sub">Nenhum jogo encontrado.</p>`;
+      };
+      input.addEventListener("input", renderResults);
+      renderResults();
+    }
+
+    document.getElementById("openSearch").onclick = openSearch;
+    document.getElementById("inlineSearchBtn").onclick = openSearch;
+    document.getElementById("goProfile").onclick = () => switchNav("perfil", true);
     document.getElementById("openAdminBrand").onclick = () => openAdminPanel("accounts");
+    document.getElementById("openDevice").onclick = () => {
+      const acc = getActiveAccount();
+      alert(`Dispositivo: ${acc.device || "Android"} · Conta: ${acc.name}`);
+    };
+    document.getElementById("showAllLib").onclick = openSearch;
     document.getElementById("closeModal").onclick = closeGameModal;
-    document.getElementById("modalBackdrop").onclick = e => { if (e.target.id === "modalBackdrop") closeGameModal(); };
-    document.getElementById("showAllLib").onclick = openSearchModal;
+    document.getElementById("modalBackdrop").onclick = e => {
+      if (e.target.id === "modalBackdrop") closeGameModal();
+    };
 
     function checkConnection() {
       const overlay = document.getElementById("offlineOverlay");
       if (!overlay) return;
-      if (navigator.onLine) overlay.classList.remove("show");
-      else overlay.classList.add("show");
+      if (navigator.onLine === false) {
+        overlay.classList.add("show");
+      } else {
+        overlay.classList.remove("show");
+      }
     }
     window.addEventListener("online", checkConnection);
     window.addEventListener("offline", checkConnection);
+    checkConnection();
 
     const canvas = document.getElementById("snowCanvas");
     const ctx = canvas.getContext("2d");
     let flakes = [];
     function resizeSnow() {
-      canvas.width = canvas.offsetWidth || 460;
+      canvas.width = Math.min(window.innerWidth, 460);
       canvas.height = window.innerHeight;
       flakes = Array.from({ length: 42 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: 1 + Math.random() * 2.2,
-        s: 0.5 + Math.random() * 1.1,
-        d: (Math.random() - 0.5) * 0.5
+        r: 1.2 + Math.random() * 2.4,
+        s: 0.6 + Math.random() * 1.4,
+        d: (Math.random() - 0.5) * 0.6
       }));
     }
     function drawSnow() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       for (const f of flakes) {
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
         f.y += f.s; f.x += f.d;
-        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
       }
       requestAnimationFrame(drawSnow);
     }
@@ -4405,7 +4432,6 @@
     resizeSnow();
     drawSnow();
 
-    checkConnection();
     refreshAllViews();
     checkFirstDayWelcome();
     loadFromJsonBin();
