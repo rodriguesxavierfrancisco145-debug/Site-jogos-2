@@ -1241,7 +1241,7 @@
       Apoiadores
     </button>
     <button class="nav-btn" data-nav="amigos">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a4 4 0 0 1 4-4h4a4 0 0 1 4 4v1M15 20v-1a3.5 3.5 0 0 1 3.5-3.5H20"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1M15 20v-1a3.5 3.5 0 0 1 3.5-3.5H20"/></svg>
       Amigos
     </button>
     <button class="nav-btn" data-nav="perfil">
@@ -2310,21 +2310,19 @@
           </div>
         `;
 
-        document.getElementById("donorRows").innerHTML = donors.slice(3).map(d => {
-          const expText = d.expiresAt ? ` · até ${new Date(d.expiresAt).toLocaleDateString("pt-BR")}` : "";
-          return `
-            <div class="donor-row">
-              <div style="display:flex;align-items:center;gap:12px">
-                <strong style="color:var(--muted)">${d.rank}</strong>
-                <div>
-                  <span>${d.name}</span>
-                  <div class="brand-sub">${d.planName}${expText}</div>
-                </div>
+        document.getElementById("donorRows").innerHTML = donors.slice(3).map(d => `
+          <div class="donor-row">
+            <div style="display:flex;align-items:center;gap:12px">
+              <strong style="color:var(--muted);min-width:16px">${d.rank}</strong>
+              <div class="donor-ring" style="width:40px;height:40px;margin:0;border-color:${d.color};font-size:13px">${renderDonorAvatar(d)}</div>
+              <div>
+                <span>${d.name}</span>
+                <div class="brand-sub">${d.planName}</div>
               </div>
-              <strong style="color:var(--accent-gold)">${d.amount}</strong>
             </div>
-          `;
-        }).join("");
+            <strong style="color:var(--accent-gold)">${d.amount}</strong>
+          </div>
+        `).join("");
       }
 
       const notesBox = document.getElementById("donorNotesBox");
@@ -3114,6 +3112,15 @@
         return;
       }
 
+      const normalizedPhone = phone.replace(/\D/g, "");
+      const phoneExists = ACCOUNTS.some(
+        a => (a.phone || "").replace(/\D/g, "") === normalizedPhone && normalizedPhone !== ""
+      );
+      if (phoneExists) {
+        if (errEl) errEl.textContent = "Já tem alguém com esse número, tente outro.";
+        return;
+      }
+
       const newAcc = {
         id: "acc-" + Date.now(),
         name,
@@ -3839,6 +3846,22 @@
       renderAdminTabBody();
     }
 
+    function admDeleteAccount(accId) {
+      if (accId === "acc-convidado") return alert("A conta Convidado não pode ser removida.");
+      if (!confirm("Remover esta conta permanentemente?")) return;
+      ACCOUNTS = ACCOUNTS.filter(a => a.id !== accId);
+      PROOFS = PROOFS.filter(p => p.accountId !== accId);
+      FRIENDS = FRIENDS.filter(f => f.a !== accId && f.b !== accId);
+      FRIEND_REQUESTS = FRIEND_REQUESTS.filter(r => r.fromId !== accId && r.toId !== accId);
+      if (activeAccountId === accId) {
+        activeAccountId = ACCOUNTS[0]?.id || "acc-convidado";
+        try { localStorage.setItem(ACTIVE_ACC_KEY, activeAccountId); } catch (e) {}
+      }
+      syncToJsonBin();
+      refreshAllViews();
+      renderAdminTabBody();
+    }
+
     function admToggleMedal(accId, medal) {
       const acc = ACCOUNTS.find(a => a.id === accId);
       if (!acc) return;
@@ -4085,178 +4108,267 @@
               <div class="brand-sub" style="margin-top:4px">${pr.planName} · ${pr.price} (${pr.durationDays || 30}d) · ${pr.phone || "sem tel"}</div>
               ${pr.ref ? `<div style="font-size:13px;margin-top:6px">Ref/Texto: ${pr.ref}</div>` : ""}
               ${pr.fileName ? `<div class="brand-sub" style="margin-top:4px">Arquivo: ${pr.fileName}</div>` : ""}
-              ${pr.proofImage ? `<img src="${pr.proofImage}" alt="Comprovativo" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin-top:8px;background:#0b0d0c">` : ""}
-              ${pr.status === "pending" ? `
-                <div style="display:flex;gap:8px;margin-top:10px">
-                  <button class="btn-gold" style="padding:8px 12px;font-size:12px" onclick="admApproveProof('${pr.id}')">Confirmar e virar Apoiador</button>
-                  <button class="btn-dark" style="padding:8px 12px;font-size:12px;color:var(--danger)" onclick="admRejectProof('${pr.id}')">Recusar</button>
-                </div>
-              ` : ""}
+              ${pr.proofImage ? `<img src="${pr.proofImage}" alt="Comprovativo" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin-top:8px;background:#0a0c0b">` : ""}
+              <div style="display:flex;gap:8px;margin-top:10px">
+                ${pr.status === "pending" ? `
+                  <button class="btn-gold" style="flex:1;padding:9px" onclick="admApproveProof('${pr.id}')">Confirmar pagamento (${pr.durationDays || 30}d)</button>
+                  <button class="btn-dark" style="padding:9px 12px;color:var(--danger)" onclick="admRejectProof('${pr.id}')">Recusar</button>
+                ` : `<div class="brand-sub">Recebido em ${pr.createdAt}</div>`}
+              </div>
             </div>
           `).join("")
           : `<p class="brand-sub">Nenhum comprovativo enviado ainda.</p>`;
 
-        const accsHtml = ACCOUNTS.map(acc => {
-          const p = acc.permissions || { canDownload: true, canReview: true, canChat: true, betaAccess: false, suspended: false };
+        const accountsHtml = ACCOUNTS.map(acc => {
           const active = isPlanActive(acc);
-          const exp = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString("pt-BR") : "—";
+          const expStr = acc.expiresAt ? new Date(acc.expiresAt).toLocaleDateString("pt-BR") : "—";
+          const perms = acc.permissions || {};
+          const accMedals = Array.isArray(acc.medals) ? acc.medals : [];
           return `
             <div class="adm-item">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                 <div>
                   <strong>${acc.name}</strong>
-                  <div class="brand-sub">${active ? `${acc.planName} (${acc.amount}) · até ${exp}` : "Sem plano ativo"} · ${acc.phone || "sem tel"}${acc.email ? ` · ${acc.email}` : ""}</div>
+                  <div class="brand-sub">${acc.email ? acc.email + " · " : ""}${acc.phone || "sem telefone"} · ${active ? `${acc.planName} (até ${expStr})` : "Sem plano ativo"}</div>
                 </div>
-                <span class="badge-count">${p.suspended ? "Suspensa" : active ? "VIP" : "Free"}</span>
-              </div>
-
-              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-                <select class="adm-field" id="adm_plan_sel_${acc.id}" style="margin:0;flex:1;min-width:140px;padding:8px">
-                  ${PLANS.map(pl => `<option value="${pl.id}">${pl.name} (${pl.price})</option>`).join("")}
-                </select>
-                <button class="btn-gold" style="padding:8px 10px;font-size:12px" onclick="admGivePlanToAccount('${acc.id}')">Dar plano</button>
-                <button class="btn-dark" style="padding:8px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}', 7)">+7d</button>
-                <button class="btn-dark" style="padding:8px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}', 30)">+30d</button>
-                <button class="btn-dark" style="padding:8px 10px;font-size:12px;color:var(--danger)" onclick="admRevokePlan('${acc.id}')">Tirar</button>
+                <span class="badge-count">${perms.suspended ? "Suspensa" : active ? "Ativo" : "Free"}</span>
               </div>
 
               <div class="perm-grid">
-                <button class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canDownload')"><span>Download</span><strong>${p.canDownload ? "ON" : "OFF"}</strong></button>
-                <button class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canReview')"><span>Avaliar</span><strong>${p.canReview ? "ON" : "OFF"}</strong></button>
-                <button class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','canChat')"><span>Chat</span><strong>${p.canChat ? "ON" : "OFF"}</strong></button>
-                <button class="perm-toggle" onclick="admToggleAccountPerm('${acc.id}','suspended')"><span>Suspender</span><strong>${p.suspended ? "SIM" : "NÃO"}</strong></button>
+                <label class="perm-toggle">
+                  <span>Baixar jogos</span>
+                  <input type="checkbox" ${perms.canDownload !== false ? "checked" : ""} onchange="admToggleAccountPerm('${acc.id}', 'canDownload')">
+                </label>
+                <label class="perm-toggle">
+                  <span>Avaliar</span>
+                  <input type="checkbox" ${perms.canReview !== false ? "checked" : ""} onchange="admToggleAccountPerm('${acc.id}', 'canReview')">
+                </label>
+                <label class="perm-toggle">
+                  <span>Chat</span>
+                  <input type="checkbox" ${perms.canChat !== false ? "checked" : ""} onchange="admToggleAccountPerm('${acc.id}', 'canChat')">
+                </label>
+                <label class="perm-toggle">
+                  <span>Suspender</span>
+                  <input type="checkbox" ${perms.suspended ? "checked" : ""} onchange="admToggleAccountPerm('${acc.id}', 'suspended')">
+                </label>
               </div>
 
-              <div style="margin-top:8px">
-                <div class="brand-sub" style="margin-bottom:4px">Medalhas da conta:</div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <div style="margin-top:10px">
+                <div class="brand-sub" style="margin-bottom:6px">Medalhas desta conta:</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
                   ${MEDALS.map(m => {
-                    const has = (acc.medals || []).includes(m);
-                    return `<button class="chip ${has ? "active" : ""}" style="padding:5px 10px;font-size:11px" onclick="admToggleMedal('${acc.id}','${m.replace(/'/g, "\\'")}')">${has ? "✓ " : ""}${m}</button>`;
+                    const has = accMedals.includes(m);
+                    return `<button type="button" class="chip ${has ? "active" : ""}" style="padding:5px 10px;font-size:11px" onclick="admToggleMedal('${acc.id}', '${m.replace(/'/g, "\\'")}')">${has ? "🏅 " : "+ "}${m}</button>`;
                   }).join("")}
                 </div>
+              </div>
+
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <select class="adm-field" id="adm_plan_sel_${acc.id}" style="margin:0;flex:1;min-width:130px;padding:7px 9px;font-size:12px">
+                  ${PLANS.map(p => `<option value="${p.id}" ${acc.planId === p.id ? "selected" : ""}>${p.name} (${p.price})</option>`).join("")}
+                </select>
+                <button class="btn-gold" style="padding:7px 11px;font-size:12px" onclick="admGivePlanToAccount('${acc.id}')">Dar plano</button>
+              </div>
+
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}', 7)">+7 dias</button>
+                <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admExtendAccount('${acc.id}', 30)">+30 dias</button>
+                <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admRevokePlan('${acc.id}')">Remover plano</button>
+                ${acc.id !== "acc-convidado" ? `<button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteAccount('${acc.id}')">Remover</button>` : ""}
               </div>
             </div>
           `;
         }).join("");
 
         box.innerHTML = `
-          <div class="section-head"><div class="section-title">Comprovativos recebidos</div></div>
+          <div class="plan-card">
+            <strong style="display:block;margin-bottom:6px">Número de pagamento do ADM</strong>
+            <input class="adm-field" id="admPayNumberInput" value="${getPayNumber().replace(/"/g, "&quot;")}" placeholder="Ex: 84 123 4567 (M-Pesa / e-Mola)">
+            <button class="btn-gold" style="width:100%" onclick="
+              const val = (document.getElementById('admPayNumberInput').value || '').trim();
+              if (!val) return alert('Digite o número.');
+              setPayNumber(val);
+              syncToJsonBin();
+              alert('Número de pagamento salvo!');
+            ">Salvar número</button>
+          </div>
+
+          <div class="section-head"><div class="section-title">Comprovativos</div></div>
           ${proofsHtml}
-          <div class="section-head" style="margin-top:16px"><div class="section-title">Todas as contas (${ACCOUNTS.length})</div></div>
-          ${accsHtml}
+
+          <div class="section-head" style="margin-top:16px"><div class="section-title">Contas e Permissões</div></div>
+          ${accountsHtml}
         `;
       } else if (activeAdminTab === "add") {
+        selectedAdmFile = null;
         box.innerHTML = `
           <input class="adm-field" id="admTitle" placeholder="Nome do jogo">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <select class="adm-field" id="admGenre"><option>Luta</option><option>Ação</option><option>Tiro</option><option>Corrida</option></select>
-            <select class="adm-field" id="admStatus"><option value="ready">Pronto</option><option value="beta">Beta</option><option value="soon">Em breve</option></select>
+            <select class="adm-field" id="admGenre">
+              <option>Luta</option><option>Ação</option><option>Tiro</option><option>Corrida</option>
+            </select>
+            <select class="adm-field" id="admStatus">
+              <option value="ready">Pronto</option><option value="beta">Beta</option><option value="soon">Em breve</option>
+            </select>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <input class="adm-field" id="admSize" placeholder="Tamanho (ex: 1.2 GB)">
-            <input class="adm-field" id="admVersion" placeholder="Versão (ex: v1.0)">
+            <input class="adm-field" id="admSize" placeholder="Tamanho (ex: 1.5 GB)">
+            <input class="adm-field" id="admVersion" placeholder="Versão (ex: v1.0-beta)">
           </div>
-          <input class="adm-field" id="admDownloadUrl" placeholder="Link de download (APK/ZIP/MediaFire/Drive)">
+          <input class="adm-field" id="admDownloadUrl" placeholder="Link de download (MediaFire, Drive, APK...)">
+          <input type="file" id="admGameFile" class="hidden" onchange="handleAdmFilePicked(this)">
+          <button type="button" class="btn-dark" style="width:100%;margin-bottom:6px;border-radius:12px" onclick="document.getElementById('admGameFile').click()">Escolher arquivo do jogo (APK / ZIP)</button>
+          <div id="admFileName" class="brand-sub" style="margin-bottom:9px">Nenhum arquivo escolhido</div>
           <input class="adm-field" id="admCover" placeholder="URL da capa (opcional)">
-          <input type="file" id="admFileInput" class="hidden" onchange="handleAdmFilePicked(this)">
-          <button type="button" class="btn-dark" style="width:100%;margin-bottom:6px;border-radius:12px" onclick="document.getElementById('admFileInput').click()">Escolher arquivo do jogo (APK/ZIP)</button>
-          <div id="admFileName" class="brand-sub" style="margin-bottom:10px">Nenhum arquivo escolhido</div>
           <input class="adm-field" id="admNote" placeholder="Subtítulo curto">
           <textarea class="adm-field" id="admAbout" rows="2" placeholder="Descrição do jogo..."></textarea>
-          <button class="btn-gold" style="width:100%" onclick="admAddGame()">Publicar jogo</button>
+          <button class="btn-gold" style="width:100%" onclick="admAddGame()">Adicionar jogo</button>
         `;
       } else if (activeAdminTab === "reviews") {
-        const allReviews = [];
-        GAMES.forEach((g, gi) => (g.reviews || []).forEach((r, ri) => allReviews.push({ gi, ri, gameTitle: g.title, ...r })));
-        box.innerHTML = allReviews.length ? allReviews.map(r => `
-          <div class="adm-item">
-            <strong>${r.name}</strong> <span class="brand-sub">em ${r.gameTitle} · ${"★".repeat(r.stars)}</span>
-            <p style="font-size:13px;margin:6px 0">${r.text}</p>
-            <input class="adm-field" id="rep_${r.gi}_${r.ri}" placeholder="Responder como desenvolvedor..." value="${(r.reply || "").replace(/"/g, "&quot;")}">
-            <div style="display:flex;gap:8px">
-              <button class="btn-gold" style="padding:7px 12px;font-size:12px" onclick="admSaveReply(${r.gi},${r.ri})">Salvar resposta</button>
-              <button class="btn-dark" style="padding:7px 12px;font-size:12px;color:var(--danger)" onclick="admDeleteReview(${r.gi},${r.ri})">Excluir</button>
-            </div>
-          </div>
-        `).join("") : `<p class="brand-sub">Nenhuma avaliação ainda.</p>`;
+        let html = "";
+        GAMES.forEach(g => {
+          (g.reviews || []).forEach((r, rIdx) => {
+            html += `
+              <div class="adm-item">
+                <div style="font-size:12px;color:var(--accent-gold);font-weight:800">${g.title} · ${r.name} (${"★".repeat(r.stars)})</div>
+                <div style="font-size:13px;margin:6px 0">${r.text}</div>
+                <input class="adm-field" id="reply_${g.id}_${rIdx}" placeholder="Resposta do desenvolvedor..." value="${(r.reply || "").replace(/"/g, "&quot;")}">
+                <div style="display:flex;gap:8px">
+                  <button class="btn-gold" style="padding:8px 12px;font-size:12px" onclick="admSaveReply('${g.id}', ${rIdx})">Responder</button>
+                  <button class="btn-dark" style="padding:8px 12px;font-size:12px;color:var(--danger)" onclick="admDeleteReview('${g.id}', ${rIdx})">Apagar</button>
+                </div>
+              </div>
+            `;
+          });
+        });
+        box.innerHTML = html || `<p class="brand-sub">Nenhuma avaliação registrada.</p>`;
       } else if (activeAdminTab === "games") {
         box.innerHTML = GAMES.map((g, i) => `
-          <div class="adm-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.size} · ${g.badge}</div></div>
-            <div style="display:flex;gap:6px">
-              <button class="btn-dark" style="padding:6px 10px;font-size:12px" onclick="admOpenEditGame('${g.id}')">Editar</button>
-              <button class="btn-dark" style="padding:6px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteGame(${i})">Excluir</button>
+          <div class="adm-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div style="min-width:0">
+              <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.title}</strong>
+              <div class="brand-sub">${g.genre} · ${g.size} · ${(g.reviews || []).length} aval.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <button class="btn-gold" style="padding:7px 11px;font-size:12px" onclick="admOpenEditGame('${g.id}')">Editar</button>
+              <button class="btn-dark" style="padding:7px 10px;font-size:12px;color:var(--danger)" onclick="admDeleteGame(${i})">Remover</button>
             </div>
           </div>
         `).join("");
       } else {
+        const curTicker = document.getElementById("tickerText").textContent;
         box.innerHTML = `
-          <input class="adm-field" id="admPayNumber" placeholder="Número do ADM (M-Pesa / e-Mola)" value="${getPayNumber().replace(/"/g, "&quot;")}">
-          <button class="btn-dark" style="width:100%;margin-bottom:14px" onclick="admSavePayNumber()">Salvar número de pagamento</button>
-          <input class="adm-field" id="admTicker" placeholder="Texto do aviso no topo" value="${document.getElementById("tickerText").textContent.replace(/"/g, "&quot;")}">
-          <button class="btn-gold" style="width:100%;margin-bottom:10px" onclick="admSaveTicker()">Salvar aviso</button>
-          <button class="btn-dark" style="width:100%;color:var(--danger)" onclick="admResetAll()">Restaurar padrão</button>
+          <div class="adm-item">
+            <strong style="display:block;margin-bottom:8px">Editar aviso da tela inicial</strong>
+            <input class="adm-field" id="admTickerInput" value="${curTicker.replace(/"/g, "&quot;")}">
+            <button class="btn-gold" style="width:100%" onclick="admSaveTicker()">Salvar aviso</button>
+          </div>
+          <div class="adm-item">
+            <strong style="display:block;margin-bottom:8px">Planos de Apoiador (semana / mês)</strong>
+            ${PLANS.map((p, idx) => `
+              <div style="padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--border);margin-bottom:10px">
+                <input class="adm-field" id="plan_name_${idx}" value="${p.name.replace(/"/g, "&quot;")}" placeholder="Nome do plano">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <input class="adm-field" id="plan_price_${idx}" value="${p.price.replace(/"/g, "&quot;")}" placeholder="Preço (ex: 20 MT)">
+                  <input class="adm-field" id="plan_period_${idx}" value="${p.period.replace(/"/g, "&quot;")}" placeholder="Período (semana/mês)">
+                </div>
+                <textarea class="adm-field" id="plan_perks_${idx}" rows="2" placeholder="Benefícios">${p.perks.replace(/</g, "&lt;")}</textarea>
+              </div>
+            `).join("")}
+            <button class="btn-gold" style="width:100%" onclick="admSavePlans()">Salvar planos</button>
+          </div>
+          <div class="adm-item">
+            <strong style="display:block;margin-bottom:8px">Restaurar jogos padrão</strong>
+            <button class="btn-dark" style="width:100%;color:var(--danger)" onclick="admResetAll()">Resetar catálogo</button>
+          </div>
         `;
       }
     }
 
-    function admSavePayNumber() {
-      const val = (document.getElementById("admPayNumber").value || "").trim();
-      if (!val) return alert("Digite o número do ADM.");
-      setPayNumber(val);
+    function admSavePlans() {
+      PLANS = PLANS.map((p, idx) => {
+        const period = (document.getElementById(`plan_period_${idx}`).value || p.period).trim();
+        return {
+          ...p,
+          name: (document.getElementById(`plan_name_${idx}`).value || p.name).trim(),
+          price: (document.getElementById(`plan_price_${idx}`).value || p.price).trim(),
+          period,
+          durationDays: period.toLowerCase().includes("semana") ? 7 : 30,
+          perks: (document.getElementById(`plan_perks_${idx}`).value || p.perks).trim()
+        };
+      });
       syncToJsonBin();
-      alert("Número de pagamento atualizado!");
+      alert("Planos atualizados!");
     }
 
     function admAddGame() {
-      const title = document.getElementById("admTitle").value.trim();
+      const title = (document.getElementById("admTitle").value || "").trim();
       if (!title) return alert("Digite o nome do jogo.");
       const genre = document.getElementById("admGenre").value;
       const status = document.getElementById("admStatus").value;
-      const size = document.getElementById("admSize").value.trim() || (selectedAdmFile ? `${(selectedAdmFile.size / (1024 * 1024)).toFixed(0)} MB` : "1.2 GB");
-      const version = document.getElementById("admVersion").value.trim() || "v1.0";
-      const downloadUrl = document.getElementById("admDownloadUrl").value.trim();
-      const cover = document.getElementById("admCover").value.trim() || "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80";
-      const note = document.getElementById("admNote").value.trim() || "Adicionado pelo ADM";
-      const about = document.getElementById("admAbout").value.trim() || note;
+      const size = (document.getElementById("admSize").value || "1.2 GB").trim();
+      const ver = (document.getElementById("admVersion").value || "v1.0").trim();
+      const downloadUrl = (document.getElementById("admDownloadUrl").value || "").trim();
+      const cover = (document.getElementById("admCover").value || "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&q=80").trim();
+      const fileLabel = selectedAdmFile ? ` • ${selectedAdmFile.name}` : "";
+      const note = (document.getElementById("admNote").value || `PORT ${genre.toUpperCase()}${fileLabel}`).trim();
+      const about = (document.getElementById("admAbout").value || note).trim();
+
       GAMES.unshift({
-        id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now(),
-        title, genre, rating: "—", ratingCount: "0 avaliações", status,
-        badge: status === "soon" ? "EM BREVE" : status === "beta" ? `BETA · ${version}` : "PRONTO",
-        size, downloadUrl, note, about, aboutFull: about, versionTag: version,
-        versions: [{ ver: version, size, note: selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Build atual" }],
-        reviews: [], cover
+        id: "g-" + Date.now(),
+        title,
+        genre,
+        rating: "—",
+        ratingCount: "0 avaliações",
+        status,
+        badge: status === "soon" ? "EM BREVE" : status === "beta" ? `BETA · ${ver}` : "NOVO",
+        size,
+        downloadUrl,
+        note,
+        about,
+        aboutFull: about,
+        versionTag: ver,
+        versionDate: new Date().toLocaleDateString("pt-BR"),
+        versions: [{ ver, size, note: selectedAdmFile ? `Arquivo: ${selectedAdmFile.name}` : "Build adicionada pelo ADM" }],
+        reviews: [],
+        cover
       });
       selectedAdmFile = null;
       syncToJsonBin();
       refreshAllViews();
-      alert("Jogo publicado!");
+      alert("Jogo adicionado!");
       openAdminPanel("games");
     }
 
-    function admSaveReply(gi, ri) {
-      GAMES[gi].reviews[ri].reply = document.getElementById(`rep_${gi}_${ri}`).value.trim();
+    function admSaveReply(gameId, rIdx) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g || !g.reviews[rIdx]) return;
+      g.reviews[rIdx].reply = (document.getElementById(`reply_${gameId}_${rIdx}`).value || "").trim();
       syncToJsonBin();
       alert("Resposta salva!");
+      renderAdminTabBody();
     }
 
-    function admDeleteReview(gi, ri) {
-      GAMES[gi].reviews.splice(ri, 1);
+    function admDeleteReview(gameId, rIdx) {
+      const g = GAMES.find(x => x.id === gameId);
+      if (!g) return;
+      g.reviews.splice(rIdx, 1);
       syncToJsonBin();
       renderAdminTabBody();
     }
 
-    function admDeleteGame(i) {
-      if (!confirm("Excluir este jogo?")) return;
-      GAMES.splice(i, 1);
+    function admDeleteGame(idx) {
+      if (!confirm("Remover este jogo?")) return;
+      GAMES.splice(idx, 1);
+      if (!GAMES.length) GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
+      heroIndex = 0;
       syncToJsonBin();
       refreshAllViews();
-      openAdminPanel("games");
+      renderAdminTabBody();
     }
 
     function admSaveTicker() {
-      const txt = document.getElementById("admTicker").value.trim();
+      const txt = (document.getElementById("admTickerInput").value || "").trim();
       if (!txt) return;
       document.getElementById("tickerText").textContent = txt;
       syncToJsonBin();
@@ -4264,43 +4376,15 @@
     }
 
     function admResetAll() {
-      if (!confirm("Restaurar jogos, planos, contas e aviso padrão?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(TICKER_KEY);
-      localStorage.removeItem(PLANS_KEY);
-      localStorage.removeItem(MEDALS_KEY);
-      localStorage.removeItem(PAY_NUM_KEY);
-      localStorage.removeItem(ACCOUNTS_KEY);
-      localStorage.removeItem(PROOFS_KEY);
-      localStorage.removeItem(ACTIVE_ACC_KEY);
-      localStorage.removeItem(FRIENDS_KEY);
-      localStorage.removeItem(FRIEND_REQS_KEY);
-      localStorage.removeItem(FRIEND_CHATS_KEY);
-      localStorage.removeItem(SUPPORTERS_CHAT_KEY);
-      localStorage.removeItem(DONOR_NOTES_KEY);
-      localStorage.removeItem(POLL_VOTES_KEY);
-      localStorage.removeItem(POLL_GAMES_KEY);
+      if (!confirm("Restaurar jogos padrão?")) return;
       GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
-      PLANS = JSON.parse(JSON.stringify(DEFAULT_PLANS));
-      MEDALS = JSON.parse(JSON.stringify(DEFAULT_MEDALS));
-      ACCOUNTS = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-      PROOFS = [];
-      FRIENDS = [];
-      FRIEND_REQUESTS = [];
-      FRIEND_CHATS = {};
-      SUPPORTERS_CHAT = [];
-      DONOR_NOTES = [];
-      POLL_VOTES = {};
-      POLL_GAMES = JSON.parse(JSON.stringify(DEFAULT_POLL_GAMES));
-      activeAccountId = ACCOUNTS[0].id;
-      document.getElementById("tickerText").textContent = "ONE PIECE BURNING BLOOD LIBERADO PARA TODOS!";
+      heroIndex = 0;
       syncToJsonBin();
       refreshAllViews();
-      openAdminPanel("accounts");
+      renderAdminTabBody();
     }
 
     function refreshAllViews() {
-      heroIndex = heroIndex % GAMES.length;
       renderHero();
       renderHomeSections();
       renderLibrary();
@@ -4309,97 +4393,135 @@
       renderProfile();
     }
 
-    function openSearch() {
+    document.getElementById("openAdminBrand").onclick = () => openAdminPanel(activeAdminTab);
+
+    function openSearchModal() {
       closeGameModal();
       document.getElementById("modalTitle").textContent = "Buscar jogos";
       document.getElementById("modalContent").innerHTML = `
-        <input class="search-input" id="searchInput" placeholder="Digite o nome ou gênero..." autofocus>
+        <input class="search-input" id="searchBox" placeholder="Digite o nome ou gênero..." autofocus>
         <div id="searchResults"></div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
-      const input = document.getElementById("searchInput");
-      const draw = () => {
-        const q = input.value.trim().toLowerCase();
-        const res = GAMES.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q));
-        document.getElementById("searchResults").innerHTML = res.map((g, idx) => `
-          <div class="donor-row search-result-item" style="animation-delay:${idx * 35}ms" onclick="openGameModal('${g.id}')">
-            <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.badge}</div></div>
-            <span style="color:var(--accent-gold)">★ ${g.rating}</span>
-          </div>
-        `).join("") || `<p class="brand-sub">Nenhum jogo encontrado.</p>`;
+      const box = document.getElementById("searchBox");
+      const renderRes = () => {
+        const q = box.value.toLowerCase().trim();
+        const found = GAMES.filter(g => g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q));
+        document.getElementById("searchResults").innerHTML = found.length
+          ? found.map((g, i) => `
+            <div class="donor-row search-result-item" style="animation-delay:${i * 40}ms" onclick="openGameModal('${g.id}')">
+              <span>${g.title}</span><span style="color:var(--muted);font-size:12px">${g.genre}</span>
+            </div>
+          `).join("")
+          : `<p class="brand-sub">Nenhum jogo encontrado.</p>`;
       };
-      input.addEventListener("input", draw);
-      draw();
+      box.oninput = renderRes;
+      renderRes();
     }
 
-    document.querySelectorAll("[data-nav]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.nav;
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === target));
-        document.querySelectorAll("main").forEach(m => {
-          const isTarget = m.id === `tab-${target}`;
-          m.classList.toggle("hidden", !isTarget);
-          if (isTarget) {
-            m.classList.add("tab-entering");
-            requestAnimationFrame(() => requestAnimationFrame(() => m.classList.remove("tab-entering")));
-          }
-        });
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
-
-    document.getElementById("openSearch").onclick = openSearch;
-    document.getElementById("inlineSearchBtn").onclick = openSearch;
+    document.getElementById("openSearch").onclick = openSearchModal;
+    document.getElementById("inlineSearchBtn").onclick = openSearchModal;
     document.getElementById("openDevice").onclick = () => {
+      closeGameModal();
       const acc = getActiveAccount();
-      alert(`Dispositivo: ${acc.device || "Não informado"}\nConta: ${acc.name}\nStatus: ${isPlanActive(acc) ? acc.planName : "Gratuito"}`);
+      document.getElementById("modalTitle").textContent = "Dispositivo";
+      document.getElementById("modalContent").innerHTML = `
+        <p style="font-size:14px;line-height:1.6">
+          <strong>Conta:</strong> ${acc.name}<br/>
+          <strong>Aparelho:</strong> ${acc.device || "Android"}<br/>
+          <strong>Status:</strong> ${isPlanActive(acc) ? `${acc.planName} ativo` : "Sem plano ativo"}
+        </p>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
     };
-    document.getElementById("goProfile").onclick = () => document.querySelector('.nav-btn[data-nav="perfil"]').click();
-    document.getElementById("openAdminBrand").onclick = () => openAdminPanel(activeAdminTab);
     document.getElementById("closeModal").onclick = closeGameModal;
-    document.getElementById("modalBackdrop").onclick = e => { if (e.target.id === "modalBackdrop") closeGameModal(); };
-    document.getElementById("showAllLib").onclick = openSearch;
+    document.getElementById("modalBackdrop").onclick = e => {
+      if (e.target.id === "modalBackdrop") closeGameModal();
+    };
+
+    const tabs = ["inicio", "biblioteca", "apoiadores", "amigos", "perfil"];
+    function switchTab(tab) {
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          el.classList.remove("hidden");
+          el.classList.add("tab-entering");
+          void el.offsetWidth;
+          el.classList.remove("tab-entering");
+        } else {
+          el.classList.add("hidden");
+        }
+      });
+      if (tab === "amigos") renderFriendsTab();
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === tab));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll("[data-nav]").forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.nav);
+    });
+    document.getElementById("goProfile").onclick = () => switchTab("perfil");
+    document.getElementById("showAllLib").onclick = () => switchTab("inicio");
+
+    (function initSnow() {
+      const canvas = document.getElementById("snowCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0;
+      const flakes = [];
+      const count = 42;
+
+      function resize() {
+        w = canvas.width = Math.min(window.innerWidth, 460);
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.8,
+          s: Math.random() * 0.75 + 0.35,
+          d: Math.random() * 0.5 - 0.25,
+          a: Math.random() * 0.5 + 0.3
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          f.y += f.s;
+          f.x += f.d;
+          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+          if (f.x > w + 4) f.x = -4;
+          if (f.x < -4) f.x = w + 4;
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
 
     function checkConnection() {
       const overlay = document.getElementById("offlineOverlay");
       if (!overlay) return;
-      if (navigator.onLine) {
-        overlay.classList.remove("show");
-        loadFromJsonBin();
-      } else {
-        overlay.classList.add("show");
-      }
+      overlay.classList.toggle("show", !navigator.onLine);
     }
-    window.addEventListener("online", checkConnection);
+    window.addEventListener("online", () => {
+      checkConnection();
+      loadFromJsonBin();
+    });
     window.addEventListener("offline", checkConnection);
 
-    const canvas = document.getElementById("snowCanvas");
-    const ctx = canvas.getContext("2d");
-    const flakes = Array.from({ length: 42 }, () => ({
-      x: Math.random() * 460,
-      y: Math.random() * 900,
-      r: Math.random() * 2.2 + 0.8,
-      s: Math.random() * 0.9 + 0.4
-    }));
-    function drawSnow() {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      for (const f of flakes) {
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-        f.y += f.s;
-        if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
-      }
-      requestAnimationFrame(drawSnow);
-    }
-
     refreshAllViews();
-    checkFirstDayWelcome();
     checkConnection();
-    drawSnow();
+    loadFromJsonBin();
+    checkFirstDayWelcome();
   </script>
 </body>
 </html>
