@@ -100,23 +100,6 @@
       margin-top: 2px;
       font-weight: 600;
     }
-    .dl-progress-wrap {
-      margin-top: 8px;
-      height: 6px;
-      width: 100%;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-      display: none;
-    }
-    .dl-progress-wrap.active { display: block; }
-    .dl-progress-bar {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-gold), var(--accent-green));
-      transition: width 0.16s linear;
-    }
 
     #carouselBgAnim {
       position: fixed;
@@ -976,12 +959,9 @@
 <body>
   <div class="friend-toast" id="friendToast" role="status" aria-live="polite">
     <div class="friend-toast-ic">🎄</div>
-    <div style="min-width:0;flex:1">
+    <div style="min-width:0">
       <div class="friend-toast-title" id="friendToastTitle">O pedido de amizade já foi enviado!</div>
       <div class="friend-toast-sub" id="friendToastSub">Aguardando a resposta do jogador.</div>
-      <div class="dl-progress-wrap" id="dlProgressWrap">
-        <div class="dl-progress-bar" id="dlProgressBar"></div>
-      </div>
     </div>
   </div>
 
@@ -1055,6 +1035,7 @@
       <i style="color:#8ac926;background:#8ac926"></i>
     </div>
 
+    <!-- TAB: INICIO -->
     <main id="tab-inicio">
       <section class="hero-wrap">
         <div class="hero-stage" id="heroStage"></div>
@@ -1101,6 +1082,7 @@
       </section>
     </main>
 
+    <!-- TAB: BIBLIOTECA -->
     <main id="tab-biblioteca" class="hidden section">
       <div class="lib-hero" id="libHero"></div>
       <div class="section-head">
@@ -1110,6 +1092,7 @@
       <div class="h-scroll" id="libList"></div>
     </main>
 
+    <!-- TAB: COMUNIDADE -->
     <main id="tab-apoiadores" class="hidden section">
       <div style="text-align:center;padding:8px 0 16px">
         <div style="display:inline-grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--surface);border:1px solid var(--border);margin-bottom:6px">
@@ -1138,15 +1121,18 @@
       <div style="margin-top:16px" id="supporterPollBox"></div>
     </main>
 
+    <!-- TAB: AMIGOS -->
     <main id="tab-amigos" class="hidden section">
       <div id="friendsContent"></div>
     </main>
 
+    <!-- TAB: PERFIL -->
     <main id="tab-perfil" class="hidden section">
       <div id="profileCard"></div>
     </main>
   </div>
 
+  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-nav="inicio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-9.5z"/></svg>
@@ -1170,6 +1156,7 @@
     </button>
   </nav>
 
+  <!-- MODAL BUSCA / DETALHE / ADM -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <div id="modalHeaderBar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -1390,30 +1377,18 @@
     const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
 
     let friendToastTimer = null;
-    function showFriendToast(title, sub = "", progressPct = null) {
+    function showFriendToast(title, sub = "") {
       const toast = document.getElementById("friendToast");
       const titleEl = document.getElementById("friendToastTitle");
       const subEl = document.getElementById("friendToastSub");
-      const progWrap = document.getElementById("dlProgressWrap");
-      const progBar = document.getElementById("dlProgressBar");
       if (!toast || !titleEl || !subEl) return;
       titleEl.textContent = title;
       subEl.textContent = sub;
-      if (progWrap && progBar) {
-        if (typeof progressPct === "number") {
-          const clamped = Math.max(0, Math.min(100, Math.round(progressPct)));
-          progWrap.classList.add("active");
-          progBar.style.width = `${clamped}%`;
-        } else {
-          progWrap.classList.remove("active");
-          progBar.style.width = "0%";
-        }
-      }
       toast.classList.add("show");
       clearTimeout(friendToastTimer);
       friendToastTimer = setTimeout(() => {
         toast.classList.remove("show");
-      }, typeof progressPct === "number" && progressPct < 100 ? 15000 : 4200);
+      }, 3200);
     }
 
     function readJson(key, fallback) {
@@ -1665,88 +1640,6 @@
       openSupportersChat();
     }
 
-    function triggerInAppDownload(url, gameTitle) {
-      const safeName = (gameTitle || "jogo").replace(/[\\/:*?"<>|]+/g, "_");
-      const extMatch = url.split("?")[0].match(/\.(apk|zip|rar|7z|xapk|obb|iso)$/i);
-      const fallbackFilename = safeName + (extMatch ? extMatch[0] : ".apk");
-
-      const finishWithInstallPrompt = (blobOrHref, filename, isBlob) => {
-        showFriendToast("100% · Pronto para instalar", `${gameTitle} — toque em Instalar`, 100);
-        const a = document.createElement("a");
-        a.href = blobOrHref;
-        a.download = filename;
-        a.rel = "noopener";
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        if (isBlob) {
-          setTimeout(() => URL.revokeObjectURL(blobOrHref), 20000);
-        }
-      };
-
-      const startNativeFallback = () => {
-        let pct = 15;
-        showFriendToast(`⬇ Baixando ${gameTitle}...`, `${pct}% · Iniciando arquivo`, pct);
-        const timer = setInterval(() => {
-          pct = Math.min(95, pct + 17);
-          showFriendToast(`⬇ Baixando ${gameTitle}...`, `${pct}% · Aguardando arquivo`, pct);
-          if (pct >= 95) clearInterval(timer);
-        }, 280);
-
-        let frame = document.getElementById("inAppDownloadFrame");
-        if (!frame) {
-          frame = document.createElement("iframe");
-          frame.id = "inAppDownloadFrame";
-          frame.style.display = "none";
-          document.body.appendChild(frame);
-        }
-        frame.src = url;
-
-        setTimeout(() => {
-          clearInterval(timer);
-          finishWithInstallPrompt(url, fallbackFilename, false);
-        }, 1200);
-      };
-
-      try {
-        const xhr = new XMLHttpRequest();
-        xhr.open("GET", url, true);
-        xhr.responseType = "blob";
-
-        showFriendToast(`⬇ Baixando ${gameTitle}...`, "0% · Conectando", 0);
-
-        xhr.onprogress = (ev) => {
-          if (ev.lengthComputable && ev.total > 0) {
-            const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
-            const mbDone = (ev.loaded / (1024 * 1024)).toFixed(1);
-            const mbTotal = (ev.total / (1024 * 1024)).toFixed(1);
-            showFriendToast(`⬇ Baixando ${gameTitle}...`, `${pct}% · ${mbDone}/${mbTotal} MB`, pct);
-          } else {
-            const mbDone = (ev.loaded / (1024 * 1024)).toFixed(1);
-            showFriendToast(`⬇ Baixando ${gameTitle}...`, `${mbDone} MB baixados`, 50);
-          }
-        };
-
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
-            const disposition = xhr.getResponseHeader("content-disposition") || "";
-            const match = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
-            const filename = match ? decodeURIComponent(match[1]) : fallbackFilename;
-            const blobUrl = URL.createObjectURL(xhr.response);
-            finishWithInstallPrompt(blobUrl, filename, true);
-          } else {
-            startNativeFallback();
-          }
-        };
-
-        xhr.onerror = () => startNativeFallback();
-        xhr.send();
-      } catch (e) {
-        startNativeFallback();
-      }
-    }
-
     function guardDownload(gameTitle, sizeLabel, downloadUrl = "") {
       const acc = getActiveAccount();
       if (!acc) {
@@ -1763,12 +1656,11 @@
       acc.xp = Number(acc.xp || 0) + 10;
       syncToJsonBin();
       renderProfile();
-      const cleanUrl = (downloadUrl || "").trim();
-      if (cleanUrl && /^https?:\/\//i.test(cleanUrl)) {
-        triggerInAppDownload(cleanUrl, gameTitle);
+      if (downloadUrl && /^https?:\/\//i.test(downloadUrl.trim())) {
+        window.open(downloadUrl.trim(), "_blank", "noopener,noreferrer");
         return;
       }
-      alert(`Este jogo ainda não tem link de download configurado no ADM (${gameTitle} · ${sizeLabel}).`);
+      alert(`Baixando ${gameTitle} (${sizeLabel})...`);
     }
 
     function reportBugAndGainXp() {
