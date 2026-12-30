@@ -1035,7 +1035,6 @@
       <i style="color:#8ac926;background:#8ac926"></i>
     </div>
 
-    <!-- TAB: INICIO -->
     <main id="tab-inicio">
       <section class="hero-wrap">
         <div class="hero-stage" id="heroStage"></div>
@@ -1082,7 +1081,6 @@
       </section>
     </main>
 
-    <!-- TAB: BIBLIOTECA -->
     <main id="tab-biblioteca" class="hidden section">
       <div class="lib-hero" id="libHero"></div>
       <div class="section-head">
@@ -1092,7 +1090,6 @@
       <div class="h-scroll" id="libList"></div>
     </main>
 
-    <!-- TAB: COMUNIDADE -->
     <main id="tab-apoiadores" class="hidden section">
       <div style="text-align:center;padding:8px 0 16px">
         <div style="display:inline-grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--surface);border:1px solid var(--border);margin-bottom:6px">
@@ -1121,18 +1118,15 @@
       <div style="margin-top:16px" id="supporterPollBox"></div>
     </main>
 
-    <!-- TAB: AMIGOS -->
     <main id="tab-amigos" class="hidden section">
       <div id="friendsContent"></div>
     </main>
 
-    <!-- TAB: PERFIL -->
     <main id="tab-perfil" class="hidden section">
       <div id="profileCard"></div>
     </main>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-nav="inicio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-9.5z"/></svg>
@@ -1156,7 +1150,6 @@
     </button>
   </nav>
 
-  <!-- MODAL BUSCA / DETALHE / ADM -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <div id="modalHeaderBar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -1640,6 +1633,44 @@
       openSupportersChat();
     }
 
+    function triggerInAppDownload(url, gameTitle) {
+      const safeName = (gameTitle || "jogo").replace(/[\\/:*?"<>|]+/g, "_");
+      const triggerAnchor = (href, filename) => {
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = filename || "";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+
+      fetch(url, { mode: "cors" })
+        .then(res => {
+          if (!res.ok) throw new Error("fetch failed");
+          const disposition = res.headers.get("content-disposition") || "";
+          const match = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+          const extMatch = url.split("?")[0].match(/\.(apk|zip|rar|7z|xapk|obb|iso)$/i);
+          const filename = match ? decodeURIComponent(match[1]) : safeName + (extMatch ? extMatch[0] : "");
+          return res.blob().then(blob => ({ blob, filename }));
+        })
+        .then(({ blob, filename }) => {
+          const blobUrl = URL.createObjectURL(blob);
+          triggerAnchor(blobUrl, filename);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+        })
+        .catch(() => {
+          let frame = document.getElementById("inAppDownloadFrame");
+          if (!frame) {
+            frame = document.createElement("iframe");
+            frame.id = "inAppDownloadFrame";
+            frame.style.display = "none";
+            document.body.appendChild(frame);
+          }
+          frame.src = url;
+        });
+    }
+
     function guardDownload(gameTitle, sizeLabel, downloadUrl = "") {
       const acc = getActiveAccount();
       if (!acc) {
@@ -1657,7 +1688,8 @@
       syncToJsonBin();
       renderProfile();
       if (downloadUrl && /^https?:\/\//i.test(downloadUrl.trim())) {
-        window.open(downloadUrl.trim(), "_blank", "noopener,noreferrer");
+        triggerInAppDownload(downloadUrl.trim(), gameTitle);
+        showFriendToast("⬇ Download iniciado no app", `${gameTitle} (${sizeLabel})`);
         return;
       }
       alert(`Baixando ${gameTitle} (${sizeLabel})...`);
