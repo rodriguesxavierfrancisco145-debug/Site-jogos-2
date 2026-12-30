@@ -100,6 +100,23 @@
       margin-top: 2px;
       font-weight: 600;
     }
+    .dl-progress-wrap {
+      margin-top: 8px;
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      display: none;
+    }
+    .dl-progress-wrap.active { display: block; }
+    .dl-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-green));
+      transition: width 0.16s linear;
+    }
 
     #carouselBgAnim {
       position: fixed;
@@ -959,9 +976,12 @@
 <body>
   <div class="friend-toast" id="friendToast" role="status" aria-live="polite">
     <div class="friend-toast-ic">🎄</div>
-    <div style="min-width:0">
+    <div style="min-width:0;flex:1">
       <div class="friend-toast-title" id="friendToastTitle">O pedido de amizade já foi enviado!</div>
       <div class="friend-toast-sub" id="friendToastSub">Aguardando a resposta do jogador.</div>
+      <div class="dl-progress-wrap" id="dlProgressWrap">
+        <div class="dl-progress-bar" id="dlProgressBar"></div>
+      </div>
     </div>
   </div>
 
@@ -1370,18 +1390,30 @@
     const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
 
     let friendToastTimer = null;
-    function showFriendToast(title, sub = "") {
+    function showFriendToast(title, sub = "", progressPct = null) {
       const toast = document.getElementById("friendToast");
       const titleEl = document.getElementById("friendToastTitle");
       const subEl = document.getElementById("friendToastSub");
+      const progWrap = document.getElementById("dlProgressWrap");
+      const progBar = document.getElementById("dlProgressBar");
       if (!toast || !titleEl || !subEl) return;
       titleEl.textContent = title;
       subEl.textContent = sub;
+      if (progWrap && progBar) {
+        if (typeof progressPct === "number") {
+          const clamped = Math.max(0, Math.min(100, Math.round(progressPct)));
+          progWrap.classList.add("active");
+          progBar.style.width = `${clamped}%`;
+        } else {
+          progWrap.classList.remove("active");
+          progBar.style.width = "0%";
+        }
+      }
       toast.classList.add("show");
       clearTimeout(friendToastTimer);
       friendToastTimer = setTimeout(() => {
         toast.classList.remove("show");
-      }, 3200);
+      }, typeof progressPct === "number" && progressPct < 100 ? 15000 : 4200);
     }
 
     function readJson(key, fallback) {
@@ -1635,40 +1667,84 @@
 
     function triggerInAppDownload(url, gameTitle) {
       const safeName = (gameTitle || "jogo").replace(/[\\/:*?"<>|]+/g, "_");
-      const triggerAnchor = (href, filename) => {
+      const extMatch = url.split("?")[0].match(/\.(apk|zip|rar|7z|xapk|obb|iso)$/i);
+      const fallbackFilename = safeName + (extMatch ? extMatch[0] : ".apk");
+
+      const finishWithInstallPrompt = (blobOrHref, filename, isBlob) => {
+        showFriendToast("100% · Pronto para instalar", `${gameTitle} — toque em Instalar`, 100);
         const a = document.createElement("a");
-        a.href = href;
-        a.download = filename || "";
+        a.href = blobOrHref;
+        a.download = filename;
+        a.rel = "noopener";
         a.style.display = "none";
         document.body.appendChild(a);
         a.click();
         a.remove();
+        if (isBlob) {
+          setTimeout(() => URL.revokeObjectURL(blobOrHref), 20000);
+        }
       };
 
-      fetch(url, { mode: "cors" })
-        .then(res => {
-          if (!res.ok) throw new Error("fetch failed");
-          const disposition = res.headers.get("content-disposition") || "";
-          const match = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
-          const extMatch = url.split("?")[0].match(/\.(apk|zip|rar|7z|xapk|obb|iso)$/i);
-          const filename = match ? decodeURIComponent(match[1]) : safeName + (extMatch ? extMatch[0] : "");
-          return res.blob().then(blob => ({ blob, filename }));
-        })
-        .then(({ blob, filename }) => {
-          const blobUrl = URL.createObjectURL(blob);
-          triggerAnchor(blobUrl, filename);
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
-        })
-        .catch(() => {
-          let frame = document.getElementById("inAppDownloadFrame");
-          if (!frame) {
-            frame = document.createElement("iframe");
-            frame.id = "inAppDownloadFrame";
-            frame.style.display = "none";
-            document.body.appendChild(frame);
+      const startNativeFallback = () => {
+        let pct = 15;
+        showFriendToast(`⬇ Baixando ${gameTitle}...`, `${pct}% · Iniciando arquivo`, pct);
+        const timer = setInterval(() => {
+          pct = Math.min(95, pct + 17);
+          showFriendToast(`⬇ Baixando ${gameTitle}...`, `${pct}% · Aguardando arquivo`, pct);
+          if (pct >= 95) clearInterval(timer);
+        }, 280);
+
+        let frame = document.getElementById("inAppDownloadFrame");
+        if (!frame) {
+          frame = document.createElement("iframe");
+          frame.id = "inAppDownloadFrame";
+          frame.style.display = "none";
+          document.body.appendChild(frame);
+        }
+        frame.src = url;
+
+        setTimeout(() => {
+          clearInterval(timer);
+          finishWithInstallPrompt(url, fallbackFilename, false);
+        }, 1200);
+      };
+
+      try {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.responseType = "blob";
+
+        showFriendToast(`⬇ Baixando ${gameTitle}...`, "0% · Conectando", 0);
+
+        xhr.onprogress = (ev) => {
+          if (ev.lengthComputable && ev.total > 0) {
+            const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+            const mbDone = (ev.loaded / (1024 * 1024)).toFixed(1);
+            const mbTotal = (ev.total / (1024 * 1024)).toFixed(1);
+            showFriendToast(`⬇ Baixando ${gameTitle}...`, `${pct}% · ${mbDone}/${mbTotal} MB`, pct);
+          } else {
+            const mbDone = (ev.loaded / (1024 * 1024)).toFixed(1);
+            showFriendToast(`⬇ Baixando ${gameTitle}...`, `${mbDone} MB baixados`, 50);
           }
-          frame.src = url;
-        });
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
+            const disposition = xhr.getResponseHeader("content-disposition") || "";
+            const match = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+            const filename = match ? decodeURIComponent(match[1]) : fallbackFilename;
+            const blobUrl = URL.createObjectURL(xhr.response);
+            finishWithInstallPrompt(blobUrl, filename, true);
+          } else {
+            startNativeFallback();
+          }
+        };
+
+        xhr.onerror = () => startNativeFallback();
+        xhr.send();
+      } catch (e) {
+        startNativeFallback();
+      }
     }
 
     function guardDownload(gameTitle, sizeLabel, downloadUrl = "") {
@@ -1687,12 +1763,12 @@
       acc.xp = Number(acc.xp || 0) + 10;
       syncToJsonBin();
       renderProfile();
-      if (downloadUrl && /^https?:\/\//i.test(downloadUrl.trim())) {
-        triggerInAppDownload(downloadUrl.trim(), gameTitle);
-        showFriendToast("⬇ Download iniciado no app", `${gameTitle} (${sizeLabel})`);
+      const cleanUrl = (downloadUrl || "").trim();
+      if (cleanUrl && /^https?:\/\//i.test(cleanUrl)) {
+        triggerInAppDownload(cleanUrl, gameTitle);
         return;
       }
-      alert(`Baixando ${gameTitle} (${sizeLabel})...`);
+      alert(`Este jogo ainda não tem link de download configurado no ADM (${gameTitle} · ${sizeLabel}).`);
     }
 
     function reportBugAndGainXp() {
