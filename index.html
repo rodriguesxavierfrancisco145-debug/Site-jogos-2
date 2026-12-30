@@ -1368,6 +1368,7 @@
     const DONOR_NOTES_KEY = "moz_ports_donor_notes_v1";
     const POLL_VOTES_KEY = "moz_ports_poll_votes_v1";
     const POLL_GAMES_KEY = "moz_ports_poll_games_v1";
+    const BUG_REPORTS_KEY = "moz_ports_bug_reports_v1";
     const ADMIN_PASS = "Rodri2012";
     const ADMIN_AUTH_KEY = "moz_ports_admin_auth_v1";
     const POLL_GOAL = 100;
@@ -1490,6 +1491,12 @@
     }
     function savePollGames() { try { localStorage.setItem(POLL_GAMES_KEY, JSON.stringify(POLL_GAMES)); } catch (e) {} }
 
+    function loadBugReports() {
+      const br = readJson(BUG_REPORTS_KEY, []);
+      return Array.isArray(br) ? br : [];
+    }
+    function saveBugReports() { try { localStorage.setItem(BUG_REPORTS_KEY, JSON.stringify(BUG_REPORTS)); } catch (e) {} }
+
     let GAMES = loadGames();
     let MEDALS = loadMedals();
     let ACCOUNTS = loadAccounts();
@@ -1500,11 +1507,14 @@
     let DONOR_NOTES = loadDonorNotes();
     let POLL_VOTES = loadPollVotes();
     let POLL_GAMES = loadPollGames();
+    let BUG_REPORTS = loadBugReports();
     let activeAccountId = localStorage.getItem(ACTIVE_ACC_KEY) || (ACCOUNTS[0]?.id || "");
     let selectedAdmFile = null;
     let customBgTypeDraft = "none";
     let customBgUrlDraft = "";
     let customAvatarUrlDraft = "";
+    let bugPhotoDataUrl = "";
+    let currentBugGameId = "";
 
     function applyCarouselBg(coverUrl) {
       const bg = document.getElementById("carouselBgAnim");
@@ -1663,17 +1673,108 @@
       alert(`Baixando ${gameTitle} (${sizeLabel})...`);
     }
 
-    function reportBugAndGainXp() {
+    function reportBugAndGainXp(gameId = "") {
       const acc = getActiveAccount();
       if (!acc) {
         openMandatorySignupScreen();
         return;
       }
+      currentBugGameId = gameId || GAMES[0]?.id || "";
+      const g = GAMES.find(x => x.id === currentBugGameId) || GAMES[0];
+      bugPhotoDataUrl = "";
+
+      closeGameModal();
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("fullpage-open", "open");
+
+      document.getElementById("modalContent").innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <button class="gp-back" onclick="${g ? `openGameModal('${g.id}')` : "closeGameModal()"}" aria-label="Voltar">←</button>
+          <div>
+            <div style="font-size:20px;font-weight:900">Encontrou um problema?</div>
+            <div class="brand-sub">${g ? g.title : "Moz ports"} · Relatar bug ou lag (+15 XP)</div>
+          </div>
+        </div>
+
+        <div class="plan-card">
+          <strong style="display:block;margin-bottom:8px">Qual tipo de bug ou lag?</strong>
+          <select class="adm-field" id="bugTypeSelect">
+            <option value="Lag / Queda de FPS">Lag / Queda de FPS</option>
+            <option value="Travamento / Crash">Travamento / Crash</option>
+            <option value="Bug visual / Shader">Bug visual / Shader</option>
+            <option value="Bug de áudio">Bug de áudio</option>
+            <option value="Controle / Toque">Controle / Toque</option>
+            <option value="Online / Conexão">Online / Conexão</option>
+          </select>
+
+          <input class="adm-field" id="bugKindInput" placeholder="Descreva qual tipo de bug ou lag (ex: trava na luta, queda de FPS em 15fps)">
+          <input class="adm-field" id="bugDeviceInput" placeholder="Seu aparelho (ex: Galaxy A16 · 4GB)" value="${(acc.device || "").replace(/"/g, "&quot;")}">
+          <textarea class="adm-field" id="bugDescInput" rows="4" placeholder="Onde acontece o bug ou lag, o que você estava fazendo e detalhes do erro..."></textarea>
+          <textarea class="adm-field" id="bugLogInput" rows="2" placeholder="Log do launcher (opcional)"></textarea>
+
+          <input type="file" id="bugPhotoInput" accept="image/*" class="hidden" onchange="handleBugPhotoPicked(this)">
+          <button type="button" class="btn-dark" style="width:100%;margin-bottom:8px;border-radius:12px" onclick="document.getElementById('bugPhotoInput').click()">Anexar foto / print (opcional)</button>
+          <div id="bugPhotoLabel" class="brand-sub" style="margin-bottom:12px">Nenhuma foto anexada</div>
+
+          <button class="btn-gold" style="width:100%;padding:15px" onclick="submitBugReportFullpage()">Enviar relato de bug / lag</button>
+        </div>
+      `;
+    }
+
+    function handleBugPhotoPicked(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        bugPhotoDataUrl = String(reader.result || "");
+        const lbl = document.getElementById("bugPhotoLabel");
+        if (lbl) lbl.textContent = `Foto anexada: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitBugReportFullpage() {
+      const acc = getActiveAccount();
+      if (!acc) {
+        openMandatorySignupScreen();
+        return;
+      }
+      const bugCategory = document.getElementById("bugTypeSelect")?.value || "Bug / Lag";
+      const bugKind = (document.getElementById("bugKindInput")?.value || "").trim();
+      const device = (document.getElementById("bugDeviceInput")?.value || acc.device || "Android").trim();
+      const desc = (document.getElementById("bugDescInput")?.value || "").trim();
+      const logText = (document.getElementById("bugLogInput")?.value || "").trim();
+
+      if (!bugKind && !desc) {
+        return alert("Preencha qual tipo de bug ou lag você encontrou.");
+      }
+
+      const g = GAMES.find(x => x.id === currentBugGameId) || GAMES[0];
+      BUG_REPORTS.unshift({
+        id: "bug-" + Date.now(),
+        gameId: g?.id || "",
+        gameTitle: g?.title || "Moz ports",
+        accountId: acc.id,
+        accountName: acc.name || "Jogador",
+        category: bugCategory,
+        bugKind: bugKind || bugCategory,
+        device,
+        description: desc,
+        log: logText,
+        hasPhoto: Boolean(bugPhotoDataUrl),
+        createdAt: new Date().toLocaleString("pt-BR")
+      });
+      saveBugReports();
+
       acc.bugsCount = Number(acc.bugsCount || 0) + 1;
       acc.xp = Number(acc.xp || 0) + 15;
       syncToJsonBin();
       renderProfile();
-      alert("Abrir formulário de relato de bug com log e foto (+15 XP)");
+      showFriendToast("🐞 Bug / lag enviado!", "+15 XP adicionados à sua conta.");
+
+      if (g) openGameModal(g.id);
+      else closeGameModal();
     }
 
     function buildDonorsList() {
@@ -3106,7 +3207,7 @@
 
           <button class="gp-ghost-btn" onclick="alert('Sem mais avaliações para carregar.')">Ver todas as avaliações</button>
 
-          <div class="gp-bug-row" onclick="reportBugAndGainXp()">
+          <div class="gp-bug-row" onclick="reportBugAndGainXp('${g.id}')">
             <div style="display:flex;align-items:center;gap:12px">
               <span style="color:var(--accent-gold);font-size:20px">🐞</span>
               <div>
@@ -3129,22 +3230,37 @@
       if (!canUserReview()) {
         return alert("Avaliações bloqueadas para esta conta pelo painel de ADM.");
       }
+      const g = GAMES.find(x => x.id === gameId);
+      const acc = getActiveAccount();
+
       closeGameModal();
-      document.getElementById("modalTitle").textContent = "Avaliar jogo";
+      const backdrop = document.getElementById("modalBackdrop");
+      document.getElementById("modalHeaderBar").style.display = "none";
+      backdrop.classList.add("fullpage-open", "open");
+
       document.getElementById("modalContent").innerHTML = `
-        <input class="adm-field" id="revName" placeholder="Seu nome">
-        <select class="adm-field" id="revStars">
-          <option value="5">★★★★★ (5 estrelas)</option>
-          <option value="4">★★★★☆ (4 estrelas)</option>
-          <option value="3">★★★☆☆ (3 estrelas)</option>
-          <option value="2">★★☆☆☆ (2 estrelas)</option>
-          <option value="1">★☆☆☆☆ (1 estrela)</option>
-        </select>
-        <input class="adm-field" id="revDevice" placeholder="Aparelho (ex: Galaxy A16 · 4GB)">
-        <textarea class="adm-field" id="revText" rows="3" placeholder="Escreva sua avaliação..."></textarea>
-        <button class="btn-gold" style="width:100%" onclick="submitReview('${gameId}')">Enviar avaliação</button>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <button class="gp-back" onclick="${g ? `openGameModal('${g.id}')` : "closeGameModal()"}" aria-label="Voltar">←</button>
+          <div>
+            <div style="font-size:20px;font-weight:900">Avaliar jogo</div>
+            <div class="brand-sub">${g ? g.title : "Moz ports"} · Ganhe +20 XP</div>
+          </div>
+        </div>
+
+        <div class="plan-card">
+          <input class="adm-field" id="revName" placeholder="Seu nome" value="${(acc?.name || "").replace(/"/g, "&quot;")}">
+          <select class="adm-field" id="revStars">
+            <option value="5">★★★★★ (5 estrelas)</option>
+            <option value="4">★★★★☆ (4 estrelas)</option>
+            <option value="3">★★★☆☆ (3 estrelas)</option>
+            <option value="2">★★☆☆☆ (2 estrelas)</option>
+            <option value="1">★☆☆☆☆ (1 estrela)</option>
+          </select>
+          <input class="adm-field" id="revDevice" placeholder="Aparelho (ex: Galaxy A16 · 4GB)" value="${(acc?.device || "").replace(/"/g, "&quot;")}">
+          <textarea class="adm-field" id="revText" rows="5" placeholder="Escreva sua avaliação..."></textarea>
+          <button class="btn-gold" style="width:100%;padding:15px" onclick="submitReview('${gameId}')">Enviar avaliação</button>
+        </div>
       `;
-      document.getElementById("modalBackdrop").classList.add("open");
     }
 
     function submitReview(gameId) {
