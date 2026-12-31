@@ -1482,7 +1482,10 @@
       }
     }
 
-    function pickMpSelect(id, value, label) {
+    function pickMpSelect(id, btn) {
+      if (!btn) return;
+      const value = btn.dataset.value ?? "";
+      const label = btn.dataset.label ?? "";
       const hidden = document.getElementById(id);
       const labelEl = document.getElementById(id + "_label");
       const sheet = document.getElementById(id + "_sheet");
@@ -1490,8 +1493,8 @@
       if (hidden) hidden.value = value;
       if (labelEl) labelEl.textContent = label;
       if (sheet) {
-        sheet.querySelectorAll(".mp-select-opt").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.value === String(value));
+        sheet.querySelectorAll(".mp-select-opt").forEach(b => {
+          b.classList.toggle("active", b.dataset.value === String(value));
         });
         sheet.classList.remove("open");
       }
@@ -1510,8 +1513,10 @@
           <div class="mp-select-sheet" id="${id}_sheet">
             ${options.map(opt => {
               const active = String(opt.value) === String(cur.value);
+              const safeVal = String(opt.value).replace(/"/g, "&quot;");
+              const safeLabel = String(opt.label).replace(/"/g, "&quot;");
               return `
-                <button type="button" class="mp-select-opt ${active ? "active" : ""}" data-value="${String(opt.value).replace(/"/g, "&quot;")}" onclick="pickMpSelect('${id}', ${JSON.stringify(String(opt.value))}, ${JSON.stringify(opt.label)})">
+                <button type="button" class="mp-select-opt ${active ? "active" : ""}" data-value="${safeVal}" data-label="${safeLabel}" onclick="pickMpSelect('${id}', this)">
                   <span>${opt.label}</span>
                   <span class="mp-radio"></span>
                 </button>
@@ -4118,7 +4123,7 @@
         }
 
         ctx.save();
-        ctx.globalAlpha = p.alpha;
+        ctx.globalAlpha = Math.max(0, p.alpha);
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
@@ -4133,10 +4138,10 @@
     launchRocket();
     drawFireworks();
 
-    checkConnection();
     refreshAllViews();
-    loadFromJsonBin();
+    checkConnection();
     checkFirstDayWelcome();
+    loadFromJsonBin();
   </script>
 </body>
 </html>
