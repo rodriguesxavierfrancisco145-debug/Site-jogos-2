@@ -2349,8 +2349,9 @@
       return normalized;
     }
 
-    function getPollGoalPercent(votes) {
-      return Math.min(100, Math.round((Number(votes || 0) / POLL_GOAL) * 100));
+    function getPollGoalPercent(votes, totalVotes) {
+      if (!totalVotes) return 0;
+      return Math.round((Number(votes || 0) / totalVotes) * 100);
     }
 
     function voteEarlyAccessPoll(optionId) {
@@ -2475,6 +2476,7 @@
         const options = POLL_GAMES;
         const voterKey = getPollVoterKey();
         const normalizedVotes = normalizePollVotes();
+        const totalVotes = Object.keys(normalizedVotes).length;
         const myVote = normalizedVotes[voterKey]?.optionId || "";
         const counts = {};
         options.forEach(opt => { counts[opt.id] = 0; });
@@ -2485,13 +2487,13 @@
         pollBox.innerHTML = `
           <div class="sup-poll-box">
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <div class="sup-poll-kicker">VOTAÇÃO ABERTA</div>
+              <div class="sup-poll-kicker">VOTAÇÃO ABERTA · ${totalVotes} ${totalVotes === 1 ? "VOTO" : "VOTOS"}</div>
               <span style="color:var(--muted);font-size:14px">🔒</span>
             </div>
             <div style="font-size:21px;font-weight:900;line-height:1.2;margin-bottom:6px">Qual o próximo jogo de acesso antecipado?</div>
             ${options.map(opt => {
               const v = counts[opt.id] || 0;
-              const pct = getPollGoalPercent(v);
+              const pct = getPollGoalPercent(v, totalVotes);
               const active = myVote === opt.id;
               return `
                 <button type="button" class="sup-poll-option ${active ? "voted" : ""}" onclick="voteEarlyAccessPoll('${opt.id}')">
@@ -2502,9 +2504,9 @@
                     }
                     <div style="flex:1;min-width:0">
                       <div style="font-weight:800;font-size:15px">${opt.title}</div>
-                      <div class="brand-sub" style="margin-top:4px">${v}/${POLL_GOAL} votos</div>
+                      <div class="brand-sub" style="margin-top:4px">${v} ${v === 1 ? "voto" : "votos"}</div>
                     </div>
-                    <strong style="font-size:16px;color:${active ? "var(--accent-green)" : "var(--text)"};white-space:nowrap">${v}/${POLL_GOAL}%</strong>
+                    <strong style="font-size:16px;color:${active ? "var(--accent-green)" : "var(--text)"};white-space:nowrap">${pct}%</strong>
                   </div>
                   <div class="sup-poll-bar"><div class="sup-poll-fill" style="width:${pct}%"></div></div>
                 </button>
@@ -3772,7 +3774,7 @@
             ${POLL_GAMES.map(opt => {
               const voters = votersByOpt[opt.id] || [];
               const count = voters.length;
-              const pct = getPollGoalPercent(count);
+              const pct = getPollGoalPercent(count, totalVotes);
               return `
                 <div class="sup-poll-option" style="cursor:default">
                   <div class="sup-poll-top">
@@ -3782,9 +3784,9 @@
                     }
                     <div style="flex:1;min-width:0">
                       <div style="font-weight:800;font-size:15px">${opt.title}</div>
-                      <div class="brand-sub" style="margin-top:4px">${count}/${POLL_GOAL} votos</div>
+                      <div class="brand-sub" style="margin-top:4px">${count} ${count === 1 ? "voto" : "votos"}</div>
                     </div>
-                    <strong style="font-size:16px;color:var(--accent-green);white-space:nowrap">${count}/${POLL_GOAL}%</strong>
+                    <strong style="font-size:16px;color:var(--accent-green);white-space:nowrap">${pct}%</strong>
                   </div>
                   <div class="sup-poll-bar"><div class="sup-poll-fill" style="width:${pct}%"></div></div>
                   <div class="brand-sub" style="margin-top:8px">
@@ -4094,52 +4096,49 @@
 
     function launchRocket() {
       rockets.push({
-        x: Math.random() * (canvas.width * 0.8) + canvas.width * 0.1,
+        x: Math.random() * (canvas.width - 80) + 40,
         y: canvas.height + 10,
-        vy: -(Math.random() * 4.5 + 6.5),
-        targetY: Math.random() * (canvas.height * 0.42) + canvas.height * 0.12,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: -(Math.random() * 2.5 + 5.6),
+        targetY: Math.random() * (canvas.height * 0.36) + 70,
         color: fwColors[Math.floor(Math.random() * fwColors.length)]
       });
     }
 
-    function explodeRocket(x, y, color) {
-      const count = 28;
+    function explode(r) {
+      const count = 26;
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-        const speed = Math.random() * 3.2 + 1.2;
+        const speed = Math.random() * 2.4 + 0.9;
         particles.push({
-          x, y,
+          x: r.x,
+          y: r.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
-          decay: Math.random() * 0.018 + 0.014,
-          color: Math.random() < 0.25 ? "#ffffff" : color,
-          size: Math.random() * 2.2 + 1.2
+          decay: Math.random() * 0.015 + 0.012,
+          color: r.color,
+          size: Math.random() * 2 + 1.2
         });
       }
     }
 
-    launchRocket();
-    let rocketTimer = 0;
-
+    let fwTick = 0;
     function drawFireworks() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      rocketTimer++;
-      if (rocketTimer % 78 === 0 && rockets.length < 3) {
-        launchRocket();
-      }
+      fwTick++;
+      if (fwTick % 55 === 0) launchRocket();
 
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
+        r.x += r.vx;
         r.y += r.vy;
         ctx.beginPath();
         ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
         ctx.fillStyle = r.color;
         ctx.fill();
-
         if (r.y <= r.targetY) {
-          explodeRocket(r.x, r.y, r.color);
+          explode(r);
           rockets.splice(i, 1);
         }
       }
@@ -4148,25 +4147,23 @@
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.065;
-        p.vx *= 0.985;
+        p.vy += 0.03;
         p.alpha -= p.decay;
-
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
         }
         ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.globalAlpha = p.alpha;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
         ctx.fill();
         ctx.restore();
       }
-
       requestAnimationFrame(drawFireworks);
     }
+    launchRocket();
     drawFireworks();
 
     refreshAllViews();
