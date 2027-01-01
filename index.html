@@ -729,7 +729,9 @@
       display: grid; place-items: center; font-weight: 900; font-size: 14px;
       background: radial-gradient(circle at 30% 25%, #234736, #111916);
       border: 2px solid var(--accent-green); color: var(--accent-green);
+      overflow: hidden;
     }
+    .friend-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 999px; }
     .xmas-chat-wrap {
       display: flex; flex-direction: column; height: calc(100vh - 135px);
       border-radius: 24px; overflow: hidden;
@@ -1469,6 +1471,21 @@
     const SUPABASE_ANON_KEY = "sb_publishable_wf7XMZyx2RAkqBQ-JDFG6Q_PfOOrQYE";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    let activeChatMode = null; // "supporters" | { type: "friend", friendId }
+    let realtimeChannel = null;
+    let pollIntervalId = null;
+
+    function renderAvatarEl(acc, fallbackText = "MP", className = "friend-avatar", extraStyle = "") {
+      const initials = (acc?.name || fallbackText || "MP").trim().slice(0, 2).toUpperCase();
+      const color = acc?.profileColor || "#6ee7a8";
+      const avatarUrl = acc?.profileAvatarUrl || "";
+      const style = `border-color:${color};color:${color};${extraStyle}`;
+      if (avatarUrl) {
+        return `<div class="${className}" style="${style}"><img src="${avatarUrl}" alt="${(acc?.name || fallbackText || "Usuário").replace(/"/g, "&quot;")}"></div>`;
+      }
+      return `<div class="${className}" style="${style}">${initials}</div>`;
+    }
+
     function toggleMpSelect(id) {
       const trigger = document.getElementById(id + "_trigger");
       const sheet = document.getElementById(id + "_sheet");
@@ -1720,6 +1737,53 @@
       return true;
     }
 
+    function renderSupportersChatMessages() {
+      const listEl = document.getElementById("supChatMsgs");
+      const me = getActiveAccount();
+      if (!listEl || !me) return;
+      const wasNearBottom = listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 90;
+      listEl.innerHTML = SUPPORTERS_CHAT.length
+        ? SUPPORTERS_CHAT.map(m => {
+            const isMine = m.senderId === me.id;
+            const senderAcc = ACCOUNTS.find(a => a.id === m.senderId);
+            return `
+              <div class="xmas-msg ${isMine ? "me" : "them"}">
+                ${!isMine ? `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">${renderAvatarEl(senderAcc, m.senderName || "MP", "friend-avatar", "width:22px;height:22px;font-size:9px;border-width:1.5px")}<span style="font-size:11px;font-weight:800;color:var(--accent-gold)">${(m.senderName || "Jogador").replace(/</g, "&lt;")}</span></div>` : ""}
+                <div>${(m.text || "").replace(/</g, "&lt;")}</div>
+                <div class="xmas-msg-time">${m.time || ""}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="brand-sub" style="text-align:center;margin:auto">💬 Nenhuma mensagem ainda no Chat Moz ports.</div>`;
+      if (wasNearBottom || SUPPORTERS_CHAT.length <= 1) {
+        listEl.scrollTop = listEl.scrollHeight;
+      }
+    }
+
+    function renderFriendChatMessages(friendId) {
+      const listEl = document.getElementById("xmasChatMsgs");
+      const me = getActiveAccount();
+      if (!listEl || !me) return;
+      const friend = ACCOUNTS.find(a => a.id === friendId) || { name: "Amigo" };
+      const pairKey = getFriendPairKey(me.id, friendId);
+      const msgs = Array.isArray(FRIEND_CHATS[pairKey]) ? FRIEND_CHATS[pairKey] : [];
+      const wasNearBottom = listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 90;
+      listEl.innerHTML = msgs.length
+        ? msgs.map(m => {
+            const isMine = m.senderId === me.id;
+            return `
+              <div class="xmas-msg ${isMine ? "me" : "them"}">
+                <div>${m.text.replace(/</g, "&lt;")}</div>
+                <div class="xmas-msg-time">${m.time || ""}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="brand-sub" style="text-align:center;margin:auto">✨ Comece a conversa de Natal com ${friend.name}!</div>`;
+      if (wasNearBottom || msgs.length <= 1) {
+        listEl.scrollTop = listEl.scrollHeight;
+      }
+    }
+
     function openSupportersChat() {
       const me = getActiveAccount();
       if (!me) {
@@ -1741,6 +1805,7 @@
       }
 
       closeGameModal();
+      activeChatMode = "supporters";
       const backdrop = document.getElementById("modalBackdrop");
       document.getElementById("modalHeaderBar").style.display = "none";
       backdrop.classList.add("fullpage-open", "open");
@@ -1753,29 +1818,18 @@
             <div class="friend-avatar" style="width:38px;height:38px;font-size:13px;border-color:var(--accent-gold);color:var(--accent-gold)">MP</div>
             <div style="min-width:0">
               <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💬 Chat Moz ports</div>
-              <div class="brand-sub">${chatAllowed ? "Chat aberto para contas" : "Chat bloqueado pelo ADM"}</div>
+              <div class="brand-sub">${chatAllowed ? "Tempo real · Chat aberto para contas" : "Chat bloqueado pelo ADM"}</div>
             </div>
           </div>
-          <div class="xmas-chat-msgs" id="supChatMsgs">
-            ${SUPPORTERS_CHAT.length ? SUPPORTERS_CHAT.map(m => {
-              const isMine = m.senderId === me.id;
-              return `
-                <div class="xmas-msg ${isMine ? "me" : "them"}">
-                  ${!isMine ? `<div style="font-size:11px;font-weight:800;color:var(--accent-gold);margin-bottom:2px">${(m.senderName || "Jogador").replace(/</g, "&lt;")}</div>` : ""}
-                  <div>${(m.text || "").replace(/</g, "&lt;")}</div>
-                  <div class="xmas-msg-time">${m.time || ""}</div>
-                </div>
-              `;
-            }).join("") : `<div class="brand-sub" style="text-align:center;margin:auto">💬 Nenhuma mensagem ainda no Chat Moz ports.</div>`}
-          </div>
+          <div class="xmas-chat-msgs" id="supChatMsgs"></div>
           <form class="xmas-chat-bar" onsubmit="event.preventDefault();sendSupporterMessage()">
             <input class="xmas-chat-input" id="supChatInput" placeholder="${chatAllowed ? "Escreva no Chat Moz ports..." : "Chat bloqueado para sua conta"}" ${chatAllowed ? "" : "disabled"} autocomplete="off">
             <button type="submit" class="btn-gold" style="padding:10px 16px;font-size:13px" ${chatAllowed ? "" : "disabled"}>Enviar</button>
           </form>
         </div>
       `;
-      const listEl = document.getElementById("supChatMsgs");
-      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+      renderSupportersChatMessages();
+      loadFromSupabase();
     }
 
     function sendSupporterMessage() {
@@ -1796,8 +1850,8 @@
         time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
       });
       input.value = "";
+      renderSupportersChatMessages();
       syncToSupabase();
-      openSupportersChat();
     }
 
     function guardDownload(gameTitle, sizeLabel, downloadUrl = "") {
@@ -2056,7 +2110,35 @@
         }
 
         refreshAllViews();
+        if (activeChatMode === "supporters" && document.getElementById("supChatMsgs")) {
+          renderSupportersChatMessages();
+        } else if (activeChatMode && activeChatMode.type === "friend" && document.getElementById("xmasChatMsgs")) {
+          renderFriendChatMessages(activeChatMode.friendId);
+        }
       } catch (e) {}
+    }
+
+    function initRealtimeChatSync() {
+      try {
+        if (realtimeChannel) {
+          sb.removeChannel(realtimeChannel);
+        }
+        realtimeChannel = sb
+          .channel("moz-ports-live-sync")
+          .on("postgres_changes", { event: "*", schema: "public", table: "app_state" }, () => {
+            loadFromSupabase();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "accounts" }, () => {
+            loadFromSupabase();
+          })
+          .subscribe();
+      } catch (e) {}
+
+      if (!pollIntervalId) {
+        pollIntervalId = setInterval(() => {
+          if (navigator.onLine) loadFromSupabase();
+        }, 4000);
+      }
     }
 
     async function syncToSupabase(newBugReport = null) {
@@ -2598,14 +2680,13 @@
       const isMe = me && me.id === acc.id;
       const isFriend = me && !isMe && areFriends(me.id, acc.id);
       const reqStatus = !me ? "none" : isMe ? "self" : getFriendRequestStatus(me.id, acc.id);
-      const initials = (acc.name || "MP").trim().slice(0, 2).toUpperCase();
       const medals = Array.isArray(acc.medals) ? acc.medals : [];
 
       closeGameModal();
       document.getElementById("modalTitle").textContent = "Perfil da conta";
       document.getElementById("modalContent").innerHTML = `
         <div class="plan-card" style="text-align:center">
-          <div class="friend-avatar" style="width:66px;height:66px;font-size:22px;margin:0 auto 10px;border-color:${acc.profileColor || "#6ee7a8"};color:${acc.profileColor || "#6ee7a8"}">${acc.profileAvatarUrl ? `<img src="${acc.profileAvatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:999px">` : initials}</div>
+          ${renderAvatarEl(acc, acc.name, "friend-avatar", "width:66px;height:66px;font-size:22px;margin:0 auto 10px")}
           <div style="font-size:20px;font-weight:900">${acc.name}</div>
           <div class="brand-sub" style="margin-top:4px">${acc.device || "Conta Moz ports"}</div>
           ${medals.length ? `<div class="medal-list" style="justify-content:center;margin-top:10px">${medals.map(m => `<span class="medal-pill">🏅 ${m}</span>`).join("")}</div>` : ""}
@@ -2632,44 +2713,32 @@
       if (!friend || !me) return;
 
       closeGameModal();
+      activeChatMode = { type: "friend", friendId };
       const backdrop = document.getElementById("modalBackdrop");
       document.getElementById("modalHeaderBar").style.display = "none";
       backdrop.classList.add("fullpage-open", "open");
 
-      const pairKey = getFriendPairKey(me.id, friend.id);
-      const msgs = Array.isArray(FRIEND_CHATS[pairKey]) ? FRIEND_CHATS[pairKey] : [];
-      const initials = (friend.name || "AM").trim().slice(0, 2).toUpperCase();
       const chatAllowed = canUserChat();
 
       document.getElementById("modalContent").innerHTML = `
         <div class="xmas-chat-wrap">
           <div class="xmas-chat-header">
             <button class="gp-back" style="width:36px;height:36px;font-size:17px" onclick="closeGameModal()" aria-label="Voltar">←</button>
-            <div class="friend-avatar" style="width:38px;height:38px;font-size:13px">${initials}</div>
+            ${renderAvatarEl(friend, friend.name, "friend-avatar", "width:38px;height:38px;font-size:13px")}
             <div style="min-width:0">
               <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🎄 ${friend.name}</div>
-              <div class="brand-sub">${chatAllowed ? "Chat de Natal · Amigos" : "Chat bloqueado pelo ADM"}</div>
+              <div class="brand-sub">${chatAllowed ? "Tempo real · Chat de Natal · Amigos" : "Chat bloqueado pelo ADM"}</div>
             </div>
           </div>
-          <div class="xmas-chat-msgs" id="xmasChatMsgs">
-            ${msgs.length ? msgs.map(m => {
-              const isMine = m.senderId === me.id;
-              return `
-                <div class="xmas-msg ${isMine ? "me" : "them"}">
-                  <div>${m.text.replace(/</g, "&lt;")}</div>
-                  <div class="xmas-msg-time">${m.time || ""}</div>
-                </div>
-              `;
-            }).join("") : `<div class="brand-sub" style="text-align:center;margin:auto">✨ Comece a conversa de Natal com ${friend.name}!</div>`}
-          </div>
+          <div class="xmas-chat-msgs" id="xmasChatMsgs"></div>
           <form class="xmas-chat-bar" onsubmit="event.preventDefault();sendChristmasMessage('${friend.id}')">
             <input class="xmas-chat-input" id="xmasChatInput" placeholder="${chatAllowed ? "Escreva uma mensagem de Natal..." : "Chat bloqueado para sua conta"}" ${chatAllowed ? "" : "disabled"} autocomplete="off">
             <button type="submit" class="btn-gold" style="padding:10px 16px;font-size:13px" ${chatAllowed ? "" : "disabled"}>Enviar</button>
           </form>
         </div>
       `;
-      const listEl = document.getElementById("xmasChatMsgs");
-      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+      renderFriendChatMessages(friendId);
+      loadFromSupabase();
     }
 
     function sendChristmasMessage(friendId) {
@@ -2688,8 +2757,8 @@
         time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
       });
       input.value = "";
+      renderFriendChatMessages(friendId);
       syncToSupabase();
-      openChristmasChat(friendId);
     }
 
     function renderFriendsTab() {
@@ -2720,11 +2789,14 @@
             const fromAcc = ACCOUNTS.find(a => a.id === req.fromId) || { name: "Jogador" };
             return `
               <div class="friend-card">
-                <div>
-                  <strong>${fromAcc.name}</strong>
-                  <div class="brand-sub">Quer ser seu amigo · ${req.createdAt || ""}</div>
+                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                  ${renderAvatarEl(fromAcc, fromAcc.name)}
+                  <div style="min-width:0">
+                    <strong>${fromAcc.name}</strong>
+                    <div class="brand-sub">Quer ser seu amigo · ${req.createdAt || ""}</div>
+                  </div>
                 </div>
-                <div style="display:flex;gap:6px">
+                <div style="display:flex;gap:6px;flex-shrink:0">
                   <button class="btn-gold" style="padding:7px 12px;font-size:12px" onclick="acceptFriendRequest('${req.id}')">Aceitar</button>
                   <button class="btn-dark" style="padding:7px 10px;font-size:12px;color:var(--danger)" onclick="rejectFriendRequest('${req.id}')">Recusar</button>
                 </div>
@@ -2734,11 +2806,10 @@
         ` : ""}
 
         ${friendAccounts.length ? friendAccounts.map(f => {
-          const initials = (f.name || "AM").trim().slice(0, 2).toUpperCase();
           return `
             <div class="friend-card">
               <div style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer" onclick="openAccountFriendModal('${f.id}')">
-                <div class="friend-avatar">${initials}</div>
+                ${renderAvatarEl(f, f.name)}
                 <div style="min-width:0">
                   <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.name}</strong>
                   <div class="brand-sub">🎄 Amigo · Chat de Natal disponível</div>
@@ -2755,7 +2826,10 @@
             const toAcc = ACCOUNTS.find(a => a.id === req.toId) || { name: "Jogador" };
             return `
               <div class="friend-card">
-                <div><strong>${toAcc.name}</strong><div class="brand-sub">Aguardando aceitar</div></div>
+                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                  ${renderAvatarEl(toAcc, toAcc.name)}
+                  <div style="min-width:0"><strong>${toAcc.name}</strong><div class="brand-sub">Aguardando aceitar</div></div>
+                </div>
                 <span class="badge-count">Pendente</span>
               </div>
             `;
@@ -2766,12 +2840,11 @@
           <div class="section-title" style="font-size:15px">Contas para pedir amizade</div>
         </div>
         ${discoverAccounts.length ? discoverAccounts.map(acc => {
-          const initials = (acc.name || "MP").trim().slice(0, 2).toUpperCase();
           const st = getFriendRequestStatus(me.id, acc.id);
           return `
             <div class="friend-card" onclick="openAccountFriendModal('${acc.id}')" style="cursor:pointer">
               <div style="display:flex;align-items:center;gap:10px;min-width:0">
-                <div class="friend-avatar" style="border-color:${acc.profileColor || "#6ee7a8"};color:${acc.profileColor || "#6ee7a8"}">${initials}</div>
+                ${renderAvatarEl(acc, acc.name)}
                 <div style="min-width:0">
                   <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${acc.name}</strong>
                   <div class="brand-sub">${acc.device || "Conta"}</div>
@@ -2953,7 +3026,7 @@
             <div class="adm-item" style="border-color:${isCurrent ? color : "var(--border)"};cursor:pointer" onclick="openAccountFriendModal('${acc.id}')">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                 <div style="display:flex;align-items:center;gap:10px;min-width:0">
-                  <span style="width:14px;height:14px;border-radius:999px;background:${color};flex-shrink:0"></span>
+                  ${renderAvatarEl(acc, acc.name, "friend-avatar", "width:38px;height:38px;font-size:12px")}
                   <div style="min-width:0">
                     <strong style="display:block">${acc.name}</strong>
                     <div class="brand-sub">${acc.device || "Conta"}${acc.phone ? ` · ${acc.phone}` : ""}</div>
@@ -3226,6 +3299,7 @@
     }
 
     function closeGameModal() {
+      activeChatMode = null;
       const backdrop = document.getElementById("modalBackdrop");
       backdrop.classList.remove("open", "game-page-open", "fullpage-open");
       document.getElementById("modalHeaderBar").style.display = "flex";
@@ -4041,97 +4115,73 @@
       if (navigator.onLine) overlay.classList.remove("show");
       else overlay.classList.add("show");
     }
-    window.addEventListener("online", () => { checkConnection(); loadFromSupabase(); });
     window.addEventListener("offline", checkConnection);
-
-    function switchTab(tab) {
-      document.querySelectorAll("main").forEach(m => {
-        m.classList.add("hidden");
-        m.classList.remove("tab-entering");
-      });
-      const target = document.getElementById("tab-" + tab);
-      if (target) {
-        target.classList.remove("hidden");
-        target.classList.add("tab-entering");
-        requestAnimationFrame(() => requestAnimationFrame(() => target.classList.remove("tab-entering")));
-      }
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === tab));
-      if (tab === "amigos") renderFriendsTab();
-      if (tab === "perfil") renderProfile();
-      if (tab === "apoiadores") renderDonors();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    window.addEventListener("online", () => { checkConnection(); loadFromSupabase(); });
+    checkConnection();
 
     document.querySelectorAll("[data-nav]").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.nav));
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.nav;
+        document.querySelectorAll("main").forEach(m => m.classList.add("hidden"));
+        const activeMain = document.getElementById("tab-" + target);
+        activeMain.classList.remove("hidden");
+        activeMain.classList.add("tab-entering");
+        void activeMain.offsetWidth;
+        activeMain.classList.remove("tab-entering");
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === target));
+        if (target === "amigos") renderFriendsTab();
+        if (target === "perfil") renderProfile();
+        if (target === "apoiadores") renderDonors();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
     });
-    document.getElementById("goProfile").onclick = () => switchTab("perfil");
+
     document.getElementById("openAdminBrand").onclick = () => openAdminPanel("accounts");
     document.getElementById("openSearch").onclick = openSearch;
     document.getElementById("inlineSearchBtn").onclick = openSearch;
-    document.getElementById("openDevice").onclick = () => alert("Dispositivo compatível: Android ARM64 · 4 GB RAM+");
-    document.getElementById("showAllLib").onclick = () => switchTab("inicio");
-    document.getElementById("closeModal").onclick = closeGameModal;
-    document.getElementById("modalBackdrop").onclick = (e) => {
-      if (e.target.id === "modalBackdrop") closeGameModal();
+    document.getElementById("openDevice").onclick = () => {
+      const acc = getActiveAccount();
+      alert(`Dispositivo: ${acc?.device || "Não informado"}\nModo: Natal / Boas festas`);
     };
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".mp-select-wrap")) {
-        document.querySelectorAll(".mp-select-sheet.open").forEach(s => s.classList.remove("open"));
-        document.querySelectorAll(".mp-select-trigger.open").forEach(t => t.classList.remove("open"));
-      }
-    });
+    document.getElementById("goProfile").onclick = () => document.querySelector('.nav-btn[data-nav="perfil"]').click();
+    document.getElementById("closeModal").onclick = closeGameModal;
+    document.getElementById("modalBackdrop").onclick = e => { if (e.target.id === "modalBackdrop") closeGameModal(); };
+    document.getElementById("showAllLib").onclick = () => {
+      closeGameModal();
+      document.getElementById("modalTitle").textContent = "Todos os jogos prontos";
+      document.getElementById("modalContent").innerHTML = GAMES.filter(g => g.status !== "soon").map(g => `
+        <div class="donor-row" style="cursor:pointer" onclick="openGameModal('${g.id}')">
+          <div><strong>${g.title}</strong><div class="brand-sub">${g.genre} · ${g.size}</div></div>
+          <span style="color:var(--accent-green)">${g.badge.split(" ")[0]}</span>
+        </div>
+      `).join("");
+      document.getElementById("modalBackdrop").classList.add("open");
+    };
 
-    (function initSnow() {
-      const canvas = document.getElementById("snowCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      let w = 0, h = 0;
-      const flakes = [];
-      const count = 42;
-
-      function resize() {
-        w = canvas.width = Math.min(window.innerWidth, 460);
-        h = canvas.height = window.innerHeight;
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    const flakes = Array.from({ length: 34 }, () => ({
+      x: Math.random() * 460, y: Math.random() * 900,
+      r: 1.2 + Math.random() * 2.2, s: 0.4 + Math.random() * 0.9, d: (Math.random() - 0.5) * 0.5
+    }));
+    function drawSnow() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = window.innerHeight;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        f.y += f.s; f.x += f.d;
+        if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
       }
-      function createFlake(randomY = true) {
-        return {
-          x: Math.random() * w,
-          y: randomY ? Math.random() * h : -10,
-          r: 0.9 + Math.random() * 2.2,
-          vy: 0.45 + Math.random() * 1.15,
-          vx: (Math.random() - 0.5) * 0.45,
-          a: 0.25 + Math.random() * 0.55
-        };
-      }
-      resize();
-      for (let i = 0; i < count; i++) flakes.push(createFlake(true));
-      window.addEventListener("resize", resize);
-
-      function step() {
-        ctx.clearRect(0, 0, w, h);
-        for (let i = 0; i < flakes.length; i++) {
-          const f = flakes[i];
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.y * 0.012 + i) * 0.22;
-          if (f.y > h + 8) {
-            flakes[i] = createFlake(false);
-          } else if (f.x < -8) f.x = w + 6;
-          else if (f.x > w + 8) f.x = -6;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255,255,255,${f.a})`;
-          ctx.fill();
-        }
-        requestAnimationFrame(step);
-      }
-      step();
-    })();
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
 
     refreshAllViews();
-    checkConnection();
     checkFirstDayWelcome();
     loadFromSupabase();
+    initRealtimeChatSync();
   </script>
 </body>
 </html>
