@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Moz ports</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0b0d0c;
@@ -942,7 +943,6 @@
     .adm-field { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 9px; outline: none; }
     .adm-field:focus { border-color: rgba(245, 185, 66, 0.5); }
 
-    /* Seletor customizado bonito (substitui o select nativo cinza) */
     .mp-select-wrap { position: relative; margin-bottom: 9px; }
     .mp-select-trigger {
       width: 100%;
@@ -1465,9 +1465,9 @@
     const ADMIN_AUTH_KEY = "moz_ports_admin_auth_v1";
     const POLL_GOAL = 100;
 
-    const JSONBIN_BIN_ID = "6ac14773ac6210605a105749";
-    const JSONBIN_KEY = "$2a$10$IiEJXJC7SzKZwe0fHMpSbu.vrgTI2VdWiSU3ZJXdotVepr1FMekoC";
-    const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+    const SUPABASE_URL = "https://pftiekhoqrvsopogfbkq.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_wf7XMZyx2RAkqBQ-JDFG6Q_PfOOrQYE";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     function toggleMpSelect(id) {
       const trigger = document.getElementById(id + "_trigger");
@@ -1796,7 +1796,7 @@
         time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
       });
       input.value = "";
-      syncToJsonBin();
+      syncToSupabase();
       openSupportersChat();
     }
 
@@ -1814,7 +1814,7 @@
       }
       acc.downloadsCount = Number(acc.downloadsCount || 0) + 1;
       acc.xp = Number(acc.xp || 0) + 10;
-      syncToJsonBin();
+      syncToSupabase();
       renderProfile();
       if (downloadUrl && /^https?:\/\//i.test(downloadUrl.trim())) {
         window.open(downloadUrl.trim(), "_blank", "noopener,noreferrer");
@@ -1903,7 +1903,7 @@
       }
 
       const g = GAMES.find(x => x.id === currentBugGameId) || GAMES[0];
-      BUG_REPORTS.unshift({
+      const report = {
         id: "bug-" + Date.now(),
         gameId: g?.id || "",
         gameTitle: g?.title || "Moz ports",
@@ -1916,12 +1916,13 @@
         log: logText,
         hasPhoto: Boolean(bugPhotoDataUrl),
         createdAt: new Date().toLocaleString("pt-BR")
-      });
+      };
+      BUG_REPORTS.unshift(report);
       saveBugReports();
 
       acc.bugsCount = Number(acc.bugsCount || 0) + 1;
       acc.xp = Number(acc.xp || 0) + 15;
-      syncToJsonBin();
+      syncToSupabase(report);
       renderProfile();
       showFriendToast("🐞 Bug / lag enviado!", "+15 XP adicionados à sua conta.");
 
@@ -1960,92 +1961,105 @@
       document.getElementById("tickerText").textContent = savedTicker;
     }
 
-    async function loadFromJsonBin() {
+    async function loadFromSupabase() {
       try {
-        const res = await fetch(`${JSONBIN_URL}/latest`, {
-          headers: { "X-Master-Key": JSONBIN_KEY }
-        });
-        if (!res.ok) return;
-        const json = await res.json();
-        const record = json.record || {};
+        const [gamesRes, accountsRes, stateRes] = await Promise.all([
+          sb.from("games").select("id, data"),
+          sb.from("accounts").select("id, email, phone, name, data"),
+          sb.from("app_state").select("key, value")
+        ]);
 
-        if (Array.isArray(record.games) && record.games.length) {
-          GAMES = record.games;
+        if (!gamesRes.error && Array.isArray(gamesRes.data) && gamesRes.data.length) {
+          GAMES = gamesRes.data.map(row => ({ ...(row.data || {}), id: row.id }));
           saveGames();
         }
-        if (Array.isArray(record.medals) && record.medals.length) {
-          MEDALS = record.medals;
-          saveMedals();
-        }
-        if (Array.isArray(record.accounts)) {
-          ACCOUNTS = record.accounts
-            .filter(acc => acc && acc.id !== "acc-convidado")
-            .map(acc => ({
-              ...acc,
-              email: acc.email || "",
-              medals: Array.isArray(acc.medals) ? acc.medals : [],
-              profileColor: acc.profileColor || "#6ee7a8",
-              profileAvatarUrl: acc.profileAvatarUrl || "",
-              profileBgType: acc.profileBgType === "animated" ? "image" : (acc.profileBgType || "none"),
-              profileBgUrl: acc.profileBgUrl || "",
-              device: acc.device || "",
-              xp: Number(acc.xp || 0),
-              downloadsCount: Number(acc.downloadsCount || 0),
-              bugsCount: Number(acc.bugsCount || 0),
-              permissions: {
-                canDownload: acc.permissions?.canDownload !== false,
-                canReview: acc.permissions?.canReview !== false,
-                canChat: acc.permissions?.canChat !== false,
-                betaAccess: Boolean(acc.permissions?.betaAccess),
-                suspended: Boolean(acc.permissions?.suspended)
-              }
-            }));
+
+        if (!accountsRes.error && Array.isArray(accountsRes.data)) {
+          ACCOUNTS = accountsRes.data
+            .filter(row => row && row.id !== "acc-convidado")
+            .map(row => {
+              const acc = row.data || {};
+              return {
+                ...acc,
+                id: row.id,
+                email: row.email || acc.email || "",
+                phone: row.phone || acc.phone || "",
+                name: row.name || acc.name || "Jogador",
+                medals: Array.isArray(acc.medals) ? acc.medals : [],
+                profileColor: acc.profileColor || "#6ee7a8",
+                profileAvatarUrl: acc.profileAvatarUrl || "",
+                profileBgType: acc.profileBgType === "animated" ? "image" : (acc.profileBgType || "none"),
+                profileBgUrl: acc.profileBgUrl || "",
+                device: acc.device || "",
+                xp: Number(acc.xp || 0),
+                downloadsCount: Number(acc.downloadsCount || 0),
+                bugsCount: Number(acc.bugsCount || 0),
+                permissions: {
+                  canDownload: acc.permissions?.canDownload !== false,
+                  canReview: acc.permissions?.canReview !== false,
+                  canChat: acc.permissions?.canChat !== false,
+                  betaAccess: Boolean(acc.permissions?.betaAccess),
+                  suspended: Boolean(acc.permissions?.suspended)
+                }
+              };
+            });
           saveAccounts();
           if (!ACCOUNTS.some(a => a.id === activeAccountId)) {
             activeAccountId = ACCOUNTS[0]?.id || "";
           }
         }
-        if (Array.isArray(record.friends)) {
-          FRIENDS = record.friends;
-          saveFriends();
+
+        if (!stateRes.error && Array.isArray(stateRes.data)) {
+          const map = {};
+          stateRes.data.forEach(row => { map[row.key] = row.value; });
+
+          if (Array.isArray(map.medals) && map.medals.length) {
+            MEDALS = map.medals;
+            saveMedals();
+          }
+          if (Array.isArray(map.friends)) {
+            FRIENDS = map.friends;
+            saveFriends();
+          }
+          if (Array.isArray(map.friendRequests)) {
+            FRIEND_REQUESTS = map.friendRequests;
+            saveFriendRequests();
+          }
+          if (map.friendChats && typeof map.friendChats === "object") {
+            FRIEND_CHATS = map.friendChats;
+            saveFriendChats();
+          }
+          if (Array.isArray(map.supportersChat)) {
+            SUPPORTERS_CHAT = map.supportersChat;
+            saveSupportersChat();
+          }
+          if (Array.isArray(map.donorNotes)) {
+            DONOR_NOTES = map.donorNotes;
+            saveDonorNotes();
+          }
+          if (map.pollVotes && typeof map.pollVotes === "object") {
+            POLL_VOTES = map.pollVotes;
+            savePollVotes();
+          }
+          if (Array.isArray(map.pollGames) && map.pollGames.length === 3) {
+            POLL_GAMES = map.pollGames.map((item, idx) => ({
+              id: item.id || DEFAULT_POLL_GAMES[idx].id,
+              title: item.title || DEFAULT_POLL_GAMES[idx].title,
+              cover: item.cover || ""
+            }));
+            savePollGames();
+          }
+          if (typeof map.ticker === "string" && map.ticker) {
+            document.getElementById("tickerText").textContent = map.ticker;
+            try { localStorage.setItem(TICKER_KEY, map.ticker); } catch (e) {}
+          }
         }
-        if (Array.isArray(record.friendRequests)) {
-          FRIEND_REQUESTS = record.friendRequests;
-          saveFriendRequests();
-        }
-        if (record.friendChats && typeof record.friendChats === "object") {
-          FRIEND_CHATS = record.friendChats;
-          saveFriendChats();
-        }
-        if (Array.isArray(record.supportersChat)) {
-          SUPPORTERS_CHAT = record.supportersChat;
-          saveSupportersChat();
-        }
-        if (Array.isArray(record.donorNotes)) {
-          DONOR_NOTES = record.donorNotes;
-          saveDonorNotes();
-        }
-        if (record.pollVotes && typeof record.pollVotes === "object") {
-          POLL_VOTES = record.pollVotes;
-          savePollVotes();
-        }
-        if (Array.isArray(record.pollGames) && record.pollGames.length === 3) {
-          POLL_GAMES = record.pollGames.map((item, idx) => ({
-            id: item.id || DEFAULT_POLL_GAMES[idx].id,
-            title: item.title || DEFAULT_POLL_GAMES[idx].title,
-            cover: item.cover || ""
-          }));
-          savePollGames();
-        }
-        if (record.ticker) {
-          document.getElementById("tickerText").textContent = record.ticker;
-          try { localStorage.setItem(TICKER_KEY, record.ticker); } catch (e) {}
-        }
+
         refreshAllViews();
       } catch (e) {}
     }
 
-    async function syncToJsonBin() {
+    async function syncToSupabase(newBugReport = null) {
       saveGames();
       saveMedals();
       saveAccounts();
@@ -2060,26 +2074,51 @@
       try { localStorage.setItem(TICKER_KEY, ticker); } catch (e) {}
 
       try {
-        await fetch(JSONBIN_URL, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Master-Key": JSONBIN_KEY
-          },
-          body: JSON.stringify({
-            ticker,
-            medals: MEDALS,
-            games: GAMES,
-            accounts: ACCOUNTS,
-            friends: FRIENDS,
-            friendRequests: FRIEND_REQUESTS,
-            friendChats: FRIEND_CHATS,
-            supportersChat: SUPPORTERS_CHAT,
-            donorNotes: DONOR_NOTES,
-            pollVotes: POLL_VOTES,
-            pollGames: POLL_GAMES
-          })
-        });
+        const gameRows = GAMES.map(g => ({
+          id: g.id,
+          data: g,
+          updated_at: new Date().toISOString()
+        }));
+        const accRows = ACCOUNTS.map(a => ({
+          id: a.id,
+          email: a.email || null,
+          phone: a.phone || null,
+          name: a.name || "Jogador",
+          data: a,
+          updated_at: new Date().toISOString()
+        }));
+        const stateEntries = [
+          { key: "ticker", value: ticker },
+          { key: "medals", value: MEDALS },
+          { key: "friends", value: FRIENDS },
+          { key: "friendRequests", value: FRIEND_REQUESTS },
+          { key: "friendChats", value: FRIEND_CHATS },
+          { key: "supportersChat", value: SUPPORTERS_CHAT },
+          { key: "donorNotes", value: DONOR_NOTES },
+          { key: "pollVotes", value: POLL_VOTES },
+          { key: "pollGames", value: POLL_GAMES }
+        ].map(entry => ({
+          key: entry.key,
+          value: entry.value,
+          updated_at: new Date().toISOString()
+        }));
+
+        const tasks = [
+          sb.from("games").upsert(gameRows, { onConflict: "id" }),
+          sb.from("app_state").upsert(stateEntries, { onConflict: "key" })
+        ];
+        if (accRows.length) {
+          tasks.push(sb.from("accounts").upsert(accRows, { onConflict: "id" }));
+        }
+        if (newBugReport) {
+          tasks.push(sb.from("bug_reports").upsert([{
+            id: newBugReport.id,
+            data: newBugReport,
+            created_at: new Date().toISOString()
+          }], { onConflict: "id" }));
+        }
+
+        await Promise.all(tasks);
       } catch (e) {}
     }
 
@@ -2320,7 +2359,7 @@
       const current = normalizePollVotes();
       current[voterKey] = { optionId, voterName };
       POLL_VOTES = current;
-      syncToJsonBin();
+      syncToSupabase();
       renderDonors();
       if (document.getElementById("modalBackdrop")?.classList.contains("open") && activeAdminTab === "poll") {
         renderAdminTabBody();
@@ -2353,7 +2392,7 @@
         text,
         createdAt: new Date().toLocaleDateString("pt-BR")
       });
-      syncToJsonBin();
+      syncToSupabase();
       closeGameModal();
       renderDonors();
     }
@@ -2514,7 +2553,7 @@
         status: "pending",
         createdAt: new Date().toLocaleString("pt-BR")
       });
-      syncToJsonBin();
+      syncToSupabase();
       renderFriendsTab();
       openAccountFriendModal(targetId);
       showFriendToast("✨ Pedido de amizade enviado!", `Seu convite já foi enviado para ${targetName}.`);
@@ -2537,7 +2576,7 @@
           }
         ];
       }
-      syncToJsonBin();
+      syncToSupabase();
       renderFriendsTab();
     }
 
@@ -2545,7 +2584,7 @@
       const req = FRIEND_REQUESTS.find(r => r.id === reqId);
       if (!req) return;
       req.status = "rejected";
-      syncToJsonBin();
+      syncToSupabase();
       renderFriendsTab();
     }
 
@@ -2646,7 +2685,7 @@
         time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
       });
       input.value = "";
-      syncToJsonBin();
+      syncToSupabase();
       openChristmasChat(friendId);
     }
 
@@ -3066,7 +3105,7 @@
       acc.profileColor = (hexInput ? hexInput.value : "").trim() || "#6ee7a8";
       acc.profileBgType = customBgTypeDraft === "none" ? "none" : "image";
       acc.profileBgUrl = customBgTypeDraft === "none" ? "" : (urlInput ? urlInput.value.trim() : customBgUrlDraft);
-      syncToJsonBin();
+      syncToSupabase();
       renderProfile();
       renderDonors();
       renderHomeSections();
@@ -3106,7 +3145,7 @@
       acc.phone = phone;
       acc.device = device;
 
-      syncToJsonBin();
+      syncToSupabase();
       renderProfile();
       closeGameModal();
     }
@@ -3170,7 +3209,7 @@
 
       document.getElementById("mandatorySignupScreen")?.classList.remove("open");
       document.getElementById("welcomeModal")?.classList.remove("open");
-      syncToJsonBin();
+      syncToSupabase();
       refreshAllViews();
     }
 
@@ -3441,7 +3480,7 @@
       if (acc) {
         acc.xp = Number(acc.xp || 0) + 20;
       }
-      syncToJsonBin();
+      syncToSupabase();
       renderProfile();
       openGameModal(gameId);
     }
@@ -3531,12 +3570,12 @@
       if (!acc) return;
       acc.permissions = acc.permissions || { canDownload: true, canReview: true, canChat: true, betaAccess: false, suspended: false };
       acc.permissions[permKey] = !acc.permissions[permKey];
-      syncToJsonBin();
+      syncToSupabase();
       refreshAllViews();
       renderAdminTabBody();
     }
 
-    function admDeleteAccount(accId) {
+    async function admDeleteAccount(accId) {
       if (!confirm("Remover esta conta permanentemente?")) return;
       ACCOUNTS = ACCOUNTS.filter(a => a.id !== accId);
       FRIENDS = FRIENDS.filter(f => f.a !== accId && f.b !== accId);
@@ -3545,7 +3584,8 @@
         activeAccountId = ACCOUNTS[0]?.id || "";
         try { localStorage.setItem(ACTIVE_ACC_KEY, activeAccountId); } catch (e) {}
       }
-      syncToJsonBin();
+      try { await sb.from("accounts").delete().eq("id", accId); } catch (e) {}
+      syncToSupabase();
       refreshAllViews();
       renderAdminTabBody();
     }
@@ -3559,7 +3599,7 @@
       } else {
         acc.medals.push(medal);
       }
-      syncToJsonBin();
+      syncToSupabase();
       refreshAllViews();
       renderAdminTabBody();
     }
@@ -3569,7 +3609,7 @@
       const name = (input ? input.value : "").trim();
       if (!name) return alert("Digite o nome da medalha.");
       if (!MEDALS.includes(name)) MEDALS.push(name);
-      syncToJsonBin();
+      syncToSupabase();
       openAdminPanel("medals");
     }
 
@@ -3582,7 +3622,7 @@
           acc.medals = acc.medals.filter(m => m !== removed);
         }
       });
-      syncToJsonBin();
+      syncToSupabase();
       refreshAllViews();
       openAdminPanel("medals");
     }
@@ -3595,7 +3635,7 @@
       if (!acc) return;
       acc.medals = Array.isArray(acc.medals) ? acc.medals : [];
       if (!acc.medals.includes(medal)) acc.medals.push(medal);
-      syncToJsonBin();
+      syncToSupabase();
       refreshAllViews();
       openAdminPanel("medals");
     }
@@ -3618,7 +3658,7 @@
         return { ...item, title, cover };
       });
       POLL_GAMES = updated;
-      syncToJsonBin();
+      syncToSupabase();
       renderDonors();
       renderAdminTabBody();
       alert("Sondagem salva!");
@@ -3627,7 +3667,7 @@
     function admClearPollVotes() {
       if (!confirm("Zerar todos os votos da sondagem?")) return;
       POLL_VOTES = {};
-      syncToJsonBin();
+      syncToSupabase();
       renderDonors();
       renderAdminTabBody();
     }
@@ -3683,7 +3723,7 @@
       g.about = (document.getElementById("editGameAbout")?.value || g.about).trim();
       g.badge = g.status === "soon" ? "EM BREVE" : g.status === "beta" ? `BETA · ${g.versionTag}` : "PRONTO";
 
-      syncToJsonBin();
+      syncToSupabase();
       refreshAllViews();
       alert("Jogo editado!");
       openAdminPanel("games");
@@ -3917,17 +3957,18 @@
         reviews: [], cover
       });
       selectedAdmFile = null;
-      syncToJsonBin();
+      syncToSupabase();
       refreshAllViews();
       alert("Jogo adicionado!");
       openAdminPanel("games");
     }
 
-    function admDeleteGame(id) {
+    async function admDeleteGame(id) {
       if (GAMES.length <= 1) return alert("Mantenha pelo menos 1 jogo.");
       GAMES = GAMES.filter(g => g.id !== id);
       heroIndex = 0;
-      syncToJsonBin();
+      try { await sb.from("games").delete().eq("id", id); } catch (e) {}
+      syncToSupabase();
       refreshAllViews();
       renderAdminTabBody();
     }
@@ -3936,7 +3977,7 @@
       const g = GAMES.find(x => x.id === gameId);
       if (!g || !g.reviews || !g.reviews[idx]) return;
       g.reviews[idx].reply = (document.getElementById(`rep_${gameId}_${idx}`).value || "").trim();
-      syncToJsonBin();
+      syncToSupabase();
       alert("Resposta salva!");
     }
 
@@ -3944,7 +3985,7 @@
       const text = (document.getElementById("admTicker").value || "").trim();
       if (!text) return;
       document.getElementById("tickerText").textContent = text;
-      syncToJsonBin();
+      syncToSupabase();
       alert("Aviso atualizado!");
     }
 
@@ -3953,7 +3994,7 @@
       GAMES = JSON.parse(JSON.stringify(DEFAULT_GAMES));
       MEDALS = JSON.parse(JSON.stringify(DEFAULT_MEDALS));
       heroIndex = 0;
-      syncToJsonBin();
+      syncToSupabase();
       refreshAllViews();
       renderAdminTabBody();
     }
@@ -3997,7 +4038,7 @@
       if (navigator.onLine) overlay.classList.remove("show");
       else overlay.classList.add("show");
     }
-    window.addEventListener("online", () => { checkConnection(); loadFromJsonBin(); });
+    window.addEventListener("online", () => { checkConnection(); loadFromSupabase(); });
     window.addEventListener("offline", checkConnection);
 
     function switchTab(tab) {
@@ -4062,48 +4103,42 @@
     }
 
     function explodeRocket(x, y, color) {
-      const count = 34 + Math.floor(Math.random() * 18);
+      const count = 28;
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-        const speed = Math.random() * 3.8 + 1.2;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = Math.random() * 3.2 + 1.2;
         particles.push({
-          x,
-          y,
+          x, y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
-          decay: Math.random() * 0.014 + 0.012,
-          r: Math.random() * 2 + 1,
-          color: Math.random() > 0.2 ? color : "#ffffff"
+          decay: Math.random() * 0.018 + 0.014,
+          color: Math.random() < 0.25 ? "#ffffff" : color,
+          size: Math.random() * 2.2 + 1.2
         });
       }
     }
 
-    let fwTimer = 0;
+    launchRocket();
+    let rocketTimer = 0;
+
     function drawFireworks() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      fwTimer++;
-      if (fwTimer > 42 && rockets.length < 3) {
-        if (Math.random() > 0.35) launchRocket();
-        fwTimer = 0;
+      rocketTimer++;
+      if (rocketTimer % 78 === 0 && rockets.length < 3) {
+        launchRocket();
       }
 
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.y += r.vy;
-        r.vy += 0.04;
-
-        ctx.save();
         ctx.beginPath();
         ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
         ctx.fillStyle = r.color;
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = r.color;
         ctx.fill();
-        ctx.restore();
 
-        if (r.y <= r.targetY || r.vy >= -0.5) {
+        if (r.y <= r.targetY) {
           explodeRocket(r.x, r.y, r.color);
           rockets.splice(i, 1);
         }
@@ -4113,7 +4148,7 @@
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.045;
+        p.vy += 0.065;
         p.vx *= 0.985;
         p.alpha -= p.decay;
 
@@ -4121,27 +4156,23 @@
           particles.splice(i, 1);
           continue;
         }
-
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.alpha);
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = p.color;
         ctx.fill();
         ctx.restore();
       }
 
       requestAnimationFrame(drawFireworks);
     }
-    launchRocket();
     drawFireworks();
 
     refreshAllViews();
     checkConnection();
     checkFirstDayWelcome();
-    loadFromJsonBin();
+    loadFromSupabase();
   </script>
 </body>
 </html>
